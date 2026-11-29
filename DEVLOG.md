@@ -4,9 +4,9 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**State on 2026-11-30: 1.2.25 is the newest (tagged, pushed, NOT uploaded); the game holds its
-development copy. 1.2.23 is still the last file on CurseForge: next upload
-`release.py --since 1.2.23`. The 2026-11-28 state below still holds otherwise (the five
+**State on 2026-11-30: 1.2.25 is the last file on CurseForge ("Processing" when last looked;
+PUBLISHING.md "1.2.25"); the game holds its development copy. Next upload
+`release.py --since 1.2.25`. The 2026-11-28 state below still holds otherwise (the five
 gallery pictures' titles and order are still owed).**
 
 **State at the end of 2026-11-28: 1.2.23 is the last file on CurseForge ("Processing" when last

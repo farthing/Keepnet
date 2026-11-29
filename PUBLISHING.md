@@ -617,6 +617,24 @@ CurseForge's reviewers look for a description that says plainly what an addon do
 addon that joins a chat channel on the player's behalf should say so there, not only in the
 changelog.
 
+## 1.2.25 (2026-11-30)
+
+The owner: "push to curse".
+
+- **Keepnet 1.2.25 uploaded** as the fourteenth file (`dist/Keepnet-1.2.25.zip`, 51 files,
+  397 KB, no development mark): release, 1.60.1, Auctionator optional (copied from 1.2.23),
+  published automatically once approved, display name "Keepnet 1.2.25". "File uploaded
+  successfully", then "Processing". 1.2.23 read "Approved" before it.
+  **Next: `release.py --since 1.2.25`.**
+- Its changelog is written for the site (`dist/changelog-1.2.25-site.html`, not tracked):
+  one section, "Lures and your fishing skill", covering 1.2.24 and 1.2.25.
+- The form as before: `HTMLInputElement.prototype.click` replaced for a moment, "Choose
+  File" pressed, the zip given to the kept field (the find tool listed it as the highest
+  hidden file-input ref; the other one is the changelog editor's attachment field), the
+  display name through the input's value setter, the changelog through `setContent`.
+- Description and gallery not touched. The five pictures' titles and order are still owed
+  (see "1.2.22").
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
