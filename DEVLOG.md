@@ -4,6 +4,11 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**State on 2026-11-30: 1.2.25 is the newest (tagged, pushed, NOT uploaded); the game holds its
+development copy. 1.2.23 is still the last file on CurseForge: next upload
+`release.py --since 1.2.23`. The 2026-11-28 state below still holds otherwise (the five
+gallery pictures' titles and order are still owed).**
+
 **State at the end of 2026-11-28: 1.2.23 is the last file on CurseForge ("Processing" when last
 looked; 1.2.22 before it "Post Processing"), the description (personal voice, made with the
 help of Claude, 16 pictures) and the Issues link are live, five new pictures are in the gallery
@@ -11,6 +16,25 @@ and the three they replace are deleted. OWED: titles and order for the five new 
 (PUBLISHING.md, "1.2.22"). The game holds the 1.2.23 development copy, in the Keepnet look
 with the sample sessions on (the owner uses Glass: they may want it back). Next upload:
 `release.py --since 1.2.23`.**
+
+**1.2.25 (2026-11-30): a chosen lure that is too strong says so, and red in the buying.**
+The owner, on my offer: "go ahead, maybe use item usability to colour available lures in the
+dropdown? Red for cannot use", then "the colour in buying would still be useful". (The lure
+choosers for applying, on Settings and the live panel, already dimmed unusable lures.)
+- `Lures.ToApply`, "specific": a chosen lure in the bags that isn't usable and isn't worn
+  (worn = cooldown, unchanged) prints once "X needs Fishing N (you have M). Casting without a
+  lure." or "... Using the best lure you can use instead." (`tooStrongFor`, cleared by
+  SetSpecific/SetMode), and with `lureFallback` returns `Lures.Best()`. The switch on
+  Settings now reads "If it runs out or needs more skill, use my best lure".
+- `Lures.Needs(id)`: the number in a red tooltip line, else `Vendor.Needs`. `Lures.Usable(id,
+  needs)`: the tooltip's verdict when the game has sent all of it (it has a "Use:" line),
+  else trained skill against the known number.
+- Live panel: "needs 100" in the "none" tone beside such a lure, and no "next press".
+- `Vendor.Label` wraps the label in the "none" tone (red; the colour blind sets have their
+  own) while `Lures.Usable` says no. The Attractor's tick box is re-labelled on each refresh,
+  only its name and number go red, the rest stays in the accent.
+- Tests: `tests\test_lure_skill.lua` (new), `test_vendor.lua`. All offline: NOT seen in the
+  game, including whether a red label reads well in each look and in Matrix.
 
 **1.2.24 (2026-11-30): the lure buying shows the fishing skill each lure needs.** The owner:
 "i want the required fishing skill shown next to each lure in the lure setting for buying
@@ -30,7 +54,7 @@ in the game: yes. `Lures.CanUse` counts a lure unusable while its tooltip has a 
 a chosen lure the character can't use yet casts without a lure. Gaps: in "specific" that
 happens without a word, and the "use the best lure instead" fallback is only taken when the
 lure has run out, not when it is too strong; a tooltip that can't be read yet counts as
-usable (then the two-tries rule casts without it). Offered to the owner, not done.
+usable (then the two-tries rule casts without it). Offered to the owner; done in 1.2.25.
 
 **1.2.23 (2026-11-28, evening): the switch on the Zones tab changes its words.** Seen on the
 first picture of the trainers list: the button still read "Trainers & vendors". A flat

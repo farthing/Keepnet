@@ -49,12 +49,26 @@ Vendor.LURES = {
 }
 Vendor.ATTRACTOR = { id = 6533, name = "Aquadynamic Fish Attractor", skill = 100 }
 
+-- The fishing skill one of these lures needs, or nil for any other item
+function Vendor.Needs(id)
+    if id == Vendor.ATTRACTOR.id then return Vendor.ATTRACTOR.skill end
+    for _, lure in ipairs(Vendor.LURES) do
+        if lure.id == id then return lure.skill end
+    end
+end
+
 -- A lure's name as the buying settings show it: the game's own name once it is known, and the
--- fishing skill it needs in brackets ("Nightcrawlers (50)", "Shiny Bauble (any)")
+-- fishing skill it needs in brackets ("Nightcrawlers (50)", "Shiny Bauble (any)"). In the
+-- colour that means "no" (red, unless a colour blind set is chosen) while the character can't
+-- use it yet: it can still be bought, for later.
 function Vendor.Label(lure)
     local name = Util.ItemInfo(lure.id) or lure.name
     local skill = (lure.skill or 0) > 0 and tostring(lure.skill) or "any"
-    return ("%s (%s)"):format(name, skill)
+    local text = ("%s (%s)"):format(name, skill)
+    if ns.Lures and not ns.Lures.Usable(lure.id, lure.skill) then
+        return "|cff" .. ns.Tone("none") .. text .. "|r"
+    end
+    return text
 end
 
 Vendor.DEFAULT_COUNT = 20

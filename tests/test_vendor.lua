@@ -58,9 +58,21 @@ function T.run(ns)
     eq(Vendor.Label(Vendor.LURES[1]), "Shiny Bauble (any)", "Shiny Bauble needs no fishing skill")
     eq(Vendor.Label(Vendor.LURES[2]), "Nightcrawlers (50)", "Nightcrawlers need 50")
     eq(Vendor.Label(Vendor.LURES[3]), "Aquadynamic Fish Lens (50)", "the Lens needs 50")
-    eq(Vendor.Label(Vendor.LURES[4]), "Bright Baubles (100)", "Bright Baubles need 100")
+    eq(Vendor.Label(Vendor.LURES[4]), "|cffff6060Bright Baubles (100)|r",
+        "Bright Baubles need 100, and are red: their tooltip says in red that the skill is short")
     eq(Vendor.Label(Vendor.LURES[5]), "Flesh Eating Worm (100)", "the Worm needs 100")
     eq(Vendor.Label(Vendor.ATTRACTOR), "Aquadynamic Fish Attractor (100)", "the Attractor needs 100")
+    -- Red while the character can't use one yet: the game's tooltip when it is all there,
+    -- the skill otherwise
+    Stub.skill = { 10, 75, 0 }
+    eq(Vendor.Label(Vendor.LURES[1]), "Shiny Bauble (any)", "at Fishing 10 Shiny Bauble isn't red")
+    eq(Vendor.Label(Vendor.LURES[2]), "Nightcrawlers (50)", "nor Nightcrawlers: their tooltip has no red line")
+    eq(Vendor.Label(Vendor.LURES[3]), "|cffff6060Aquadynamic Fish Lens (50)|r",
+        "the Lens, whose tooltip isn't there, goes by the skill: red")
+    eq(Vendor.Label(Vendor.LURES[5]), "|cffff6060Flesh Eating Worm (100)|r", "so does the Worm")
+    eq(Vendor.Label(Vendor.ATTRACTOR), "|cffff6060Aquadynamic Fish Attractor (100)|r", "and the Attractor")
+    Stub.skill = { 187, 225, 105 }
+    eq(Vendor.Label(Vendor.LURES[3]), "Aquadynamic Fish Lens (50)", "at Fishing 187 the Lens is not red")
 
     -- Off until the player turns it on
     eq(settings.buyLures, false, "buying is off to begin with")
@@ -330,7 +342,7 @@ function T.run(ns)
     eq(settings.buyLureItems[BRIGHT], true, "a lure chosen from the list is the lure to buy")
     eq(settings.buyLureItems[CRAWLERS], nil, "and the one before it no longer is")
     eq(Vendor.Chosen().name, "Bright Baubles", "one lure is chosen")
-    eq(tab.buyLure.label:GetText(), "Bright Baubles (100)", "and shown")
+    eq(tab.buyLure.label:GetText(), "|cffff6060Bright Baubles (100)|r", "and shown, red while it can't be used")
     Vendor.Choose(nil)
     ns.UI.Refresh()
     eq(Vendor.Chosen(), nil, "none chosen")

@@ -98,6 +98,33 @@ function Lures.CanUse(itemID)
     return true
 end
 
+-- The fishing skill a lure needs: from its tooltip's red "Requires Fishing (50)" line while the
+-- character is short of it, else the number Keepnet knows for the lures it can buy. nil when
+-- neither says.
+function Lures.Needs(itemID)
+    for _, line in ipairs(TooltipLines("GetItemByID", itemID) or {}) do
+        local text = line.leftText
+        if type(text) == "string" and not Util.Hidden(text) and IsRed(line.leftColor) then
+            local needs = tonumber(text:match("%((%d+)%)"))
+            if needs then return needs end
+        end
+    end
+    return ns.Vendor and ns.Vendor.Needs(itemID) or nil
+end
+
+-- Whether the character can use a lure yet, for one that needn't be in the bags (the lures to
+-- buy): the game's own tooltip when the game has sent all of it, otherwise the skill the lure
+-- is known to need against the character's trained skill. Unknown counts as usable.
+function Lures.Usable(itemID, needs)
+    local lines = TooltipLines("GetItemByID", itemID)
+    if type(LinesBonus(lines)) == "number" then
+        return Lures.CanUse(itemID)
+    end
+    if not needs or needs <= 0 then return true end
+    local rank = ns.Skill and ns.Skill.Get()
+    return (rank or 0) >= needs
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- The lures at hand
 -- ---------------------------------------------------------------------------------------------
@@ -197,6 +224,26 @@ function Lures.Busy()
 end
 
 local outNoticeFor -- the chosen lure the "run out" notice was last printed for
+local tooStrongFor -- the chosen lure the "needs more skill" notice was last printed for
+
+-- What chat says, once, when the chosen lure needs more fishing skill than the character has
+local function TooStrongNotice(itemID, fallback)
+    local name = Util.ItemInfo(itemID) or "Your chosen lure"
+    local needs = Lures.Needs(itemID)
+    local rank = ns.Skill and ns.Skill.Get()
+    local text
+    if needs and rank then
+        text = ("%s needs Fishing %d (you have %d)."):format(name, needs, rank)
+    elseif needs then
+        text = ("%s needs Fishing %d."):format(name, needs)
+    else
+        text = name .. " needs more fishing skill than you have."
+    end
+    if fallback then
+        return text .. " Using the best lure you can use instead."
+    end
+    return text .. " Casting without a lure."
+end
 
 -- A lure that won't go on (moving, a requirement the tooltip doesn't show) must never stop the
 -- fishing: after this many presses in a row that offered a lure and left the pole bare, the
@@ -236,8 +283,22 @@ function Lures.ToApply()
     local lure = Find(chosen)
     if lure then
         outNoticeFor = nil
+        if lure.usable then
+            tooStrongFor = nil
+            return lure
+        end
         -- A worn lure item on cooldown: nothing to apply for now, and nothing has run out
-        return lure.usable and lure or nil
+        if lure.worn then return nil end
+        -- Too strong for the character's fishing skill yet: said once in chat, and the best
+        -- lure the character can use goes on instead when the player asked for that
+        if tooStrongFor ~= chosen then
+            tooStrongFor = chosen
+            Util.Print(TooStrongNotice(chosen, settings.lureFallback))
+        end
+        if settings.lureFallback then
+            return Lures.Best()
+        end
+        return nil
     end
     if outNoticeFor ~= chosen then
         outNoticeFor = chosen
@@ -263,7 +324,7 @@ end
 
 function Lures.SetSpecific(itemID)
     ns.settings.lureItem = itemID
-    outNoticeFor = nil
+    outNoticeFor, tooStrongFor = nil, nil
     ns.Fire("LURES")
     ns.Fire("SETTINGS")
 end
@@ -276,7 +337,7 @@ function Lures.SetMode(mode)
         settings.lureModeBefore = settings.lureMode
     end
     settings.lureMode = mode
-    outNoticeFor = nil
+    outNoticeFor, tooStrongFor = nil, nil
     ns.Fire("LURES")
     ns.Fire("SETTINGS")
 end

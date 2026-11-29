@@ -243,7 +243,7 @@ local function Build(frame)
         lureButtons[i] = button
     end
 
-    local fallback = W.Check(frame, "When it runs out, use the best lure in my bags", function(checked)
+    local fallback = W.Check(frame, "If it runs out or needs more skill, use my best lure", function(checked)
         settings.lureFallback = checked
         Changed()
     end)

@@ -159,7 +159,10 @@ local function Build(frame)
     frame.buyLureFloor = floor
     -- The Attractor's own switch, written in the accent colour so it isn't taken for part
     -- of the above
-    local attractors = W.Check(frame, "Also buy every " .. Vendor.Label(Vendor.ATTRACTOR) .. " a vendor has", function(checked)
+    local function AttractorText()
+        return "Also buy every " .. Vendor.Label(Vendor.ATTRACTOR) .. " a vendor has"
+    end
+    local attractors = W.Check(frame, AttractorText(), function(checked)
         settings.buyAttractors = checked
         Changed()
     end)
@@ -278,6 +281,8 @@ local function Build(frame)
             piece:SetAlpha(buying and 1 or 0.45)
         end
         attractors:SetChecked(settings.buyAttractors and true or false)
+        -- (its name and skill in red while the character can't use it; the rest in the accent)
+        attractors.label:SetText(AttractorText())
         attractors.label:SetTextColor(unpack(W.COLORS.accent))
 
         -- Food

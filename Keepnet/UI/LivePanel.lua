@@ -150,6 +150,8 @@ local function RefreshKit()
     end
     local lureID = lure and lure.id or (mode == "specific" and settings.lureItem) or nil
     kit.lureIcon:SetTexture(lureID and Util.ItemIcon(lureID) or nil)
+    -- The chosen lure needs more fishing skill than the character has: the key leaves it be
+    local tooStrong = mode == "specific" and lure and not lure.usable and not lure.worn
     local text
     if lureID then
         text = ItemName(lureID)
@@ -157,6 +159,10 @@ local function RefreshKit()
         if lure and not lure.worn then text = text .. " x" .. lure.count end
         text = text .. (lure and lure.bonus and ("  +" .. lure.bonus) or "")
         if not lure then text = text .. "  |cff" .. ns.Tone("none") .. "none left|r" end
+        if tooStrong then
+            local needs = Lures.Needs(lureID)
+            text = text .. "  |cff" .. ns.Tone("none") .. (needs and ("needs " .. needs) or "skill too low") .. "|r"
+        end
     elseif mode == "off" then
         text = "|cff9d9d9dnot applied by the key|r"
     else
@@ -164,7 +170,7 @@ local function RefreshKit()
     end
     if left then
         text = text .. "  |cff" .. ns.Tone("ok") .. "" .. Util.MinutesSeconds(left) .. "|r"
-    elseif lure and mode ~= "off" then
+    elseif lure and mode ~= "off" and not tooStrong then
         text = text .. "  |cff9d9d9dnext press|r"
     end
     kit.lureText:SetText("Lure: " .. text)

@@ -3,6 +3,16 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.25
+
+- A lure you chose yourself that needs more fishing skill than you have is no longer passed
+  over without a word: chat says once what it needs and what you have, and the live panel
+  shows "needs 100" beside it.
+- "If it runs out or needs more skill, use my best lure" (Settings) now also covers a chosen
+  lure that is too strong for you: the best lure you can use goes on instead.
+- In the lure buying (Gear & food tab), lures you can't use yet are shown in red. They can
+  still be bought, for later.
+
 ## 1.2.24
 
 - The lures you can have bought (Gear & food tab) show the fishing skill each needs, in
