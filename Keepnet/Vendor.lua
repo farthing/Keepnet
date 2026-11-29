@@ -37,15 +37,25 @@ local Vendor = {}
 ns.Vendor = Vendor
 
 -- The five basic lures, weakest first, with the names they have in English (shown until
--- the game has told Keepnet the item's own name)
+-- the game has told Keepnet the item's own name) and the fishing skill each needs before it
+-- can go on a pole (0: none). The skills are from Mastercraft's lure list and ForeverForge's
+-- item index, which is read from this client's own item tables; the two agree (CREDITS.md).
 Vendor.LURES = {
-    { id = 6529, name = "Shiny Bauble" },
-    { id = 6530, name = "Nightcrawlers" },
-    { id = 6811, name = "Aquadynamic Fish Lens" },
-    { id = 6532, name = "Bright Baubles" },
-    { id = 7307, name = "Flesh Eating Worm" },
+    { id = 6529, name = "Shiny Bauble", skill = 0 },
+    { id = 6530, name = "Nightcrawlers", skill = 50 },
+    { id = 6811, name = "Aquadynamic Fish Lens", skill = 50 },
+    { id = 6532, name = "Bright Baubles", skill = 100 },
+    { id = 7307, name = "Flesh Eating Worm", skill = 100 },
 }
-Vendor.ATTRACTOR = { id = 6533, name = "Aquadynamic Fish Attractor" }
+Vendor.ATTRACTOR = { id = 6533, name = "Aquadynamic Fish Attractor", skill = 100 }
+
+-- A lure's name as the buying settings show it: the game's own name once it is known, and the
+-- fishing skill it needs in brackets ("Nightcrawlers (50)", "Shiny Bauble (any)")
+function Vendor.Label(lure)
+    local name = Util.ItemInfo(lure.id) or lure.name
+    local skill = (lure.skill or 0) > 0 and tostring(lure.skill) or "any"
+    return ("%s (%s)"):format(name, skill)
+end
 
 Vendor.DEFAULT_COUNT = 20
 Vendor.MOST = 200 -- the most the number can be set to

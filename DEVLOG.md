@@ -12,6 +12,26 @@ and the three they replace are deleted. OWED: titles and order for the five new 
 with the sample sessions on (the owner uses Glass: they may want it back). Next upload:
 `release.py --since 1.2.23`.**
 
+**1.2.24 (2026-11-30): the lure buying shows the fishing skill each lure needs.** The owner:
+"i want the required fishing skill shown next to each lure in the lure setting for buying
+them add it in ()". `Vendor.LURES` and `Vendor.ATTRACTOR` carry `skill`; `Vendor.Label`
+gives "Nightcrawlers (50)", and "(any)" for Shiny Bauble, which needs none (my wording). Used
+by the drop-down's list, its shown choice and the Attractor's tick box. Numbers from
+Mastercraft's `FishData.lua` and ForeverForge's `Core\ItemIndex.lua` (built from this client's
+item tables), which agree: Bauble none, Nightcrawlers and Lens 50, Bright Baubles, Worm and
+Attractor 100. Not yet checked on screen: whether the longer Attractor line still ends before
+the Food column (390 px) in every look. Tests pass. On "install dev copy" the 1.2.24 dev
+copy went into the game (over the CurseForge 1.2.23; the game was running, no new files, so
+`/reload` is enough). Not uploaded: next upload `release.py --since 1.2.23`.
+
+Asked the same day: does applying a lure check the skill first? Read from the code, not seen
+in the game: yes. `Lures.CanUse` counts a lure unusable while its tooltip has a red line (the
+"Requires Fishing (N)" one), the "auto" mode's `Lures.Best` skips those, and "specific" with
+a chosen lure the character can't use yet casts without a lure. Gaps: in "specific" that
+happens without a word, and the "use the best lure instead" fallback is only taken when the
+lure has run out, not when it is too strong; a tooltip that can't be read yet counts as
+usable (then the two-tries rule casts without it). Offered to the owner, not done.
+
 **1.2.23 (2026-11-28, evening): the switch on the Zones tab changes its words.** Seen on the
 first picture of the trainers list: the button still read "Trainers & vendors". A flat
 button keeps its words in `button.label`, and `button:SetText` reached nothing; `MakeButton`

@@ -3,6 +3,12 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.24
+
+- The lures you can have bought (Gear & food tab) show the fishing skill each needs, in
+  brackets after the name: "Nightcrawlers (50)", "Shiny Bauble (any)", and the Aquadynamic
+  Fish Attractor (100).
+
 ## 1.2.23
 
 - The "Trainers & vendors" button on the Zones tab now reads "Sessions" while the trainers and

@@ -97,7 +97,7 @@ local function Build(frame)
     local lure = W.Dropdown(frame, 200, function()
         local options = {}
         for _, entry in ipairs(Vendor.LURES) do
-            options[#options + 1] = { value = entry.id, text = Util.ItemInfo(entry.id) or entry.name }
+            options[#options + 1] = { value = entry.id, text = Vendor.Label(entry) }
         end
         return options
     end, function(value)
@@ -159,7 +159,7 @@ local function Build(frame)
     frame.buyLureFloor = floor
     -- The Attractor's own switch, written in the accent colour so it isn't taken for part
     -- of the above
-    local attractors = W.Check(frame, "Also buy every " .. Vendor.ATTRACTOR.name .. " a vendor has", function(checked)
+    local attractors = W.Check(frame, "Also buy every " .. Vendor.Label(Vendor.ATTRACTOR) .. " a vendor has", function(checked)
         settings.buyAttractors = checked
         Changed()
     end)
@@ -271,8 +271,9 @@ local function Build(frame)
         silver:SetAlpha(buying and 1 or 0.45)
         silverAfter:SetAlpha(buying and 1 or 0.45)
         local chosen = Vendor.Chosen()
-        -- (the item's name in the game's own language, once the game has told it)
-        lure:Set(chosen and chosen.id or false, chosen and (Util.ItemInfo(chosen.id) or chosen.name) or NO_LURE)
+        -- (the item's name in the game's own language, once the game has told it, and the
+        -- fishing skill it needs)
+        lure:Set(chosen and chosen.id or false, chosen and Vendor.Label(chosen) or NO_LURE)
         for _, piece in ipairs({ lure, lureLabel, countBefore, floorLabel, floor, floorAfter }) do
             piece:SetAlpha(buying and 1 or 0.45)
         end
