@@ -41,6 +41,9 @@ leaves the pole out; what else it holds is still not known.
   75, the game says 75"): the first report from the game tells what the game's number holds.
 - Tests: `tests	est_skill_parts.lua` (22 checks); all pass. NOT seen in the game. Not
   uploaded: next upload `release.py --since 1.2.25`.
+- **Seen in the game by the owner the same day, on the development copy: "that works".**
+  Which parts were looked at was not said (taken as the pole on the bar); the lure's line
+  on the pole and the Gear & food tab's longer line are still not confirmed.
 
 **1.2.25 (2026-11-30): a chosen lure that is too strong says so, and red in the buying.**
 The owner, on my offer: "go ahead, maybe use item usability to colour available lures in the
