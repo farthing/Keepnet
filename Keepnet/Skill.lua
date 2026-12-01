@@ -32,12 +32,50 @@ local function Read()
     end
 end
 
--- The trained skill, the most it can reach at the current rank, and the temporary bonus the
--- game reports on top (lure, gear); nil when the character hasn't learned Fishing
+-- What is added to the trained skill, piece by piece:
+--   gear  every worn item's Fishing, the pole's included (Gear.WornBonus)
+--   food  the buffs that raise Fishing (Buffs.Active)
+--   lure  the lure on the pole
+--   game  the one number the game reports for the profession
+--   total gear + food + lure, and never less than the game's number
+-- The game's number isn't used for the sum: on this client it leaves the pole out (seen by
+-- the owner, 2026-12-01), and what else it holds isn't known. It is the floor, so nothing the
+-- game counts and Keepnet can't read is lost, and it stands in for a lure whose line on the
+-- pole can't be read.
+local lastParts
+
+function Skill.Parts(game)
+    game = game or 0
+    local parts = { gear = 0, food = 0, lure = 0, game = game }
+    if ns.Gear and ns.Gear.WornBonus then
+        local ok, gear, lure = pcall(ns.Gear.WornBonus)
+        if ok then parts.gear, parts.lure = gear or 0, lure or 0 end
+    end
+    if ns.Buffs and ns.Buffs.Active then
+        local ok, buffs = pcall(ns.Buffs.Active)
+        for _, buff in ipairs(ok and buffs or {}) do
+            parts.food = parts.food + (buff.bonus or 0)
+        end
+    end
+    if parts.lure == 0 and game > 0 and ns.Lures and ns.Lures.TimeLeft and ns.Lures.TimeLeft() then
+        parts.lure = game
+    end
+    parts.total = math.max(parts.gear + parts.food + parts.lure, game)
+    local text = ("gear %d, food %d, lure %d, the game says %d"):format(parts.gear, parts.food, parts.lure, game)
+    if text ~= lastParts and ns.Log then
+        lastParts = text
+        ns.Log("Fishing bonus: " .. text)
+    end
+    return parts
+end
+
+-- The trained skill, the most it can reach at the current rank, what is added to it (gear,
+-- food, lure) and that sum's pieces; nil when the character hasn't learned Fishing
 function Skill.Get()
-    local ok, rank, max, bonus = pcall(Read)
+    local ok, rank, max, game = pcall(Read)
     if ok and rank then
-        return rank, max, bonus
+        local parts = Skill.Parts(game)
+        return rank, max, parts.total, parts
     end
 end
 

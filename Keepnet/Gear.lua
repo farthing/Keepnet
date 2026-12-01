@@ -46,9 +46,11 @@ end
 -- below any standing bonus, so it is worn only where no fishing item wants the slot.
 local LURE_ITEM_SCORE = 0.5
 
--- The Fishing an item gives while worn, and whether the character can wear it (no red line)
+-- The Fishing an item gives while worn, whether the character can wear it (no red line), and
+-- the Fishing of a lure that is on it (the pole's own line for it, "Fishing Lure (+75 Fishing
+-- Skill)"), which is not the item's
 local function ReadLines(lines)
-    local bonus, usable, lureItem = 0, true, false
+    local bonus, usable, lureItem, lure = 0, true, false, 0
     for _, line in ipairs(lines or {}) do
         local text = line.leftText
         if type(text) == "string" and not Util.Hidden(text) then
@@ -59,12 +61,16 @@ local function ReadLines(lines)
             if lower:find("fishing", 1, true) and not lower:match("^use:") and not lower:find("requires", 1, true) then
                 local n = lower:match("fishing %+(%d+)") or lower:match("%+(%d+) fishing")
                     or lower:match("fishing skill by (%d+)") or lower:match("fishing by (%d+)")
-                bonus = bonus + (tonumber(n) or 0)
+                if lower:find("lure", 1, true) then
+                    lure = lure + (tonumber(n or lower:match("%+(%d+)")) or 0)
+                else
+                    bonus = bonus + (tonumber(n) or 0)
+                end
             end
         end
     end
     if bonus == 0 and lureItem then bonus = LURE_ITEM_SCORE end
-    return bonus, usable
+    return bonus, usable, lure
 end
 
 -- "+5", or "lure" for an item worn for the lure it can put on the pole
@@ -100,6 +106,32 @@ local function Worn(slot)
 end
 
 local plan -- cached until the bags or the equipment change
+
+-- Everything worn, the pole included, for the skill bar (Skill.lua): the Fishing the worn
+-- items give together, and the Fishing of the lure on the pole (0 when its line can't be
+-- read). Read again after a second, and at once when the equipment changes: a lure's line
+-- comes and goes with no event of its own.
+local WORN_SLOTS = 19
+local WORN_SECONDS = 1
+local worn = { at = -WORN_SECONDS, gear = 0, lure = 0 }
+
+function Gear.WornBonus()
+    local now = GetTime()
+    if now - worn.at >= WORN_SECONDS then
+        local gear, lure = 0, 0
+        for slot = 1, WORN_SLOTS do
+            local link = GetInventoryItemLink and GetInventoryItemLink("player", slot)
+            if link and not Util.Hidden(link) then
+                local bonus, _, onIt = ReadLines(Tooltip("GetInventoryItem", "player", slot))
+                -- (an item worn only for the lure it can put on gives no Fishing itself)
+                if bonus ~= LURE_ITEM_SCORE then gear = gear + bonus end
+                lure = lure + onIt
+            end
+        end
+        worn.at, worn.gear, worn.lure = now, gear, lure
+    end
+    return worn.gear, worn.lure
+end
 
 -- The fishing clothing in the bags that the character can wear:
 -- { { id, link, bonus, slots (where it can go) } }
@@ -629,5 +661,6 @@ events:RegisterEvent("BAG_UPDATE_DELAYED")
 events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 events:SetScript("OnEvent", function()
     plan = nil
+    worn.at = -WORN_SECONDS
     if ns.db then ns.Fire("GEAR") end
 end)

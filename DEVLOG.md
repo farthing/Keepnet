@@ -17,6 +17,31 @@ and the three they replace are deleted. OWED: titles and order for the five new 
 with the sample sessions on (the owner uses Glass: they may want it back). Next upload:
 `release.py --since 1.2.23`.**
 
+**1.2.26 (2026-12-01): the skill bar counts the pole; the bonus is Keepnet's own sum.** The
+owner: "the fishing skill bar, is not showing the extra fishing i am getting from my fishing
+pole", "it is not set as specific fishing gear, cause it is a pole. but poles can and do give
+fishing skill", then "i want the bar to be base fishing skill + (sum of gear) + food(if any) +
+lure(if any)". So on this client the profession's modifier (what the bar showed since 0.9.7)
+leaves the pole out; what else it holds is still not known.
+- `Gear.WornBonus()`: every worn slot (1 to 19, the pole too) read from its tooltip; returns
+  the items' Fishing and, apart, the lure on the pole (a line with "lure" in it, "Fishing Lure
+  (+75 Fishing Skill)": that wording is from Classic, NOT seen on this client). Kept a second,
+  dropped when the equipment changes. `ReadLines` no longer counts a lure's line as the
+  item's own.
+- `Skill.Parts(game)`: gear, food (the bonus of each of `Buffs.Active`), lure, game, total.
+  total = gear + food + lure, never less than the game's number (my addition: the floor
+  loses nothing the game counts and Keepnet can't read, and can't count anything twice).
+  A lure that is on (`Lures.TimeLeft`) with no readable line takes the game's number (my
+  guess that it is then the lure, as FishyWashy has it: if the game's number also held
+  clothing, that would be counted twice; watch for it).
+- `Skill.Get()` returns the total as its third value as before (bar, zone colours, Zones tab)
+  and the parts as a fourth. The Gear & food tab's line is "+110  gear 25, food 10, lure 75"
+  (was "from lure and gear"); whether it fits there was not seen.
+- Each change of the parts writes one line to the log ("Fishing bonus: gear 20, food 0, lure
+  75, the game says 75"): the first report from the game tells what the game's number holds.
+- Tests: `tests	est_skill_parts.lua` (22 checks); all pass. NOT seen in the game. Not
+  uploaded: next upload `release.py --since 1.2.25`.
+
 **1.2.25 (2026-11-30): a chosen lure that is too strong says so, and red in the buying.**
 The owner, on my offer: "go ahead, maybe use item usability to colour available lures in the
 dropdown? Red for cannot use", then "the colour in buying would still be useful". (The lure

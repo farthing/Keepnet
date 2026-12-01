@@ -244,10 +244,11 @@ local function Build(frame)
 
         -- Skill and buffs
         local parts = {}
-        local rank, max, bonus = Skill.Get()
+        local rank, max, bonus, from = Skill.Get()
         if rank then
             parts[#parts + 1] = ("Fishing %d / %d%s"):format(rank, max,
-                bonus > 0 and ("  |cff" .. ns.Tone("ok") .. "+%d|r from lure and gear"):format(bonus) or "")
+                bonus > 0 and ("  |cff" .. ns.Tone("ok") .. "+%d|r  gear %d, food %d, lure %d"):format(
+                    bonus, from.gear, from.food, from.lure) or "")
         else
             parts[#parts + 1] = "|cff9d9d9dFishing skill unknown.|r"
         end

@@ -3,6 +3,14 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.26
+
+- The skill bar now counts your fishing pole. The bonus after your skill is everything you
+  wear that raises Fishing (the pole included), plus food, plus the lure on the pole; before,
+  it was the one number the game reports, which leaves the pole out.
+- The Gear & food tab shows where the bonus comes from: "+110  gear 25, food 10, lure 75".
+- The zone colours (can I fish here?) use the same sum.
+
 ## 1.2.25
 
 - A lure you chose yourself that needs more fishing skill than you have is no longer passed
