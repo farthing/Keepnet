@@ -4,6 +4,11 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**State on 2026-12-01: 1.2.26 is the last file on CurseForge ("Uploading" when last looked;
+PUBLISHING.md "1.2.26", which also says how the upload form changed); the game holds its
+development copy. Next upload `release.py --since 1.2.26`. The older states below still hold
+otherwise (the five gallery pictures' titles and order are still owed).**
+
 **State on 2026-11-30: 1.2.25 is the last file on CurseForge ("Processing" when last looked;
 PUBLISHING.md "1.2.25"); the game holds its development copy. Next upload
 `release.py --since 1.2.25`. The 2026-11-28 state below still holds otherwise (the five
@@ -40,7 +45,7 @@ leaves the pole out; what else it holds is still not known.
 - Each change of the parts writes one line to the log ("Fishing bonus: gear 20, food 0, lure
   75, the game says 75"): the first report from the game tells what the game's number holds.
 - Tests: `tests	est_skill_parts.lua` (22 checks); all pass. NOT seen in the game. Not
-  uploaded: next upload `release.py --since 1.2.25`.
+  uploaded then; on CurseForge since the same day (see the state above).
 - **Seen in the game by the owner the same day, on the development copy: "that works".**
   Which parts were looked at was not said (taken as the pole on the bar); the lure's line
   on the pole and the Gear & food tab's longer line are still not confirmed.

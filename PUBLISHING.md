@@ -635,6 +635,26 @@ The owner: "push to curse".
 - Description and gallery not touched. The five pictures' titles and order are still owed
   (see "1.2.22").
 
+## 1.2.26 (2026-12-01)
+
+The owner, after trying the development copy ("that works"): "push submit and update".
+
+- **Keepnet 1.2.26 uploaded** as the fifteenth file (`dist/Keepnet-1.2.26.zip`, 51 files,
+  398 KB, no development mark): release, 1.60.1, values copied from 1.2.25, published
+  automatically once approved, display name "Keepnet 1.2.26". "Uploading" when last looked;
+  1.2.25 read "Approved". **Next: `release.py --since 1.2.26`.**
+- Its changelog (`dist/changelog-1.2.26-site.html`, not tracked): one section, "The skill bar
+  counts your fishing pole".
+- **The form changed: the changelog box is no longer TinyMCE** (`tinymce` is not defined). It
+  is a Tiptap editor: `document.querySelector('.tiptap.ProseMirror').editor.commands
+  .setContent(html, true)` (take the visible one of the two; list items want `<li><p>`).
+- The file field as before, with one difference: a click made from script on "Choose File"
+  kept nothing; with `HTMLInputElement.prototype.click` replaced, a real click on the button
+  did, and the zip went to the kept field (the find tool's hidden file-input).
+- Chrome was not running: the extension connected once it was started.
+- Description and gallery not touched. The five pictures' titles and order are still owed
+  (see "1.2.22").
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
