@@ -22,6 +22,11 @@ and the three they replace are deleted. OWED: titles and order for the five new 
 with the sample sessions on (the owner uses Glass: they may want it back). Next upload:
 `release.py --since 1.2.23`.**
 
+**Decided 2026-12-01: no price scanning in Keepnet.** The owner asked how Auctionator scans
+and whether it could be quicker; I offered a "refresh fish prices" search of Keepnet's own.
+The owner: "i think doing pricing through keepnet would be a feature too much". Prices stay
+what the price addons give (`Prices.lua`); don't propose this again.
+
 **1.2.26 (2026-12-01): the skill bar counts the pole; the bonus is Keepnet's own sum.** The
 owner: "the fishing skill bar, is not showing the extra fishing i am getting from my fishing
 pole", "it is not set as specific fishing gear, cause it is a pole. but poles can and do give
