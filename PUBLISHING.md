@@ -687,6 +687,27 @@ announce improved loot list in live view with human sounding text. media can wai
   Appearance picture (it has the row "Last 3 catches" and other spacing); and still the five
   pictures' titles and order from "1.2.22".
 
+## 1.2.29 (2026-12-03, about two hours after 1.2.28)
+
+The owner, with the development copy of 1.2.29 in the game: "send to curse and document and
+save".
+
+- **Keepnet 1.2.29 uploaded** as the seventeenth file (`dist/Keepnet-1.2.29.zip`, 51 files,
+  400 KB, no development mark): release, 1.60.1, values copied from 1.2.28, published
+  automatically once approved, display name "Keepnet 1.2.29". "File uploaded successfully",
+  then "Processing"; 1.2.28 read "Approved" (5 downloads). **Next: `release.py --since
+  1.2.29`.**
+- Its changelog (`dist/changelog-1.2.29-site.html`, not tracked): one section, "The gear key
+  hides the interface too".
+- The form exactly as for 1.2.28. The form's address can be opened directly
+  (`#/projects/1825443/files/create`).
+- **Description:** one sentence changed under "Out of your way" (the interface "goes when
+  you cast, or as soon as the gear key puts your pole on"), the same way as for 1.2.28
+  (`getHTML`, a string replacement, `setContent(html, true)`, Save). "Changes saved
+  successfully"; seen on the public page. The "New in 1.2.28" note stays.
+- What the owner tried before saying so was not said.
+- Media not touched; the same pictures are owed as after 1.2.28.
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:

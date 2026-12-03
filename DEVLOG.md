@@ -4,10 +4,10 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**State on 2026-12-03, evening: 1.2.28 is the last file on CurseForge ("Uploading" when
-last looked; PUBLISHING.md "1.2.28"), with the description's "New in 1.2.28: a better loot
-list" note. The game holds the 1.2.28 development copy (the owner installed it). Next upload
-`release.py --since 1.2.28`. Owed: two pictures (the strip with its list, the Appearance
+**State on 2026-12-03, night: 1.2.29 is the last file on CurseForge ("Processing" when
+last looked; PUBLISHING.md "1.2.29"; 1.2.28 "Approved"), with the description's "New in
+1.2.28: a better loot list" note and the gear key in its line about hiding. The game holds
+the 1.2.29 development copy. Next upload `release.py --since 1.2.29`. Owed: two pictures (the strip with its list, the Appearance
 tab) and the five titles and order from before.**
 
 **1.2.29 (2026-12-03, night): the gear key hides the interface too.** After the reading
@@ -20,8 +20,9 @@ key's second press) brings it back. A pole put on by hand hides nothing, and in 
 hide is refused as always. The tick box reads "Hide when I cast or use the gear key, back
 when I move". Mine: tying it to `hideAuto` instead of a setting of its own; hiding even
 when the key is pressed on the run (the interface then stays away until the next start of
-moving). Tests: `test_hide_ui.lua`, `test_gear_key.lua`; all pass. NOT seen in the game.
-NOT on CurseForge (1.2.28 is; next upload `release.py --since 1.2.28`).
+moving). Tests: `test_hide_ui.lua`, `test_gear_key.lua`; all pass. Installed as the
+development copy the same night; the owner then said "send to curse and document and save"
+without saying what they had tried. On CurseForge since (see the state above).
 
 **2026-12-03, later: the log of that character explains it (my reading, the owner has not
 confirmed).** After a `/reload` the log showed no cast that left the interface up. At 19:32
