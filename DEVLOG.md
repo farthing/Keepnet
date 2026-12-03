@@ -4,12 +4,24 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**State on 2026-12-03: 1.2.27 made (the strip lists the last three catches; below). Passes
-its offline tests, committed, tagged. NOT seen in the game and NOT uploaded: the game holds
+**State on 2026-12-03: 1.2.28 made (the strip lists the last three catches, a cast a line;
+1.2.27 and 1.2.28 below). Passes its offline tests, committed, tagged. NOT seen in the game and NOT uploaded: the game holds
 the CurseForge 1.2.26 (no dev mark in its TOC), so the owner installs the dev copy
 (`tools/install.ps1`, then `/reload`: no file was added). Next upload
 `release.py --since 1.2.26`; the site's description gets the strip's new line then
 (`media\curseforge-description.html` has it).**
+
+**1.2.28 (2026-12-03): a cast is one line of the list.** I had told the owner that a cast
+bringing up two things takes two lines; they: "no a line that brings up two or more items,
+should be a single line with a multiplier". Two of one kind were one line already ("x2");
+what changed is different kinds from one cast, which now share the line too (`CameUp` gives
+one line: the first kind's picture in the row's own place, the others' pictures inside the
+text as `|T...|t`, three spaces between kinds, "+N more" after `STRIP_KINDS` = 3). Sharing
+the line for different kinds is my reading of "single line": the owner may only have meant
+the x2. So the list is the last three CASTS, which is what "last 3 catches" says. The
+1.2.27 notes below that speak of "a line a kind" and of "+N more" on the last line are
+replaced by this. Tests pass (93 checks in `test_line_strip.lua`). NOT seen in the game,
+the pictures inside the text least of all.
 
 **1.2.27 (2026-12-03): the strip keeps the last three catches, older ones fainter.** The
 owner calls the strip's list "the loot list". They asked: "i want separate lines for each

@@ -124,16 +124,18 @@ function T.run(ns)
     eq(Visible(3), 50, "the last place is as faint as before")
     eq(strip.__height, 27 + 45, "still three lines")
 
-    -- A cast that brings up two kinds: a line each, in one go
-    Cast({ { id = CLAM, count = 1 }, { id = TANGLE, count = 1 } })
-    check(Says(1, "Big-mouth Clam") and Says(2, "Tangled Fishing Line") and Says(3, "Raw Slitherskin Mackerel"),
-        "two kinds from one cast take two lines")
-    -- More kinds than there are places
+    -- A cast is one line, whatever it brings up: two kinds share it
+    Cast({ { id = CLAM, count = 1 }, { id = TANGLE, count = 2 } })
+    check(Says(1, "Big-mouth Clam") and Says(1, "Tangled Fishing Line"), "two kinds from one cast are one line")
+    check(Says(1, "x2"), "each with how many")
+    check(Says(2, "Raw Slitherskin Mackerel") and Says(3, "Raw Summer Bass"), "so the casts before it only step down one place")
+    -- More kinds than a line has room for
     Cast({ { id = EEL, count = 1 }, { id = BASS, count = 1 }, { id = MACKEREL, count = 3 }, { id = TANGLE, count = 1 },
         { id = CLAM, count = 1 } })
-    check(Says(1, "Stonescale Eel") and Says(2, "Raw Summer Bass") and Says(3, "Raw Slitherskin Mackerel"),
-        "five kinds: the first three")
-    check(Says(3, "+2 more"), "and the last line says how many it leaves out")
+    check(Says(1, "Stonescale Eel") and Says(1, "Raw Summer Bass") and Says(1, "Raw Slitherskin Mackerel"),
+        "five kinds: the first three on the one line")
+    check(Says(1, "+2 more") and not Says(1, "Big-mouth Clam"), "and how many it leaves out")
+    check(Says(2, "Big-mouth Clam"), "the cast before it is second")
 
     -- How visible each place is, is the player's to set, and shows at once
     settings.recent2, settings.recent3 = 40, 20
@@ -145,8 +147,8 @@ function T.run(ns)
     ns.Fire("SETTINGS")
     check(strip.rows[2].name:IsShown() and not strip.rows[3].name:IsShown(), "the third place set to nothing: two lines")
     eq(strip.__height, 27 + 30, "and the strip is as tall as two")
-    Cast({ { id = EEL, count = 1 }, { id = BASS, count = 1 }, { id = CLAM, count = 1 } })
-    check(Says(2, "Raw Summer Bass") and Says(2, "+1 more"), "a catch of three kinds then fits in two lines")
+    Cast({ { id = BASS, count = 1 } })
+    check(Says(1, "Raw Summer Bass") and Says(2, "Stonescale Eel"), "the list goes on, two long")
     settings.recent2, settings.recent3 = 0, 50
     ns.Fire("SETTINGS")
     check(strip.rows[1].name:IsShown() and not strip.rows[2].name:IsShown() and not strip.rows[3].name:IsShown(),

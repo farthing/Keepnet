@@ -79,8 +79,8 @@ the net an angler keeps the catch in.
   chat, quest tracker) plus anything you pick on screen with the mouse. Off by default.
 - **The line's time and what it brought up.** While the interface is hidden, a strip under
   the live panel shows a bar running down with the seconds the line has left, and under it
-  the last three things the line brought up, a line each, the newest on top: every item of a
-  catch, and an empty hook too. The newest is fully visible, the one before it at 75% and the
+  what your last three casts brought up, a line a cast, the newest on top: the catch ("x2"
+  when there was more than one), and an empty hook too. The newest is fully visible, the one before it at 75% and the
   one before that at 50%; each of the three is yours to set on the Appearance tab, and a place
   set to nothing drops out of the list. The strip can also be shown always, or never.
 - **Fishing sound.** While the pole is equipped: sound effects at full volume so the splash is

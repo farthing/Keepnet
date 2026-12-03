@@ -407,8 +407,9 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- The line's strip: a small pane hanging under the panel, with a bar that runs down while
 -- the line is out and the seconds it has left ("Line out: 14 s"), and under the bar the last
--- three things the line brought up, a line each, the newest on top: every item of a catch,
--- and "Nothing on the line" for an empty hook. It is for when the game's own cast bar and
+-- three casts' worth of what the line brought up, a line a cast, the newest on top: the
+-- catch ("Stonescale Eel  x2"), or "Nothing on the line" for an empty hook. It is for when
+-- the game's own cast bar and
 -- loot window can't be seen: ns.settings.lineStrip is "hidden" (only while Keepnet has the
 -- interface hidden; the default), "always" or "off".
 --
@@ -452,19 +453,16 @@ local function Strength(entry, target, now)
     return entry.from + (target - entry.from) * math.max(0, done)
 end
 
--- New lines go on top, in the order given; the others step down, each fading on from how
--- visible it is at this moment
-local function AddRecent(lines)
+-- A new line goes on top; the others step down, each fading on from how visible it is at
+-- this moment
+local function AddRecent(line)
     local now = GetTime()
     local strengths = Strengths()
     for index, entry in ipairs(recent) do
         entry.from, entry.since = Strength(entry, strengths[index] or 0, now), now
     end
-    for index = #lines, 1, -1 do
-        local line = lines[index]
-        line.from, line.since = 0, now
-        table.insert(recent, 1, line)
-    end
+    line.from, line.since = 0, now
+    table.insert(recent, 1, line)
     for index = #recent, STRIP_ROWS + 1, -1 do
         recent[index] = nil
     end
@@ -547,38 +545,43 @@ local function StripRefresh()
     StripTick()
 end
 
--- What a cast brought up, as the strip's lines: a line a kind, and no more lines than the
--- list has places (the last of them then says how many kinds it leaves out)
+-- What a cast brought up, as one line of the strip's list: a cast is a line, whatever came
+-- up. More than one of a thing reads "x2". Different kinds from one cast (rare) share the
+-- line, the first with its picture in the line's own place and the others with theirs in
+-- the text; past STRIP_KINDS of them the line ends with how many it leaves out.
+local STRIP_KINDS = 3
 local function CameUp(loot)
-    local rows = {}
-    local room = math.max(1, #Strengths())
+    local icon
+    local parts = {}
     for index, drop in ipairs(loot) do
-        if index > room then break end
-        local row
+        if index > STRIP_KINDS then
+            parts[#parts + 1] = ("|cff9d9d9d+%d more|r"):format(#loot - STRIP_KINDS)
+            break
+        end
         if drop.hidden then
-            row = { text = "|cff9d9d9dsomething the game won't show yet|r" }
+            parts[#parts + 1] = "|cff9d9d9dsomething the game won't show yet|r"
         else
             local name = drop.name or Util.LinkName(drop.link) or ("item " .. tostring(drop.id))
-            row = {
-                icon = drop.icon or Util.ItemIcon(drop.id),
-                text = W.QualityText(name, drop.quality) .. ((drop.count or 1) > 1 and ("  x" .. drop.count) or ""),
-            }
+            local text = W.QualityText(name, drop.quality) .. ((drop.count or 1) > 1 and ("  x" .. drop.count) or "")
+            local picture = drop.icon or Util.ItemIcon(drop.id)
+            if index == 1 then
+                icon = picture
+            elseif picture then
+                text = ("|T%s:0|t "):format(tostring(picture)) .. text
+            end
+            parts[#parts + 1] = text
         end
-        if index == room and #loot > room then
-            row.text = row.text .. ("  |cff9d9d9d+%d more|r"):format(#loot - room)
-        end
-        rows[#rows + 1] = row
     end
     -- (coins are not in the list of what was caught)
-    if #rows == 0 then rows[1] = { text = "|cff9d9d9dCoins|r" } end
-    return rows
+    if #parts == 0 then parts[1] = "|cff9d9d9dCoins|r" end
+    return { icon = icon, text = table.concat(parts, "   ") }
 end
 
 ns.On("CAST_END", function(result, loot)
     if result == "catch" then
         AddRecent(CameUp(loot or {}))
     elseif result == "miss" then
-        AddRecent({ { text = "|cff9d9d9dNothing on the line|r" } })
+        AddRecent({ text = "|cff9d9d9dNothing on the line|r" })
     else
         return -- thrown again: nothing came up, the list stays as it is
     end

@@ -3,10 +3,15 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.28
+
+- In the list of your last three catches, a cast is always one line: two of the same fish
+  read "x2", and when one cast brings up different things they share the line.
+
 ## 1.2.27
 
 - The strip under the live panel (the line timer) now keeps a short list of your last three
-  catches instead of showing the last one for ten seconds. Each item gets a line of its own,
+  catches instead of showing the last one for ten seconds. Each cast gets a line of its own,
   the newest on top; an empty hook is listed too. A new catch fades in at the top, the others
   step down, and the oldest drops off.
 - Older catches are fainter: the newest is fully visible, the one before it 75%, the one
