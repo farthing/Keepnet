@@ -32,6 +32,9 @@ local DEFAULTS = {
     panelKit = true,      -- the live panel shows the lure, food and fishing gear in use
     lineStrip = "hidden", -- the strip under the panel with the line's time and what came up:
                           -- "hidden" (while Keepnet has the interface hidden), "always" or "off"
+    recent1 = 100,        -- that strip lists the last three things the line brought up: how visible
+    recent2 = 75,         -- the newest is, the one before it, and the one before that, in percent
+    recent3 = 50,         -- (0: that place and the ones after it aren't listed)
     todayPrices = false,  -- History shows finished sessions at today's prices
     gear = true,          -- wear fishing gear from the bags while the pole is on
     foodMode = "off",     -- fishing food: "off", "auto" (best in the bags) or "specific"

@@ -78,8 +78,11 @@ the net an angler keeps the catch in.
   nothing left behind, or only the parts you tick (action bars, unit frames, buffs, minimap,
   chat, quest tracker) plus anything you pick on screen with the mouse. Off by default.
 - **The line's time and what it brought up.** While the interface is hidden, a strip under
-  the live panel shows a bar running down with the seconds the line has left, and for a few
-  seconds what each cast brought up. It can also be shown always, or never.
+  the live panel shows a bar running down with the seconds the line has left, and under it
+  the last three things the line brought up, a line each, the newest on top: every item of a
+  catch, and an empty hook too. The newest is fully visible, the one before it at 75% and the
+  one before that at 50%; each of the three is yours to set on the Appearance tab, and a place
+  set to nothing drops out of the list. The strip can also be shown always, or never.
 - **Fishing sound.** While the pole is equipped: sound effects at full volume so the splash is
   loud; music, ambience and dialog off; sound keeps playing with the game in the background.
   Your own sound settings come back when the pole comes off.
@@ -345,8 +348,8 @@ and runs:
   rounded and Glass.
 - `test_gear_key.lua`: the gear key: pole and clothing on, weapons and clothing back, combat,
   a pole put on by hand, no pole, the two keys kept apart.
-- `test_line_strip.lua`: the strip under the live panel: the line's time running down, what
-  each cast brought up, and when it shows.
+- `test_line_strip.lua`: the strip under the live panel: the line's time running down, the
+  last three things the line brought up and how visible each is, and when it shows.
 - `test_vendor.lua`: buying lures from a vendor: the number, the ticked lures, the Attractor's
   own rule, too little money, things not sold for coins.
 - `test_look_sounds.lua`: looks, colours, font, accent, opacity and size; a sound per kind of rare catch;

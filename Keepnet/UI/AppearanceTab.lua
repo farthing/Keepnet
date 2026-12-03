@@ -144,7 +144,7 @@ local function Build(frame)
         .. "live panel is just its text over the game.", right, ry - 76)
 
     -- --------------------------------------------------------------------------- size
-    ry = ry - 124
+    ry = ry - 110 -- (124 until 1.2.26: the Live panel block needed a row more)
     Heading(frame, "Size", right, ry)
     -- A size each for the window and the live panel. The panel follows its slider as it moves;
     -- the window only when the mouse lets go, or it would slide away under the pointer.
@@ -220,26 +220,58 @@ local function Build(frame)
         settings.panelCatches = checked
         ns.Fire("SETTINGS")
     end)
-    catches:SetPoint("TOPLEFT", right, ry - 44)
+    catches:SetPoint("TOPLEFT", right, ry - 42)
     local kitCheck = W.Check(frame, "Show the lure, food and gear in use", function(checked)
         settings.panelKit = checked
         ns.Fire("SETTINGS")
     end)
-    kitCheck:SetPoint("TOPLEFT", right, ry - 66)
-    -- The strip under the panel: the line's time, and what each cast brought up
+    kitCheck:SetPoint("TOPLEFT", right, ry - 62)
+    -- The strip under the panel: the line's time, and the last things the line brought up
     local STRIP_MODES = {
         { value = "hidden", text = "While the interface is hidden" },
         { value = "always", text = "Always" },
         { value = "off", text = "Never" },
     }
-    local stripLabel = W.Text(frame, "GameFontHighlightSmall", "Line timer and catch")
-    stripLabel:SetPoint("TOPLEFT", right, ry - 92)
+    local stripLabel = W.Text(frame, "GameFontHighlightSmall", "Line timer and catches")
+    stripLabel:SetPoint("TOPLEFT", right, ry - 86)
     local strip = W.Dropdown(frame, 210, function() return STRIP_MODES end, function(value)
         settings.lineStrip = value
         ns.Fire("SETTINGS")
     end)
-    strip:SetPoint("TOPLEFT", right + 150, ry - 88)
+    strip:SetPoint("TOPLEFT", right + 150, ry - 82)
     strip.modes = STRIP_MODES
+    -- How visible each of the last three catches is in that strip: the newest, the one
+    -- before it, and the one before that. Nothing ("off") takes a place out of the list.
+    local RECENT = {
+        { key = "recent1", tip = "How visible the newest catch is in the list under the line timer. "
+            .. "At 0% no catches are listed, only the timer." },
+        { key = "recent2", tip = "How visible the catch before the newest is. At 0% only the newest is listed." },
+        { key = "recent3", tip = "How visible the catch before that is. At 0% the list holds two." },
+    }
+    local recentLabel = W.Text(frame, "GameFontHighlightSmall", "Last 3 catches")
+    recentLabel:SetPoint("TOPLEFT", right, ry - 108)
+    local function RecentText(value)
+        return value > 0 and ("%d%%"):format(value) or "off"
+    end
+    local recent = {}
+    for index, entry in ipairs(RECENT) do
+        local slider
+        slider = W.Slider(frame, 50, 0, 100, 5, function(value)
+            slider.value:SetText(RecentText(value))
+            settings[entry.key] = value
+            ns.Fire("SETTINGS")
+        end)
+        slider:SetPoint("TOPLEFT", right + 90 + (index - 1) * 92, ry - 108)
+        slider:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:SetText(entry.tip, 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end)
+        slider:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        slider.key = entry.key
+        recent[index] = slider
+    end
+    UI.recentSliders = recent
     local resetPanel = W.Button(frame, "Reset panel", 110, 22, function()
         ns.LivePanel.ResetPosition()
     end)
@@ -350,6 +382,11 @@ local function Build(frame)
         kitCheck:SetChecked(settings.panelKit and true or false)
         for _, option in ipairs(strip.modes) do
             if option.value == (settings.lineStrip or "hidden") then strip:Set(option.value, option.text) end
+        end
+        for _, slider in ipairs(recent) do
+            local percent = math.max(0, math.min(100, tonumber(settings[slider.key]) or 0))
+            slider:Set(percent)
+            slider.value:SetText(RecentText(percent))
         end
     end
 end

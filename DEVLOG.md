@@ -4,6 +4,50 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**State on 2026-12-03: 1.2.27 made (the strip lists the last three catches; below). Passes
+its offline tests, committed, tagged. NOT seen in the game and NOT uploaded: the game holds
+the CurseForge 1.2.26 (no dev mark in its TOC), so the owner installs the dev copy
+(`tools/install.ps1`, then `/reload`: no file was added). Next upload
+`release.py --since 1.2.26`; the site's description gets the strip's new line then
+(`media\curseforge-description.html` has it).**
+
+**1.2.27 (2026-12-03): the strip keeps the last three catches, older ones fainter.** The
+owner calls the strip's list "the loot list". They asked: "i want separate lines for each
+item looted, first fades when 2nd is caught and replaces one, 2nd fades in spot 1 when 3rd is
+caught and so forth"; then, on my reading of it: "i did not mind the 10s timer, but i have
+been doing it for a while now and think maybe having a very short list of recent catches
+visible would be more useful", "i want a miss displayed as well", "maybe let us go with the
+last 3 catches before replacing", "last catch 100% visible, 2nd last 75% visible, 3rd last
+50%. all of this adjustable".
+- `UI\LivePanel.lua`: `recent` (newest first, at most `STRIP_ROWS` = 3 lines) takes the place
+  of `came` and its 10 s / 3 s clocks. `AddRecent` puts a cast's lines on top (a line a kind,
+  "Nothing on the line" for a miss; a recast adds nothing), `Strengths()` reads the three
+  settings, `StripFade` moves each line to its place's visibility over `FADE_SECONDS` (0.4):
+  a new line from 0, a line that stepped down from what it had. The line pushed off the end
+  is gone at once.
+- `settings.recent1`, `recent2`, `recent3`: percent, 100 / 75 / 50. A place at 0 isn't
+  listed, nor are the places under it; all at 0 leaves the timer alone.
+- Appearance tab, Live panel block: a row "Last 3 catches" with three small sliders (50 wide,
+  steps of 5, "off" at 0, a tooltip each). The dropdown's label is now "Line timer and
+  catches". Room for the row: the Size block starts 14 higher (there were about 38 of slack
+  under the Backgrounds note in the 1.2.23 picture) and the three tick boxes are 20 apart
+  (were 22).
+- Mine, not the owner's words:
+  - the newest is on TOP and the others step down (the owner agreed to "newest in spot 1"
+    when there was one place; with three I kept it there so the eye has one spot to look at);
+  - the list has no clock at all and is cleared when the pole is put away (MODE off);
+  - no slide and no fade-out for the line that drops off: lines jump a place and only their
+    visibility moves;
+  - at most three places (no count setting; a place set to "off" shortens the list);
+  - a cast with more kinds than places: the last line ends "+N more" (was a line "and N
+    more"), so a place more goes to a real item.
+- With "Always" the strip now stays up between casts ("Line in") for as long as the list
+  has something, since nothing times out.
+- Tests: `tests\test_line_strip.lua` rewritten (90 checks). All pass.
+- **NOT seen in the game:** all of it. To look at: whether 75% and 50% read well in each look
+  (the Windows 95 look has dark text on grey; Matrix), whether the fade is noticed, the three
+  small sliders (2 units of travel a step) and the tab's new spacing, the tooltip on a slider.
+
 **State on 2026-12-01: 1.2.26 is the last file on CurseForge ("Uploading" when last looked;
 PUBLISHING.md "1.2.26", which also says how the upload form changed); the game holds its
 development copy. Next upload `release.py --since 1.2.26`. The older states below still hold

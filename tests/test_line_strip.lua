@@ -1,10 +1,11 @@
 -- The strip that hangs under the live panel while a line is out: a bar that runs down with
--- the seconds the line has left, and under it what the last cast brought up. By default only
--- while Keepnet has the game's interface hidden.
+-- the seconds the line has left, and under it the last three things the line brought up,
+-- the newest on top and the older ones fainter. By default only while Keepnet has the game's
+-- interface hidden.
 local T = {}
 
 local KEY = "F"
-local EEL = 13422
+local EEL, BASS, MACKEREL, TANGLE, CLAM = 13422, 13756, 6303, 4500, 7973
 
 function T.run(ns)
     Stub.bags = {}
@@ -17,6 +18,26 @@ function T.run(ns)
     check(strip ~= nil, "the live panel has a strip under it")
     eq(settings.lineStrip, "hidden", "by default it is for when the interface is hidden")
     check(not strip:IsShown(), "nothing shows with no line out")
+    eq(settings.recent1, 100, "the newest catch starts fully visible")
+    eq(settings.recent2, 75, "the one before it at three quarters")
+    eq(settings.recent3, 50, "and the one before that at half")
+
+    local function Tick() strip:GetScript("OnUpdate")(strip, 0.1) end
+    local function Line(index) return tostring(strip.rows[index].name:GetText()) end
+    local function Says(index, words)
+        return strip.rows[index].name:IsShown() and Line(index):find(words, 1, true) ~= nil
+    end
+    -- How visible a line is, in percent
+    local function Visible(index)
+        return math.floor(strip.rows[index].name:GetAlpha() * 100 + 0.5)
+    end
+    -- A cast and what it brings up (nil: an empty hook), then long enough for the fading
+    local function Cast(loot)
+        eq(Stub.press(KEY), "cast", "a cast")
+        Stub.reel(loot)
+        Stub.advance(1.1) -- the moment a late catch would have had
+        Tick()
+    end
 
     -- With the interface in sight the game's own cast bar and loot window do the job
     Stub.lineSeconds = 20
@@ -32,77 +53,146 @@ function T.run(ns)
     local full = strip.fill.__width
     check(strip.fill:IsShown() and full > 200, "with a full bar")
     Stub.advance(5)
-    strip:GetScript("OnUpdate")(strip, 0.1)
+    Tick()
     eq(strip.text:GetText(), "Line out: 15 s", "five seconds on: fifteen left")
     check(math.abs(strip.fill.__width - full * 0.75) < 1, "and three quarters of the bar")
     Stub.advance(4.5)
-    strip:GetScript("OnUpdate")(strip, 0.1)
+    Tick()
     eq(strip.text:GetText(), "Line out: 11 s", "the seconds are those still to come, rounded up")
     check(not strip.rows[1].name:IsShown(), "nothing has come up yet")
+    eq(strip.__height, 27, "the strip is the bar alone")
 
-    -- A catch: what came up is listed under the bar for a few seconds
+    -- A catch: it is listed under the bar, and fades in
     Stub.reel({ { id = EEL, count = 2 } })
     check(strip:IsShown(), "the line is in: the strip stays for what came up")
-    check(strip.rows[1].name:IsShown(), "which is listed")
-    check(tostring(strip.rows[1].name:GetText()):find("Stonescale Eel", 1, true), "by name")
-    check(tostring(strip.rows[1].name:GetText()):find("x2", 1, true), "and how many")
+    check(Says(1, "Stonescale Eel"), "which is listed by name")
+    check(Says(1, "x2"), "and how many")
     check(not strip.rows[2].name:IsShown(), "one line for one kind of catch")
     eq(strip.text:GetText(), "|cff9d9d9dLine in|r", "the bar says the line is in")
     check(not strip.fill:IsShown(), "and is empty")
-    check(strip.__height > 40, "the strip is taller for the list")
-    -- The next cast: the list stays its few seconds beside the new line's time
+    eq(strip.__height, 27 + 15, "the strip is a line taller")
+    eq(Visible(1), 0, "the new line starts out unseen")
+    Stub.advance(0.2)
+    Tick()
+    eq(Visible(1), 50, "is half way in after half its fade")
+    eq(strip.rows[1].icon:GetAlpha(), strip.rows[1].name:GetAlpha(), "its picture fades with it")
+    Stub.advance(0.3)
+    Tick()
+    eq(Visible(1), 100, "and then fully visible")
+
+    -- It stays: no clock takes it away
     Stub.advance(2)
     eq(Stub.press(KEY), "cast", "the next cast")
-    strip:GetScript("OnUpdate")(strip, 0.1)
+    Tick()
     eq(strip.text:GetText(), "Line out: 20 s", "the new line's time")
-    check(strip.rows[1].name:IsShown(), "what the last cast brought up is still there")
-    Stub.advance(7)
-    strip:GetScript("OnUpdate")(strip, 0.1)
-    check(strip.rows[1].name:IsShown(), "still there at nine seconds")
-    Stub.advance(2)
-    strip:GetScript("OnUpdate")(strip, 0.1)
-    check(not strip.rows[1].name:IsShown(), "and gone after its ten seconds")
-    check(strip:IsShown(), "the strip itself stays: a line is out")
-    eq(strip.__height, 27, "back to the bar alone")
+    check(Says(1, "Stonescale Eel"), "what the last cast brought up is still there")
+    Stub.advance(15)
+    Tick()
+    check(Says(1, "Stonescale Eel"), "and still there a quarter of a minute on")
 
-    -- Nothing on the hook
+    -- An empty hook is a line of the list too: it goes on top, the catch steps down and fades
     Stub.reel(nil)
-    Stub.advance(1.1) -- the moment a late catch would have had
-    check(strip:IsShown() and tostring(strip.rows[1].name:GetText()):find("Nothing on the line", 1, true), "an empty hook says so")
-    Stub.advance(3.5)
-    strip:GetScript("OnUpdate")(strip, 0.1)
-    check(not strip:IsShown(), "and with no line out and nothing to say the strip goes")
+    Stub.advance(1.1)
+    check(Says(1, "Nothing on the line"), "an empty hook says so, on top")
+    check(Says(2, "Stonescale Eel"), "the catch before it is now second")
+    eq(Visible(1), 0, "the new line fades in")
+    eq(Visible(2), 100, "the older one starts from where it was")
+    Stub.advance(0.1)
+    Tick()
+    check(Visible(2) < 100 and Visible(2) > 75, "and is on its way down")
+    check(Visible(1) > 0 and Visible(1) < 100, "while the new one is on its way in")
+    Stub.advance(0.4)
+    Tick()
+    eq(Visible(1), 100, "the newest: fully visible")
+    eq(Visible(2), 75, "the one before it: three quarters")
+    eq(strip.__height, 27 + 30, "two lines")
+    check(strip:IsShown(), "the strip stays with the line in: there is something to list")
 
-    -- More kinds than there is room for
-    eq(Stub.press(KEY), "cast", "another cast")
-    Stub.reel({ { id = EEL, count = 1 }, { id = 13756, count = 1 }, { id = 6303, count = 3 }, { id = 4500, count = 1 }, { id = 7973, count = 1 } })
-    local last = tostring(strip.rows[4].name:GetText())
-    check(strip.rows[4].name:IsShown() and last:find("and 2 more", 1, true), "five kinds: three, then how many more")
-    Stub.advance(11)
-    strip:GetScript("OnUpdate")(strip, 0.1)
+    -- A third: three lines, each fainter than the one above
+    Cast({ { id = BASS, count = 1 } })
+    check(Says(1, "Raw Summer Bass") and Says(2, "Nothing on the line") and Says(3, "Stonescale Eel"),
+        "the newest on top, the oldest at the bottom")
+    eq(Visible(1), 100, "100")
+    eq(Visible(2), 75, "75")
+    eq(Visible(3), 50, "50")
+    eq(strip.__height, 27 + 45, "three lines")
+
+    -- A fourth pushes the oldest off the end
+    Cast({ { id = MACKEREL, count = 3 } })
+    check(Says(1, "Raw Slitherskin Mackerel") and Says(2, "Raw Summer Bass") and Says(3, "Nothing on the line"),
+        "the fourth is on top and the first is gone")
+    eq(Visible(3), 50, "the last place is as faint as before")
+    eq(strip.__height, 27 + 45, "still three lines")
+
+    -- A cast that brings up two kinds: a line each, in one go
+    Cast({ { id = CLAM, count = 1 }, { id = TANGLE, count = 1 } })
+    check(Says(1, "Big-mouth Clam") and Says(2, "Tangled Fishing Line") and Says(3, "Raw Slitherskin Mackerel"),
+        "two kinds from one cast take two lines")
+    -- More kinds than there are places
+    Cast({ { id = EEL, count = 1 }, { id = BASS, count = 1 }, { id = MACKEREL, count = 3 }, { id = TANGLE, count = 1 },
+        { id = CLAM, count = 1 } })
+    check(Says(1, "Stonescale Eel") and Says(2, "Raw Summer Bass") and Says(3, "Raw Slitherskin Mackerel"),
+        "five kinds: the first three")
+    check(Says(3, "+2 more"), "and the last line says how many it leaves out")
+
+    -- How visible each place is, is the player's to set, and shows at once
+    settings.recent2, settings.recent3 = 40, 20
+    ns.Fire("SETTINGS")
+    eq(Visible(2), 40, "the second place as set")
+    eq(Visible(3), 20, "the third place as set")
+    -- Nothing takes a place out of the list
+    settings.recent3 = 0
+    ns.Fire("SETTINGS")
+    check(strip.rows[2].name:IsShown() and not strip.rows[3].name:IsShown(), "the third place set to nothing: two lines")
+    eq(strip.__height, 27 + 30, "and the strip is as tall as two")
+    Cast({ { id = EEL, count = 1 }, { id = BASS, count = 1 }, { id = CLAM, count = 1 } })
+    check(Says(2, "Raw Summer Bass") and Says(2, "+1 more"), "a catch of three kinds then fits in two lines")
+    settings.recent2, settings.recent3 = 0, 50
+    ns.Fire("SETTINGS")
+    check(strip.rows[1].name:IsShown() and not strip.rows[2].name:IsShown() and not strip.rows[3].name:IsShown(),
+        "the second place set to nothing: only the newest, whatever the third says")
+    settings.recent1 = 0
+    ns.Fire("SETTINGS")
+    check(not strip:IsShown(), "all of it off and the line in: nothing to show")
+    eq(Stub.press(KEY), "cast", "a cast")
+    Tick()
+    check(strip:IsShown() and not strip.rows[1].name:IsShown(), "the line's time still shows, without a list")
+    eq(strip.__height, 27, "the bar alone")
+    Stub.reel({ { id = EEL, count = 1 } })
+    Stub.advance(1.1)
+    settings.recent1, settings.recent2, settings.recent3 = 100, 75, 50
+    ns.Fire("SETTINGS")
+    check(Says(1, "Stonescale Eel") and strip.rows[3].name:IsShown(), "set back: the last three are there again")
+
+    -- The pole put away: the list is done with
+    Stub.equip(nil)
+    Stub.equip(Stub.POLE)
+    check(not strip:IsShown(), "the pole was put away: the list starts empty")
 
     -- The game keeps the line's times to itself: the strip counts up instead
     Stub.channelTimesHidden = true
     eq(Stub.press(KEY), "cast", "a cast whose times the game won't give")
     Stub.advance(6)
-    strip:GetScript("OnUpdate")(strip, 0.1)
+    Tick()
     eq(strip.text:GetText(), "Line out for 6 s", "it counts up instead")
+    check(not strip.rows[1].name:IsShown(), "with nothing listed yet")
     Stub.channelTimesHidden = nil
     Stub.reel({ { id = EEL, count = 1 } })
-    Stub.advance(11)
-    strip:GetScript("OnUpdate")(strip, 0.1)
-    check(not strip:IsShown(), "gone again")
+    Stub.advance(1.1)
 
     -- The default: only while Keepnet has the interface hidden
     settings.lineStrip = "hidden"
+    ns.Fire("SETTINGS")
+    check(not strip:IsShown(), "back to the default with the interface in sight: no strip")
     settings.hideMode, settings.hideAuto = "all", true
     ns.Fire("SETTINGS")
     eq(Stub.press(KEY), "cast", "a cast that hides the interface")
     eq(ns.HideUI.IsActive(), true, "the interface is hidden")
     check(strip:IsShown(), "so the strip shows")
     eq(strip.text:GetText(), "Line out: 20 s", "with the line's time")
-    Stub.reel({ { id = EEL, count = 1 } })
-    check(tostring(strip.rows[1].name:GetText()):find("Stonescale Eel", 1, true), "and what came up")
+    Stub.reel({ { id = BASS, count = 1 } })
+    check(Says(1, "Raw Summer Bass"), "and what came up")
+    check(Says(2, "Stonescale Eel"), "over what came up before, while the strip was out of sight")
     ns.HideUI.Show()
     panel:GetScript("OnUpdate")(panel, 1.5)
     check(not strip:IsShown(), "the interface is back: the strip goes")
@@ -117,9 +207,19 @@ function T.run(ns)
     Stub.reel({ { id = EEL, count = 1 } })
     check(not strip:IsShown(), "not for a catch either")
 
-    -- The Settings tab offers the three choices
-    ns.UI.Show("settings")
+    -- The Appearance tab has the three choices and a slider for each of the three places
+    ns.UI.Show("appearance")
     ns.UI.Refresh()
+    local sliders = ns.UI.recentSliders
+    check(sliders ~= nil and #sliders == 3, "three sliders, one for each place")
+    eq(sliders[1]:GetValue(), 100, "showing what is set: the newest")
+    eq(sliders[3]:GetValue(), 50, "and the oldest")
+    eq(sliders[3].value:GetText(), "50%", "with its number beside it")
+    sliders[2]:SetValue(60)
+    eq(settings.recent2, 60, "moving one sets its place")
+    sliders[3]:SetValue(0)
+    eq(settings.recent3, 0, "all the way down is nothing")
+    eq(sliders[3].value:GetText(), "off", "which reads as off")
 
     Stub.equip(nil)
     for _, err in ipairs(Stub.errors) do

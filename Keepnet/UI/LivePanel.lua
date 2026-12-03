@@ -9,8 +9,8 @@
 -- print beside the value.
 -- Under the panel hangs a small strip while a line is out (by default only while Keepnet has
 -- the game's interface hidden, when the game's own cast bar and loot window can't be seen): a
--- bar that runs down with the seconds the line has left, and under it, for a few seconds,
--- what the cast brought up.
+-- bar that runs down with the seconds the line has left, and under it the last three things
+-- the line brought up, the newest on top and the older ones fainter.
 -- A cog in the corner opens the settings. Each line of the section for what is in use is a
 -- button too: it opens a list of what could be used instead, so the lure, the food and the
 -- fishing gear can be changed without opening the window.
@@ -406,21 +406,68 @@ end
 
 -- ---------------------------------------------------------------------------------------------
 -- The line's strip: a small pane hanging under the panel, with a bar that runs down while
--- the line is out and the seconds it has left ("Line out: 14 s"), and under the bar what the
--- last cast brought up, for a few seconds. It is for when the game's own cast bar and loot
--- window can't be seen: ns.settings.lineStrip is "hidden" (only while Keepnet has the
+-- the line is out and the seconds it has left ("Line out: 14 s"), and under the bar the last
+-- three things the line brought up, a line each, the newest on top: every item of a catch,
+-- and "Nothing on the line" for an empty hook. It is for when the game's own cast bar and
+-- loot window can't be seen: ns.settings.lineStrip is "hidden" (only while Keepnet has the
 -- interface hidden; the default), "always" or "off".
+--
+-- How visible each place in the list is, is the player's to set (ns.settings.recent1 to
+-- recent3, in percent, from the top: 100, 75 and 50 to start with). A place set to 0 isn't
+-- listed, nor are the places under it. A new line comes in at the top, the others step down
+-- a place and fade to what their new place has, and the one pushed off the end is gone. The
+-- lines stay until they are pushed off or the pole is put away. (Until 1.2.26 the strip only
+-- had the last cast, for ten seconds.)
 -- ---------------------------------------------------------------------------------------------
-local STRIP_ROW, STRIP_ROWS = 15, 4
+local STRIP_ROW, STRIP_ROWS = 15, 3
 local STRIP_BAR = 13
-local CAME_SECONDS, EMPTY_SECONDS = 10, 3 -- (the catch list stayed 8 s until 1.2.8; the owner: 2 s longer)
--- What the last cast brought up, as lines to show ({ icon, text }), and until when
-local came = { rows = nil, expires = 0 }
+local FADE_SECONDS = 0.4
+local RECENT_KEYS = { "recent1", "recent2", "recent3" }
+-- What the line brought up lately, newest first: { icon, text, from = how visible the line was
+-- when the list last changed, since = when that was }
+local recent = {}
 
 local function StripWanted()
     local mode = ns.settings.lineStrip
     if mode == "off" then return false end
     return mode == "always" or ns.HideUI.IsActive()
+end
+
+-- How visible each place in the list is, 0 to 1, from the top. The list ends at the first
+-- place set to nothing.
+local function Strengths()
+    local strengths = {}
+    for index, key in ipairs(RECENT_KEYS) do
+        local percent = Clamp(tonumber(ns.settings[key]) or 0, 0, 100)
+        if percent <= 0 then break end
+        strengths[index] = percent / 100
+    end
+    return strengths
+end
+
+-- How visible a line is right now, on its way to what its place has
+local function Strength(entry, target, now)
+    local done = (now - entry.since) / FADE_SECONDS
+    if done >= 1 then return target end
+    return entry.from + (target - entry.from) * math.max(0, done)
+end
+
+-- New lines go on top, in the order given; the others step down, each fading on from how
+-- visible it is at this moment
+local function AddRecent(lines)
+    local now = GetTime()
+    local strengths = Strengths()
+    for index, entry in ipairs(recent) do
+        entry.from, entry.since = Strength(entry, strengths[index] or 0, now), now
+    end
+    for index = #lines, 1, -1 do
+        local line = lines[index]
+        line.from, line.since = 0, now
+        table.insert(recent, 1, line)
+    end
+    for index = #recent, STRIP_ROWS + 1, -1 do
+        recent[index] = nil
+    end
 end
 
 -- The bar and its seconds: as often as the screen is drawn while the strip shows
@@ -456,50 +503,71 @@ local function StripTick()
     end
 end
 
+-- Gives each line on show its visibility. strip.fading stays set while any of them is still
+-- on its way, and the strip then calls this as often as the screen is drawn.
+local function StripFade()
+    local strip = panel.strip
+    local now = GetTime()
+    local strengths = Strengths()
+    local moving = false
+    for index, row in ipairs(strip.rows) do
+        local entry, target = recent[index], strengths[index]
+        if entry and target then
+            local alpha = Strength(entry, target, now)
+            row.icon:SetAlpha(alpha)
+            row.name:SetAlpha(alpha)
+            if now - entry.since < FADE_SECONDS then moving = true end
+        end
+    end
+    strip.fading = moving
+end
+
 local function StripRefresh()
     local strip = panel and panel.strip
     if not strip then return end
-    if came.rows and GetTime() >= came.expires then came.rows = nil end
     local from, ends = ns.Fishing.Line()
-    local rows = came.rows
-    if not StripWanted() or not (from or rows) then
+    local shown = math.min(#recent, #Strengths())
+    if not StripWanted() or not (from or shown > 0) then
         strip:Hide()
         return
     end
-    local shown = 0
     for index, row in ipairs(strip.rows) do
-        local entry = rows and rows[index]
+        local entry = index <= shown and recent[index] or nil
         if entry then
             row.icon:SetTexture(entry.icon)
             row.name:SetText(entry.text)
-            shown = index
         end
         row.icon:SetShown(entry ~= nil)
         row.name:SetShown(entry ~= nil)
     end
-    strip:SetHeight(7 + STRIP_BAR + 7 + (shown > 0 and shown * STRIP_ROW or 0))
+    strip:SetHeight(7 + STRIP_BAR + 7 + shown * STRIP_ROW)
     strip.lineFrom, strip.lineEnds = from, ends
     strip:Show()
+    StripFade()
     StripTick()
 end
 
--- What a cast brought up, as the strip's lines
+-- What a cast brought up, as the strip's lines: a line a kind, and no more lines than the
+-- list has places (the last of them then says how many kinds it leaves out)
 local function CameUp(loot)
     local rows = {}
+    local room = math.max(1, #Strengths())
     for index, drop in ipairs(loot) do
-        if index == STRIP_ROWS and #loot > STRIP_ROWS then
-            rows[#rows + 1] = { text = ("|cff9d9d9dand %d more|r"):format(#loot - STRIP_ROWS + 1) }
-            break
-        end
+        if index > room then break end
+        local row
         if drop.hidden then
-            rows[#rows + 1] = { text = "|cff9d9d9dsomething the game won't show yet|r" }
+            row = { text = "|cff9d9d9dsomething the game won't show yet|r" }
         else
             local name = drop.name or Util.LinkName(drop.link) or ("item " .. tostring(drop.id))
-            rows[#rows + 1] = {
+            row = {
                 icon = drop.icon or Util.ItemIcon(drop.id),
                 text = W.QualityText(name, drop.quality) .. ((drop.count or 1) > 1 and ("  x" .. drop.count) or ""),
             }
         end
+        if index == room and #loot > room then
+            row.text = row.text .. ("  |cff9d9d9d+%d more|r"):format(#loot - room)
+        end
+        rows[#rows + 1] = row
     end
     -- (coins are not in the list of what was caught)
     if #rows == 0 then rows[1] = { text = "|cff9d9d9dCoins|r" } end
@@ -508,11 +576,11 @@ end
 
 ns.On("CAST_END", function(result, loot)
     if result == "catch" then
-        came.rows, came.expires = CameUp(loot or {}), GetTime() + CAME_SECONDS
+        AddRecent(CameUp(loot or {}))
     elseif result == "miss" then
-        came.rows, came.expires = { { text = "|cff9d9d9dNothing on the line|r" } }, GetTime() + EMPTY_SECONDS
+        AddRecent({ { text = "|cff9d9d9dNothing on the line|r" } })
     else
-        return -- thrown again: what the cast before brought up stays
+        return -- thrown again: nothing came up, the list stays as it is
     end
     StripRefresh()
 end)
@@ -553,11 +621,8 @@ local function CreateStrip()
         strip.rows[index] = row
     end
     strip:SetScript("OnUpdate", function()
-        if came.rows and GetTime() >= came.expires then
-            StripRefresh() -- what came up has been shown long enough
-        else
-            StripTick()
-        end
+        if strip.fading then StripFade() end
+        StripTick()
     end)
     strip:Hide()
 end
@@ -1143,6 +1208,8 @@ end
 
 ns.On("MODE", function(on)
     if on then hiddenByPlayer = false end
+    -- The pole is put away: what the line brought up lately is done with
+    if not on then recent = {} end
     UpdateShown()
 end)
 ns.On("SESSION", Refresh)

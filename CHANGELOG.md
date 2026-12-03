@@ -3,6 +3,17 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.27
+
+- The strip under the live panel (the line timer) now keeps a short list of your last three
+  catches instead of showing the last one for ten seconds. Each item gets a line of its own,
+  the newest on top; an empty hook is listed too. A new catch fades in at the top, the others
+  step down, and the oldest drops off.
+- Older catches are fainter: the newest is fully visible, the one before it 75%, the one
+  before that 50%. All three can be set on the Appearance tab ("Last 3 catches"); a place set
+  all the way down is left out, so the list can be two long, one long, or off.
+- The list is cleared when you put the pole away.
+
 ## 1.2.26
 
 - The skill bar now counts your fishing pole. The bonus after your skill is everything you
