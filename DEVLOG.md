@@ -4,12 +4,29 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**State on 2026-12-03: 1.2.28 made (the strip lists the last three catches, a cast a line;
-1.2.27 and 1.2.28 below). Passes its offline tests, committed, tagged. NOT seen in the game and NOT uploaded: the game holds
-the CurseForge 1.2.26 (no dev mark in its TOC), so the owner installs the dev copy
-(`tools/install.ps1`, then `/reload`: no file was added). Next upload
-`release.py --since 1.2.26`; the site's description gets the strip's new line then
-(`media\curseforge-description.html` has it).**
+**State on 2026-12-03, evening: 1.2.28 is the last file on CurseForge ("Uploading" when
+last looked; PUBLISHING.md "1.2.28"), with the description's "New in 1.2.28: a better loot
+list" note. The game holds the 1.2.28 development copy (the owner installed it). Next upload
+`release.py --since 1.2.28`. Owed: two pictures (the strip with its list, the Appearance
+tab) and the five titles and order from before.**
+
+**OPEN, 2026-12-03: one character doesn't hide the interface on a cast.** The owner: "this
+character does not hide the ui by default when casting and i am sure the settings are the
+same" as another of theirs. Read from the saved data as of that evening's last reload: all
+four characters have `hideMode = "all"` and `hideAuto = true`, so it is not a setting.
+`HideUI.lua` and `Fishing.lua` are unchanged since 1.2.26. The log on disk ended before the
+casts in question; nothing in the error log from that day. What can stop it, from the code:
+combat (`InCombatLockdown` or `ns.inCombat`), the game refusing `SetUIVisibility`, or
+something bringing the interface straight back (moving, one of `DIALOG_EVENTS`, another
+addon showing the interface root). Needed: a cast on that character, then `/reload`, then
+read the log's CAST_START / HIDEUI / COMBAT lines. (Seen by the way: "HIDEUI false" is sent
+twice on each showing, once from `HideUI.Check` through the root's OnShow and once from
+`HideUI.Show`; harmless so far.)
+
+**1.2.27 and 1.2.28 seen in the game by the owner (2026-12-03, the 1.2.28 development copy,
+which they installed themselves): "that works real well. publish and document, announce
+improved loot list in live view with human sounding text. media can wait." Which looks,
+which slider settings and whether a cast with two kinds came up was not said.**
 
 **1.2.28 (2026-12-03): a cast is one line of the list.** I had told the owner that a cast
 bringing up two things takes two lines; they: "no a line that brings up two or more items,

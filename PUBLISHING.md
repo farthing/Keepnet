@@ -655,6 +655,38 @@ The owner, after trying the development copy ("that works"): "push submit and up
 - Description and gallery not touched. The five pictures' titles and order are still owed
   (see "1.2.22").
 
+## 1.2.28 (2026-12-03)
+
+The owner, after trying the development copy: "that works real well. publish and document,
+announce improved loot list in live view with human sounding text. media can wait.", then
+"to curse as well".
+
+- **Keepnet 1.2.28 uploaded** as the sixteenth file (`dist/Keepnet-1.2.28.zip`, 51 files,
+  399 KB, no development mark): release, 1.60.1, values copied from 1.2.26, published
+  automatically once approved, display name "Keepnet 1.2.28". "File uploaded successfully",
+  then "Uploading"; 1.2.26 read "Approved". There is no 1.2.27 on CurseForge.
+  **Next: `release.py --since 1.2.28`.**
+- Its changelog (`dist/changelog-1.2.28-site.html`, not tracked): one section, "A better loot
+  list under the live panel", covering 1.2.27 and 1.2.28.
+- The form as for 1.2.26: `HTMLInputElement.prototype.click` replaced, a real click on
+  "Choose File", the zip given to the kept field (the find tool's hidden file-input), the
+  function put back; the display name through the input's value setter and an `input`
+  event (the counter then read 14/256); the changelog through the visible Tiptap editor's
+  `setContent(html, true)`.
+- **Description** (the owner asked for the announcement): a third opening paragraph, "New in
+  1.2.28: a better loot list", in the first person like the rest; the "And the rest" point
+  about hiding the interface now names the last three catches; the point under "Out of your
+  way" describes the list. `media/curseforge-description.html` is the same text.
+  - **The description box is Tiptap now too** (no `tinymce`). What worked: take the visible
+    editor's own text (`.tiptap.ProseMirror` → `.editor.getHTML()`), change it with plain
+    string replacements, give it back with `.editor.commands.setContent(html, true)`. Save
+    was enabled at once, with no key press. "Changes saved successfully"; the public page
+    showed the new text on the first look. All 16 pictures stayed.
+- **Media not touched** ("media can wait"). Owed now: a picture of the strip with three
+  catches in it (the interface-hidden picture shows the strip without a list) and a new
+  Appearance picture (it has the row "Last 3 catches" and other spacing); and still the five
+  pictures' titles and order from "1.2.22".
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
