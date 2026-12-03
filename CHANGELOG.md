@@ -3,6 +3,13 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.29
+
+- The gear key now hides the interface too, when hiding is set to happen by itself: press it
+  to put your pole on and the interface goes at once, not only at the first cast. (The first
+  press of the fishing key often just puts a lure on, which left the interface up.) The tick
+  box on the Appearance tab reads "Hide when I cast or use the gear key, back when I move".
+
 ## 1.2.28
 
 - In the list of your last three catches, a cast is always one line: two of the same fish

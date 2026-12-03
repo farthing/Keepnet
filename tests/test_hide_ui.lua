@@ -125,6 +125,25 @@ function T.run(ns)
     eq(Hidden(), false, "taking the pole off brings the interface back")
     Stub.equip(Stub.POLE)
 
+    -- The gear key puts the pole on: the interface goes then, before any cast
+    Stub.equip(nil)
+    ns.Fire("POLE_KEY")
+    Stub.advance(0.1)
+    eq(Hidden(), false, "no pole on after all: the gear key's word alone hides nothing")
+    Stub.equip(Stub.POLE)
+    eq(Hidden(), false, "a pole put on by hand doesn't hide")
+    ns.Fire("POLE_KEY")
+    eq(Hidden(), false, "the gear key's pole: not within the same moment")
+    Stub.advance(0.1)
+    eq(Hidden(), true, "but a moment later the interface is hidden")
+    Stub.fire("PLAYER_STARTED_MOVING")
+    eq(Hidden(), false, "and moving brings it back, as after a cast")
+    settings.hideAuto = false
+    ns.Fire("POLE_KEY")
+    Stub.advance(0.1)
+    eq(Hidden(), false, "automatic off: the gear key doesn't hide")
+    settings.hideAuto = true
+
     -- Not automatic
     settings.hideAuto = false
     Stub.press(KEY)

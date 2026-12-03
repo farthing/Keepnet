@@ -175,8 +175,8 @@ items" list, apply the lure, cast. With the line out the key reels in. While you
 
 ### Hiding the interface
 
-Turn it on in `/kn`, Appearance tab. By default it hides when you cast and comes back when you
-move; untick that to use only the panel's Hide UI button or `/kn ui`.
+Turn it on in `/kn`, Appearance tab. By default it hides when you cast, or when the gear key
+puts your pole on, and comes back when you move; untick that to use only the panel's Hide UI button or `/kn ui`.
 
 **Everything except the live panel** uses the game's own switch for the whole interface, the
 one its "toggle interface" key calls, so no art, shadow or other addon's frame is left behind.

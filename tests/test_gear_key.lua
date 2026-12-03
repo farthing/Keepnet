@@ -72,6 +72,23 @@ function T.run(ns)
     check(Said("Back in your hands: Worn Dagger, Worn Wooden Shield"), "the player is told")
     eq(Stub.binding(FISH_KEY), nil, "the fishing key is let go")
 
+    -- With the interface set to hide by itself, the key that puts the pole on hides it too
+    eq(ns.HideUI.IsActive(), false, "hiding is off: the key left the interface alone")
+    settings.hideMode, settings.hideAuto = "all", true
+    ns.Fire("SETTINGS")
+    Stub.press(GEAR_KEY)
+    Stub.advance(1.5)
+    eq(ns.fishing, true, "the pole is on again")
+    eq(ns.HideUI.IsActive(), true, "and the interface is hidden, before any cast")
+    eq(UIParent:IsShown(), false, "all of it")
+    Stub.press(GEAR_KEY)
+    Stub.advance(2)
+    eq(ns.fishing, false, "pressed again: the pole is off")
+    eq(ns.HideUI.IsActive(), false, "and the interface is back")
+    eq(UIParent:IsShown(), true, "all of it")
+    settings.hideMode = "off"
+    ns.Fire("SETTINGS")
+
     -- The pole last fished with is the one reached for, whatever its bonus
     eq(ns.char.pole, STRONG_POLE, "the pole fished with is remembered")
     ns.char.pole = Stub.POLE

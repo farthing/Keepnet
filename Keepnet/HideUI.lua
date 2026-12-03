@@ -234,6 +234,15 @@ end
 ns.On("CAST_START", function()
     if ns.settings.hideAuto and HideUI.Enabled() then HideUI.Hide() end
 end)
+-- The gear key put the pole on: fishing starts here, before the first cast (the first press
+-- of the fishing key may only put a lure on). A frame later, so that everything else the pole
+-- going on sets off (the live panel coming up) is done first.
+ns.On("POLE_KEY", function()
+    if not (ns.settings.hideAuto and HideUI.Enabled()) then return end
+    C_Timer.After(0, function()
+        if ns.fishing and ns.settings.hideAuto and HideUI.Enabled() then HideUI.Hide() end
+    end)
+end)
 ns.On("MODE", function(on)
     if not on then ShowAgain() end
 end)

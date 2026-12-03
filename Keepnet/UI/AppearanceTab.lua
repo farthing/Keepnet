@@ -287,7 +287,7 @@ local function Build(frame)
         UI.Refresh()
     end)
     hide:SetPoint("TOPLEFT", left, y - 22)
-    local auto = W.Check(frame, "Hide when I cast, bring it back when I move", function(checked)
+    local auto = W.Check(frame, "Hide when I cast or use the gear key, back when I move", function(checked)
         settings.hideAuto = checked
         ns.Fire("SETTINGS")
     end)

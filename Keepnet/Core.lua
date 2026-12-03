@@ -4,6 +4,7 @@
 --   "INIT"      saved data is ready
 --   "WORLD"     entered the world (login, /reload, loading screen)
 --   "MODE"      fishing mode turned on or off (true/false)
+--   "POLE_KEY"  the gear key put the pole on (Gear.lua)
 --   "COMBAT"    combat started or ended (true/false)
 --   "LOGOUT"    logging out or reloading
 --   "SETTINGS"  a setting changed
@@ -63,7 +64,8 @@ local DEFAULTS = {
     anglersGeneral = false, -- general trade vendors among the trainers and vendors
     borders = true,       -- thin borders round panels and buttons
     hideMode = "off",     -- hide the game's interface while fishing: "off", "all" or "parts"
-    hideAuto = true,      -- hide on a cast, bring back on moving (else only by the button)
+    hideAuto = true,      -- hide on a cast or when the gear key puts the pole on, bring back on moving
+                          -- (else only by the button)
     updates = true,       -- hear from other players' copies when a newer Keepnet is out (Updates.lua)
     minimapButton = true, -- Keepnet's button on the minimap (Minimap.lua)
     minimapAngle = 190,   -- where on the minimap's edge it sits: degrees, 0 at the right, towards the top

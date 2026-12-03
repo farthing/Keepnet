@@ -10,6 +10,19 @@ list" note. The game holds the 1.2.28 development copy (the owner installed it).
 `release.py --since 1.2.28`. Owed: two pictures (the strip with its list, the Appearance
 tab) and the five titles and order from before.**
 
+**1.2.29 (2026-12-03, night): the gear key hides the interface too.** After the reading
+below, the owner: "i want the ui to hide, once the keybind for gear is envoked", "not just
+casts". `Gear.lua` sends "POLE_KEY" when the gear key's press has put the pole on (where it
+says "Fishing pole on"); `HideUI.lua` hides on it a frame later (so the live panel is up
+first), when `hideAuto` is on and a hide mode is chosen. Everything else is as after a cast:
+moving brings the interface back, the next cast hides it again, the pole coming off (the
+key's second press) brings it back. A pole put on by hand hides nothing, and in combat the
+hide is refused as always. The tick box reads "Hide when I cast or use the gear key, back
+when I move". Mine: tying it to `hideAuto` instead of a setting of its own; hiding even
+when the key is pressed on the run (the interface then stays away until the next start of
+moving). Tests: `test_hide_ui.lua`, `test_gear_key.lua`; all pass. NOT seen in the game.
+NOT on CurseForge (1.2.28 is; next upload `release.py --since 1.2.28`).
+
 **2026-12-03, later: the log of that character explains it (my reading, the owner has not
 confirmed).** After a `/reload` the log showed no cast that left the interface up. At 19:32
 the pole went on with no lure; the first key press put a lure on (bonus logged 19:33:03) and

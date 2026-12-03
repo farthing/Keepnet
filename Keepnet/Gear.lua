@@ -634,6 +634,8 @@ ns.On("MODE", function(on)
     if on then
         if hands and byKey then
             Util.Print("Fishing pole on: " .. LinkName(HeldIn(MAIN_HAND) or "your pole"))
+            -- (the interface hides on this when it hides by itself: HideUI.lua)
+            ns.Fire("POLE_KEY")
         end
     elseif hands then
         -- The pole is off: what was written down for the hands has been used, or the player
