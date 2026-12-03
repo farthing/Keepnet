@@ -10,6 +10,16 @@ list" note. The game holds the 1.2.28 development copy (the owner installed it).
 `release.py --since 1.2.28`. Owed: two pictures (the strip with its list, the Appearance
 tab) and the five titles and order from before.**
 
+**2026-12-03, later: the log of that character explains it (my reading, the owner has not
+confirmed).** After a `/reload` the log showed no cast that left the interface up. At 19:32
+the pole went on with no lure; the first key press put a lure on (bonus logged 19:33:03) and
+only the press after it cast (CAST_START 19:33:04). The interface hides on CAST_START, so
+nothing hid during the lure's own cast; "HIDEUI true" at 19:33:00, before any cast, can only
+be the Hide UI button or `/kn ui`. At 19:43 the same order (lure 19:43:54, cast 19:43:55) hid
+at the cast: "and then it hides". A character that already has a lure on hides at the first
+press, which is the difference the owner saw. Offered: hide when the key puts a lure on or
+eats, too. Not built.
+
 **OPEN, 2026-12-03: one character doesn't hide the interface on a cast.** The owner: "this
 character does not hide the ui by default when casting and i am sure the settings are the
 same" as another of theirs. Read from the saved data as of that evening's last reload: all
