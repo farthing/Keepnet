@@ -4,9 +4,9 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**1.2.30 (2026-12-04): music and ambience came back at volume 0 after fishing. Built and
-tested offline, NOT on CurseForge (uploads only when the owner says), not yet seen in the
-game.** A player using Keepnet kept losing music and ambience, "even with the setting set to
+**1.2.30 (2026-12-04): music and ambience came back at volume 0 after fishing. On
+CurseForge since the same day ("Uploading" when last looked; PUBLISHING.md "1.2.30"; next
+upload `release.py --since 1.2.30`); tested offline only, not yet seen in the game.** A player using Keepnet kept losing music and ambience, "even with the setting set to
 game audio"; it "only started dropping off when she started using the addon", while
 actively playing (no crash), and Options > Sound showed the sliders at 0 (boxes on).
 Their report (1.2.29, 1500 lines, 3 Dec) had no crash, three short fishing stretches, and no

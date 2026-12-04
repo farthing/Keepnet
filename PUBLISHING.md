@@ -708,6 +708,24 @@ save".
 - What the owner tried before saying so was not said.
 - Media not touched; the same pictures are owed as after 1.2.28.
 
+## 1.2.30 (2026-12-04)
+
+The owner, after the sound fix was built (not tried in the game first): "send to curse".
+
+- **Keepnet 1.2.30 uploaded** as the eighteenth file (`dist/Keepnet-1.2.30.zip`, 51 files,
+  402 KB, no development mark): release, 1.60.1, values copied from 1.2.29, published
+  automatically once approved, display name "Keepnet 1.2.30". "Uploading, just now"; 1.2.29
+  read "Approved". **Next: `release.py --since 1.2.30`.**
+- Its changelog (`dist/changelog-1.2.30-site.html`, not tracked): one section, "Your music
+  and ambience come back after fishing".
+- The form as for 1.2.29. Two things to know: (1) a coordinate click on "Add File" missed
+  once because the window had changed size; click it by its ref. (2) The first ref click
+  showed **"Error uploading file"** and nothing reached the list; the same click again
+  (file still in the field) sent `upload-file-details` and `upload-file-chunk` (both 201)
+  and went to the file list. Check the list for a duplicate before a retry.
+- Description and media not touched: the description's command table has no `/kn sound`
+  (optional next time). The pictures owed after 1.2.28 are still owed.
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
