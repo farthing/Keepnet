@@ -478,6 +478,44 @@ local function Init()
     ready = true
 end
 
+-- "SETTINGS" says only that something changed. The log says what: every plain setting (not
+-- the lists) with its old and new value. Taking over a character's settings is not a change.
+local lastSettings
+
+local function PlainSettings()
+    local copy = {}
+    for name, value in pairs(ns.settings or {}) do
+        local kind = type(value)
+        if kind == "string" or kind == "number" or kind == "boolean" then copy[name] = value end
+    end
+    return copy
+end
+
+local function TakeSnapshot()
+    lastSettings = PlainSettings()
+    ns.Log("Sound button for this character:", ns.settings.sound and "Splash only" or "Game audio")
+end
+ns.On("INIT", TakeSnapshot)
+ns.On("CHARACTER", TakeSnapshot)
+
+ns.On("SETTINGS", function()
+    local now = PlainSettings()
+    if lastSettings then
+        local changed = {}
+        for name, value in pairs(now) do
+            if lastSettings[name] ~= value then
+                changed[#changed + 1] = ("%s %s -> %s"):format(name, tostring(lastSettings[name]), tostring(value))
+            end
+        end
+        for name, value in pairs(lastSettings) do
+            if now[name] == nil then changed[#changed + 1] = ("%s %s -> nil"):format(name, tostring(value)) end
+        end
+        table.sort(changed)
+        if #changed > 0 then ns.Log("Settings changed:", table.concat(changed, ", ")) end
+    end
+    lastSettings = now
+end)
+
 -- Other fishing addons bind the same key and change the same game settings
 local CONFLICTS = { "FishyWashy", "ForeverFishing" }
 
@@ -552,6 +590,8 @@ SlashCmdList["KEEPNET"] = function(message)
         if ns.Demo then ns.Demo.Toggle() end
     elseif command == "reset" then
         if ns.LivePanel then ns.LivePanel.ResetPosition() end
+    elseif command == "sound" then
+        if ns.Sound then ns.Sound.Unsilence() end
     elseif command == "minimap" then
         if ns.MinimapButton then
             Util.Print(ns.MinimapButton.Toggle() and "The minimap button is back."
@@ -569,7 +609,8 @@ SlashCmdList["KEEPNET"] = function(message)
             .. "hides the live panel. /kn reset puts the panel back in the middle at the size it "
             .. "started with. /kn ui hides "
             .. "the game's interface or brings it back. /kn minimap shows or hides the minimap "
-            .. "button. /kn demo shows sample sessions, for trying "
+            .. "button. /kn sound turns music, ambience or dialog that is switched on at volume 0 "
+            .. "back up to the game's default. /kn demo shows sample sessions, for trying "
             .. "the screens out, and /kn demo again brings your own back.")
     elseif ns.UI then
         ns.UI.Toggle()

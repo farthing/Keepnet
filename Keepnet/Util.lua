@@ -3,7 +3,7 @@
 -- (tests\run_tests.py).
 local ADDON, ns = ...
 ns.ADDON = ADDON or "Keepnet"
-ns.VERSION = "1.2.29"
+ns.VERSION = "1.2.30"
 
 local Util = {}
 ns.Util = Util
@@ -21,10 +21,13 @@ local listeners = {}
 -- so it survives a reload; the Settings tab has a button that shows it for copying. It never
 -- leaves the game by itself.
 -- ---------------------------------------------------------------------------------------------
-local LOG_MOST = 1500
+-- 3000 lines in the saved data; a report sends the newest that fit in one GitHub issue (below)
+local LOG_MOST = 3000
 local log = {}
--- Fired many times a minute with nothing to tell
-local LOG_QUIET = { TICK = true }
+-- Fired many times a minute with nothing to tell. LURES, BUFFS and GEAR are "look again"
+-- signals sent on every bag and aura change; they were two thirds of a player's report in
+-- 1.2.29 and pushed the lines that mattered out of it.
+local LOG_QUIET = { TICK = true, LURES = true, BUFFS = true, GEAR = true }
 
 local function Plain(value)
     local kind = type(value)
@@ -120,6 +123,8 @@ function ns.LogReport()
         "Keepnet " .. tostring(ns.VERSION) .. " log, the newest " .. sent .. " of " .. #log .. " lines",
         "Game " .. build .. ", interface " .. interface .. ", language " .. tostring(GetLocale and GetLocale() or "?"),
         "Look " .. tostring(settings.theme) .. ", colour blind set " .. tostring(settings.bobberPalette or "normal"),
+        "Sound button " .. (settings.sound == false and "Game audio" or "Splash only")
+            .. (ns.Sound and ns.Sound.Describe and (", now " .. ns.Sound.Describe()) or ""),
         "Character names are taken out. Paste this into a new issue at " .. ns.ISSUES,
         "",
     }

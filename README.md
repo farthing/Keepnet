@@ -145,6 +145,7 @@ the net an angler keeps the catch in.
 | `/kn reset` | put the live panel back in the middle, at the size it started with |
 | `/kn minimap` | hide or show the minimap button |
 | `/kn ui` | hide the game's interface, or bring it back (once turned on in Appearance) |
+| `/kn sound` | music, ambience or dialog switched on at volume 0: back to the game's default volume |
 
 Disable FishyWashy and Forever Fishing while you use it: they bind the same key and change the
 same game settings. Keepnet warns in chat if either is enabled.

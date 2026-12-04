@@ -3,6 +3,20 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.30
+
+- Fixed: after fishing, your music and ambience (and dialog) could come back switched on but
+  with the volume at 0, and from then on Keepnet took that 0 for your own setting. Putting
+  your sound back now sets the switches before the volumes, looks again a moment later and
+  sets anything the game dropped once more. A logout while fishing is checked again at the
+  next login.
+- If your music, ambience or dialog is switched on at volume 0 when you log in, chat says
+  so once. Type `/kn sound` to put it back to the game's default volume, or move the slider
+  in Options > Sound.
+- The log (Report a problem) now says when Keepnet changes your sound and what it puts back,
+  which setting you changed, and the sound settings at login. It keeps 3000 lines, and no
+  longer fills up with lines that said nothing, so a report covers far more time.
+
 ## 1.2.29
 
 - The gear key now hides the interface too, when hiding is set to happen by itself: press it

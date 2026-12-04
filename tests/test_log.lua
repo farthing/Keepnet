@@ -16,16 +16,29 @@ function T.run(ns)
     check(text:find("event SOMETHING a 2 true <table>", 1, true), "with what was sent along")
     check(text:find("said hello there", 1, true), "and what was printed")
 
-    for i = 1, 1600 do ns.Log("line", i) end
+    ns.LogClear()
+    ns.Fire("LURES") ns.Fire("BUFFS") ns.Fire("GEAR")
+    eq(select(2, ns.LogText()), 0, "the look-again signals for lures, buffs and gear are not logged")
+
+    for i = 1, 3100 do ns.Log("line", i) end
     text, lines = ns.LogText()
-    eq(lines, 1500, "only the newest lines are kept")
-    check(text:find("line 1600", 1, true) and not text:find("line 50\n", 1, true), "the oldest go first")
-    eq(#ns.db.log, 1500, "the saved data holds the same")
+    eq(lines, 3000, "only the newest lines are kept")
+    check(text:find("line 3100", 1, true) and not text:find("line 50\n", 1, true), "the oldest go first")
+    eq(#ns.db.log, 3000, "the saved data holds the same")
 
     -- What is handed over for sending says which Keepnet, and never who the player is
     ns.Log("session of", ns.Core.Character(), "and", (UnitName("player")), "Player-1234-0ABCDEF9")
     local report = ns.LogReport()
     check(report:find("Keepnet " .. ns.VERSION .. " log", 1, true), "the report starts with the version")
+    check(report:find("Sound button Splash only, now ", 1, true) and report:find("MusicVolume", 1, true),
+        "and says the sound button and the sound settings as they are now")
+
+    -- A setting changed is logged by name, with its old and new value
+    ns.settings.sound = false
+    ns.Fire("SETTINGS")
+    check(ns.LogText():find("Settings changed: sound true -> false", 1, true), "a changed setting is logged by name")
+    ns.settings.sound = true
+    ns.Fire("SETTINGS")
     check(report:find("github.com/farthing/Keepnet/issues", 1, true), "and where to send it")
     check(report:find("session of <character> and <character> <player>", 1, true),
         "the character's name, its key and a player's number are taken out")
@@ -37,13 +50,13 @@ function T.run(ns)
     local button = ns.LogWindow.button
     button:GetScript("OnClick")(button)
     check(KeepnetLogWindow:IsShown(), "Collect logs opens the log window")
-    check(ns.LogWindow.box:GetText():find("line 1600", 1, true), "with the lines in a box to copy")
+    check(ns.LogWindow.box:GetText():find("line 3100", 1, true), "with the lines in a box to copy")
     check(ns.LogWindow.count:GetText():find("%d+ lines"), "and how many there are")
     -- A report never outgrows one GitHub issue: the newest lines that fit
-    for i = 1, 1500 do ns.Log(("x"):rep(100), i) end
+    for i = 1, 3000 do ns.Log(("x"):rep(100), i) end
     local long, sent = ns.LogReport()
-    check(#long < 65536 and sent < 1500 and sent > 300, "a long log is cut to what one issue takes")
-    check(long:find(" 1500", 1, true) and long:find("the newest " .. sent .. " of 1500 lines", 1, true),
+    check(#long < 65536 and sent < 3000 and sent > 300, "a long log is cut to what one issue takes")
+    check(long:find(" 3000", 1, true) and long:find("the newest " .. sent .. " of 3000 lines", 1, true),
         "the newest lines are the ones kept, and the header says so")
     local how = ns.LogWindow.how:GetText()
     check(how:find("Select all", 1, true) and how:find("Ctrl+C", 1, true) and how:find("Ctrl+V", 1, true)

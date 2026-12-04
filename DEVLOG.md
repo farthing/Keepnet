@@ -4,6 +4,41 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.30 (2026-12-04): music and ambience came back at volume 0 after fishing. Built and
+tested offline, NOT on CurseForge (uploads only when the owner says), not yet seen in the
+game.** A player using Keepnet kept losing music and ambience, "even with the setting set to
+game audio"; it "only started dropping off when she started using the addon", while
+actively playing (no crash), and Options > Sound showed the sliders at 0 (boxes on).
+Their report (1.2.29, 1500 lines, 3 Dec) had no crash, three short fishing stretches, and no
+sound lines at all: `Sound.lua` logged nothing.
+
+- **Cause (my reading, matches the symptom; the real client is unverified):** flipping a
+  sound switch restarts the sound system and throws away a volume set earlier in the same
+  frame (the reason `Apply` already set everything twice). `Restore` put the volumes back
+  first, then the switches, once, and dropped the backup: music/ambience/dialog came back on
+  at 0. The next pole-on saved that 0 as the player's own, so it never healed, and "Game
+  audio" (= leave the sound alone) left the 0 alone.
+- **Fix:** `Set` and `PutBack` do switches first, volumes after. What was put back waits in
+  `KeepnetDB.soundCheck`; a frame later (and 0.5 s after that, once) anything still on its
+  fishing value is set again and logged ("did not stick"); something the player changed is
+  left alone. At logout the check waits for the next login. A pole-on in between takes the
+  checked values, not a dropped 0. Music/ambience/dialog on at volume 0 with nothing pending
+  gets one chat note per account (`soundNoteShown`) and `/kn sound` sets the game defaults
+  (0.4 / 0.6 / 1); nothing is changed unasked.
+- **Logging (owner: "is our logging sufficient? ... expand the log to maybe 3000 or maybe even
+  4500 lines?"):** more stored lines alone don't reach a report: `LogReport` sends the newest
+  50,000 characters (one GitHub issue takes 65,536) and that report was already 45 KB. So:
+  `LURES`/`BUFFS`/`GEAR` (two thirds of that report, no arguments) are quiet; `LOG_MOST` is
+  3000 (my choice over 4500: a report can't carry even 3000, the rest only helps when the
+  saved-variables file itself is sent); every sound apply/put-back/re-set is logged with
+  values, "Sound at login:", "Sound button for this character:", and "Settings changed: name
+  old -> new" on every `SETTINGS`; the report header has a "Sound button ..., now ..." line.
+- **Stand-in game:** `wowstub.lua` now drops volumes set earlier in a frame when a
+  `Sound_Enable*` switch flips (a frame ends at each event and timer). `test_sound_restore.lua`
+  fails 19 checks against the 1.2.29 `Sound.lua` and passes against 1.2.30; all tests pass.
+- **To see in the game:** music/ambience on, fish, pole off: sliders keep their values; the log
+  shows the sound lines. The player can move the sliders back now, or use `/kn sound` on 1.2.30.
+
 **State on 2026-12-03, night: 1.2.29 is the last file on CurseForge ("Processing" when
 last looked; PUBLISHING.md "1.2.29"; 1.2.28 "Approved"), with the description's "New in
 1.2.28: a better loot list" note and the gear key in its line about hiding. The game holds

@@ -165,6 +165,7 @@ function Stub.advance(seconds)
         else
             table.remove(Stub.timers, nextIndex)
         end
+        if Stub.newFrame then Stub.newFrame() end
         timer.fn(timer)
     end
     Stub.epoch = Stub.epoch + (target - Stub.now)
@@ -418,6 +419,7 @@ function Stub.visible(frame)
 end
 
 function Stub.fire(event, ...)
+    if Stub.newFrame then Stub.newFrame() end
     for _, frame in ipairs(Stub.frames) do
         if frame.__events[event] and frame.__scripts.OnEvent then
             frame.__scripts.OnEvent(frame, event, ...)
@@ -795,9 +797,21 @@ function C_CVar.SetCVar(name, value)
         Stub.errors[#Stub.errors + 1] = "protected setting changed in combat: " .. name
         return false
     end
+    local old = Stub.cvars[name]
     Stub.cvars[name] = tostring(value)
+    -- Flipping a sound switch restarts the game's sound system, which throws away a volume
+    -- set earlier in the same frame (seen by a player in 1.2.29: music and ambience back on
+    -- at volume 0 after fishing). A frame here ends at every event and every timer.
+    if name:find("^Sound_Enable") and old ~= Stub.cvars[name] then
+        for volume, before in pairs(Stub.volumesThisFrame) do Stub.cvars[volume] = before end
+        Stub.volumesThisFrame = {}
+    elseif name:find("^Sound_.*Volume$") and Stub.volumesThisFrame[name] == nil then
+        Stub.volumesThisFrame[name] = old
+    end
     return true
 end
+Stub.volumesThisFrame = {}
+function Stub.newFrame() Stub.volumesThisFrame = {} end
 
 -- ----------------------------------------------------------------------------------- bindings
 local function Protected(what)
