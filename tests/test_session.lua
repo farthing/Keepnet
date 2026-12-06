@@ -117,13 +117,13 @@ function T.run(ns)
     eq(shown[1].name, "Stonescale Eel", "the eels first")
     eq(math.floor(shown[1].percent + 0.5), 67, "two of three caught")
     local KIT = 3 * 16 + 8 -- the lure / food / gear section
-    eq(KeepnetPanel:GetHeight(), 178 + KIT + 2 * 15 + 8, "the panel grew to fit the list")
+    eq(KeepnetPanel:GetHeight(), 184 + KIT + 2 * 15 + 8, "the panel grew to fit the list")
     ns.settings.panelCatches = false
     ns.Fire("SETTINGS")
-    eq(KeepnetPanel:GetHeight(), 178 + KIT, "list turned off: the panel shrinks to fit")
+    eq(KeepnetPanel:GetHeight(), 184 + KIT, "list turned off: the panel shrinks to fit")
     ns.settings.panelKit = false
     ns.Fire("SETTINGS")
-    eq(KeepnetPanel:GetHeight(), 178, "section turned off too: the panel is its plain size")
+    eq(KeepnetPanel:GetHeight(), 184, "section turned off too: the panel is its plain size")
     ns.settings.panelCatches, ns.settings.panelKit = true, true
     ns.Fire("SETTINGS")
 

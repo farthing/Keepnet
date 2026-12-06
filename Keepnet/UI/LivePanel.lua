@@ -22,13 +22,13 @@ local Waters = ns.Waters
 local LivePanel = {}
 ns.LivePanel = LivePanel
 
-local WIDTH, HEIGHT = 260, 178 -- the width it starts at (and its narrowest); the height without the catch list
+local WIDTH, HEIGHT = 260, 184 -- the width it starts at (and its narrowest); the height without the catch list
 local MAX_WIDTH = 480
-local KIT_TOP = -142           -- where the lure / food / gear section starts
+local KIT_TOP = -148           -- where the lure / food / gear section starts
 local KIT_ROW = 16
 local KIT_HEIGHT = 3 * KIT_ROW + 8
 local LURE_TOGGLE = 18         -- the width of the "A" button that turns applying lures on and off
-local LIST_TOP = -142          -- where the catch list starts when that section is off
+local LIST_TOP = -148          -- where the catch list starts when that section is off
 local LIST_ROW = 15
 local LIST_ROWS = 8            -- more catches than this and the list scrolls, until the corner is dragged
 local MIN_ROWS, MAX_ROWS = 3, 30 -- how few and how many rows the corner can be dragged to
@@ -758,6 +758,7 @@ local function LayoutWidth()
     panel.laidOut = width
     local kit = panel.kit
     panel:SetWidth(width)
+    panel.titleRule:SetWidth(math.floor(width * 0.75 + 0.5))
     panel.zone:SetWidth(width - 96)
     panel.skillBar:SetWidth(width - 20)
     panel.buffs:SetWidth(width - 20)
@@ -824,11 +825,19 @@ local function Create()
     end
     panel.cog.tooltip = "Settings"
 
+    -- A line between the title (zone, clock, cog) and the tracking, three quarters of the
+    -- panel wide and centred: the same line as Keepbag's gold window (the owner, 1.2.34: "add
+    -- the same line"). LayoutWidth keeps it at three quarters when the corner is dragged.
+    panel.titleRule = panel:CreateTexture(nil, "ARTWORK")
+    panel.titleRule:SetSize(math.floor(Width() * 0.75 + 0.5), 1)
+    panel.titleRule:SetPoint("TOP", panel, "TOP", 0, -28)
+    W.Faint(panel.titleRule, 0.3)
+
     -- The Fishing skill bar
     local bar = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     panel.skillBar = bar
     bar:SetSize(Width() - 20, 15)
-    bar:SetPoint("TOPLEFT", 10, -28)
+    bar:SetPoint("TOPLEFT", 10, -34)
     W.Skin(bar, W.COLORS.header, nil, "thin")
     if retro then
         panel.skillFill, panel.skillText = retro.Progress(bar)
@@ -845,10 +854,10 @@ local function Create()
 
     -- Under the bar: the points of Fishing skill gained in the running session
     panel.gains = W.Text(panel)
-    panel.gains:SetPoint("TOPLEFT", 10, -48)
+    panel.gains:SetPoint("TOPLEFT", 10, -54)
     -- On the same line, at the right: the guess of catches to the next point (Skill.NextPoint)
     panel.nextPoint = CreateFrame("Frame", nil, panel)
-    panel.nextPoint:SetPoint("TOPRIGHT", -10, -46)
+    panel.nextPoint:SetPoint("TOPRIGHT", -10, -52)
     panel.nextPoint:SetSize(110, 14)
     panel.nextPoint.text = W.Text(panel.nextPoint)
     panel.nextPoint.text:SetPoint("RIGHT")
@@ -856,31 +865,31 @@ local function Create()
     W.Tip(panel.nextPoint, "")
 
     panel.casts = W.Text(panel)
-    panel.casts:SetPoint("TOPLEFT", 10, -66)
+    panel.casts:SetPoint("TOPLEFT", 10, -72)
     panel.catches = W.Text(panel)
-    panel.catches:SetPoint("TOPLEFT", 92, -66)
+    panel.catches:SetPoint("TOPLEFT", 92, -72)
     panel.misses = W.Text(panel)
-    panel.misses:SetPoint("TOPRIGHT", -10, -66)
+    panel.misses:SetPoint("TOPRIGHT", -10, -72)
 
     panel.value = W.Text(panel, "GameFontHighlight")
-    panel.value:SetPoint("TOPLEFT", 10, -84)
+    panel.value:SetPoint("TOPLEFT", 10, -90)
     panel.rate = W.Text(panel, "GameFontHighlight")
-    panel.rate:SetPoint("TOPLEFT", 10, -102)
+    panel.rate:SetPoint("TOPLEFT", 10, -108)
     -- Which Keepnet this is, small and dim in the free corner beside the value
     panel.version = W.Text(panel, "GameFontDisableSmall", "v" .. ns.VERSION)
-    panel.version:SetPoint("TOPRIGHT", -10, -86)
+    panel.version:SetPoint("TOPRIGHT", -10, -92)
 
     -- Switches what is heard while fishing: just the loud splash, or the game as it is set
     panel.sound = W.Button(panel, "Splash only", 78, 16, function()
         ns.Sound.NextMode()
         ns.Fire("SETTINGS")
     end)
-    panel.sound:SetPoint("TOPRIGHT", -10, -101)
+    panel.sound:SetPoint("TOPRIGHT", -10, -107)
     panel.sound.tooltip = "Sound while fishing. Splash only: sound effects loud, music and the rest off. "
         .. "Game audio: your own sound settings."
 
     panel.buffs = W.Text(panel)
-    panel.buffs:SetPoint("TOPLEFT", 10, -122)
+    panel.buffs:SetPoint("TOPLEFT", 10, -128)
     panel.buffs:SetJustifyH("LEFT")
     panel.buffs:SetWordWrap(false)
 

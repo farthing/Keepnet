@@ -5,7 +5,7 @@ local T = {}
 
 local KEY = "F"
 local EEL = 13422
-local PLAIN = 178          -- the panel without the catch list
+local PLAIN = 184          -- the panel without the catch list (178 before the title line, 1.2.34)
 local KIT = 3 * 16 + 8     -- the lure / food / gear section
 local ROW = 15
 
@@ -67,6 +67,7 @@ function T.run(ns)
     eq(panel.__wheel, false, "nothing to scroll: the mouse wheel is left to the game")
     eq(panel.scrollThumb:IsShown(), false, "and there is no scroll mark")
     eq(panel:GetWidth(), 260, "the panel starts at its own width")
+    eq(panel.titleRule:GetWidth(), 195, "the line under the title: three quarters of the panel")
     eq(grip:IsShown(), true, "the corner for sizing is there")
 
     -- ------------------------------------------------------------------ a list that doesn't
@@ -139,6 +140,7 @@ function T.run(ns)
     eq(ns.db.panelSize.rows, 3, "a drag sideways leaves the rows as they were")
     eq(panel.rows[1].name:GetWidth(), 360 - 20 - ROW - 78, "the names get the new room")
     eq(panel.skillBar:GetWidth(), 340, "the skill bar follows")
+    eq(panel.titleRule:GetWidth(), 270, "the title's line stays at three quarters")
     eq(panel.kit.foodRow:GetWidth(), 344, "so do the lines for what is in use")
     eq(panel.kit.lureRow:GetWidth(), 360 - 16 - 18 - 4, "the lure line leaving room for its A button")
     eq(panel.new:GetWidth(), (340 - 6) / 2, "and the buttons along the bottom")

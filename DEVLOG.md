@@ -4,6 +4,14 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.34 (2026-12-07): a line under the live panel's title.** The owner: "add the same line to
+the live tracking window in keepnet" (the line under the title of Keepbag's gold window): 1 px,
+`W.Faint` 0.3 (dark in Windows 95), three quarters of the panel's width, centred, at -28
+(`panel.titleRule`; `LayoutWidth` keeps it at 3/4 when the corner is dragged). Everything under
+the title moved down 6 px (skill bar -34 ... buffs -128, KIT_TOP and LIST_TOP -148, HEIGHT
+184); the tests' panel heights +6, and `test_panel_size.lua` checks the line's width at 260 and
+360. Not uploaded. Not seen in the game yet.
+
 **1.2.33 (2026-12-06): silent mode and the bite probe taken out** (the owner: "remove for
 the next version, also remove the silent mode in the next version"). Gone: `settings.silent`
 (default removed, cleared at load), the silent tick box (the two volume sliders moved up into

@@ -3,6 +3,11 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.34
+
+- A thin line under the live panel's title, three quarters of its width, between the zone
+  and clock and the figures below.
+
 ## 1.2.33
 
 - Silent mode is gone again. An addon can't see a fish bite on this client (tested in the
