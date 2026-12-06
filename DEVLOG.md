@@ -15,6 +15,21 @@ changes. `stopped` = channel stop, a reaction time after the splash. Last 15 cas
 `KeepnetDB.biteProbe`. **Next: read it after the owner's casts + /reload; look for a change
 in the ~0.3-1.5 s before every stop that never comes earlier, and in casts left to run out.**
 
+**Probe result (2026-12-06, 3 casts: 2 catches reeled at the splash, 1 left to run out): NO
+bite signal.** (1) The bobber plate's position can't be read: `GetCenter`/`GetSize` on the
+plate, its UnitFrame and SoftTargetFrame all errored (pcall false) every frame, so "does the
+plate move with the bob" is closed, not just unanswered. Readable parts (alpha, icon texture
+`Cursor Crosshair_Interact_64`, soft target = bobber) only changed at the fade-in (0-0.4 s)
+and, in the run-out cast, the game's icon coming back at 30 s (our mark letting go). (2)
+Events: the only thing before each reel-in is `PLAYER_SOFT_TARGET_INTERACTION` 0.12-0.14 s
+before CHANNEL_STOP, which is the player's own interact press, not the bite. Nothing in the
+second before it in either catch (an unrelated SPELL_ACTIVATION_OVERLAY_HIDE 0.3 s before in
+one cast also fired at 0.5 s and 10 s). The run-out cast: the bobber went (soft target and
+plate removed) at 31.83 s, the channel stopped at 32.24 s. Small sample, but with the plate
+unreadable there is nothing left to look at. Silent mode stays "the catch, not the bite".
+The probe stays in the dev copy for now; take it out of releases or keep it as a diagnostic
+(owner to say).
+
 **1.2.31 (2026-12-06): silent mode, a splash volume, and a guess of catches to the next
 skill point. Tested offline only (tests pass); not in the game when written: the game holds
 the CurseForge 1.2.30, so ask before `install.ps1`. Not uploaded (next `--since 1.2.30`).**
