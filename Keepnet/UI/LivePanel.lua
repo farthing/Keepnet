@@ -876,8 +876,8 @@ local function Create()
         ns.Fire("SETTINGS")
     end)
     panel.sound:SetPoint("TOPRIGHT", -10, -101)
-    panel.sound.tooltip = "Sound while fishing, click to change. Splash only: sound effects loud, music and the "
-        .. "rest off. Game audio: your own sound settings. Silent: no sound at all, each catch is shown on screen."
+    panel.sound.tooltip = "Sound while fishing. Splash only: sound effects loud, music and the rest off. "
+        .. "Game audio: your own sound settings."
 
     panel.buffs = W.Text(panel)
     panel.buffs:SetPoint("TOPLEFT", 10, -122)

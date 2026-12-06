@@ -36,8 +36,7 @@ the net an angler keeps the catch in.
 - **What is in use.** The live panel names the lure the key applies, how many of it are left
   in your bags and its time left, with an "A" button that turns applying lures off and on
   (lit while they are applied); the food and whether you are fed; and the fishing gear that
-  was put on. A second button switches the sound between "Splash only", "Game audio" and
-  "Silent".
+  was put on. A second button switches the sound between "Splash only" and "Game audio".
   Keepnet's version is in small print beside the value.
 - **Change it from the panel.** Click the lure, food or gear line and a list opens with
   everything you have for it: pick another lure or food, turn either off, or choose per slot
@@ -93,10 +92,6 @@ the net an angler keeps the catch in.
   Settings has a master volume and a splash volume for it (the splash volume is the sound
   effects volume, which Keepnet's own alerts don't follow). Your own sound settings come back
   when the pole comes off.
-- **Silent mode.** No sound at all while the pole is on, and none of Keepnet's alert sounds;
-  each catch is written in the middle of the screen instead, even with the interface hidden.
-  The fish biting can't be seen by an addon, so the message comes with the catch: watch the
-  bobber for the bite.
 - **Sessions.** A session starts with your first cast and ends after a break (30 minutes by
   default), when you fish another zone, or when you press New session. History lists them,
   sortable by any column and listable by zone.

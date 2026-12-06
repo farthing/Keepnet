@@ -25,7 +25,6 @@ local DEFAULTS = {
     sound = true,         -- fishing sound profile while the pole is on
     masterVolume = 1,     -- master volume of that profile, 0.1 to 1
     splashVolume = 1,     -- sound effects volume of that profile (the splash), 0.05 to 1
-    silent = false,       -- silent mode: no sound at all while the pole is on, catches shown on screen
     sessionGap = 30,      -- minutes without a cast before a new session starts
     zoneSplit = true,     -- a different zone starts a new session
     auctionCut = false,   -- take the auction house's 5 % off auction prices
@@ -184,6 +183,8 @@ local function Fill(settings)
     for key, value in pairs(DEFAULTS) do
         if settings[key] == nil then settings[key] = value end
     end
+    -- Silent mode (1.2.31 and 1.2.32 only) was taken out: its switch is forgotten
+    settings.silent = nil
     -- Other items the key uses when their buff is missing (a coin, a toy ...): item IDs
     settings.extraItems = settings.extraItems or {}
     -- Which of the basic lures are bought from vendors: { [item ID] = true } (Vendor.lua)
@@ -606,8 +607,6 @@ SlashCmdList["KEEPNET"] = function(message)
             Util.Print("The bobber mark didn't load: there was an error in its file. Turn on "
                 .. "/console scriptErrors 1 and /reload to see it.")
         end
-    elseif command == "bite" then
-        if ns.BobberMark and ns.BobberMark.Probe then ns.BobberMark.Probe() end
     elseif command == "help" then
         Util.Print("/kn opens the window. /kn new starts a new session. /kn panel shows or "
             .. "hides the live panel. /kn reset puts the panel back in the middle at the size it "

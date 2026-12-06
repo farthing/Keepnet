@@ -3,6 +3,13 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.33
+
+- Silent mode is gone again. An addon can't see a fish bite on this client (tested in the
+  game: nothing changes that Keepnet could watch), so silent mode could only tell you what you
+  caught, never when to click. If you had it on, your sound simply works as before. The
+  splash volume slider and the guess of catches to your next point stay.
+
 ## 1.2.31
 
 - Silent mode (Settings > Sound, or the live panel's sound button): no sound at all while the

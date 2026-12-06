@@ -4,6 +4,19 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.33 (2026-12-06): silent mode and the bite probe taken out** (the owner: "remove for
+the next version, also remove the silent mode in the next version"). Gone: `settings.silent`
+(default removed, cleared at load), the silent tick box (the two volume sliders moved up into
+its row: master at -50, splash at -74), the catch banner in `Alerts.lua`, the third state of
+the panel's sound button (back to Splash only / Game audio), the probe at the end of
+`UI\BobberMark.lua` and `/kn bite`, `test_bite_probe.lua`. Stay: the splash volume
+(`test_silent.lua` is now `test_splash_volume.lua`, which also checks a saved silent switch is
+forgotten and a rare catch sounds again) and the skill ledger + guess. CHANGELOG 1.2.33 says
+silent mode is gone. **CurseForge still shows 1.2.31 with silent mode in its description
+("New in 1.2.31: silent mode ..." and the "Splash only / Game audio / Silent" point):
+`media/curseforge-description.html` is already without it; put it on the site with the next
+upload (`release.py --since 1.2.31`).** Installed as the dev copy (/reload is enough).
+
 **1.2.32 (2026-12-06): the bite probe (`/kn bite`). Not uploaded.** The owner, after a
 player found silent mode "does not announce the splash on screen" (it was never meant to:
 it shows the catch; the owner's own game still had 1.2.30 then): "do the probe and i will

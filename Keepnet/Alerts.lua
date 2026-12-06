@@ -191,69 +191,6 @@ function Alerts.KindOf(item, reason)
     return "q2"
 end
 
--- ---------------------------------------------------------------------------------------------
--- Silent mode: every catch written in the middle of the screen (1.2.31)
--- ---------------------------------------------------------------------------------------------
--- The game's own message frames (UIErrorsFrame, the raid warning) are part of the interface,
--- which Keepnet may have hidden while fishing; so the line is a frame of Keepnet's own under
--- the world frame, at the interface's scale, like the live panel when it is detached.
-local QUALITY_HEX = { [0] = "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000", "e6cc80" }
-local BANNER_SECONDS, BANNER_FADE = 3, 1
-local banner
-
--- "Caught: Raw Longjaw Mud Snapper, Oily Blackmouth x2", names in their quality's colour
-function Alerts.CatchText(loot)
-    local parts = {}
-    for _, drop in ipairs(loot or {}) do
-        if not drop.hidden then
-            local name = drop.name or (drop.link and Util.LinkName(drop.link)) or nil
-            if name then
-                local hex = QUALITY_HEX[drop.quality or 1] or "ffffff"
-                local count = (drop.count or 1) > 1 and (" x" .. drop.count) or ""
-                parts[#parts + 1] = "|cff" .. hex .. name .. "|r" .. count
-            end
-        end
-    end
-    if #parts == 0 then return "Caught something" end
-    return "Caught: " .. table.concat(parts, ", ")
-end
-
-local function Banner()
-    if banner then return banner end
-    banner = CreateFrame("Frame", "KeepnetCatchBanner", WorldFrame)
-    banner:SetSize(900, 40)
-    banner:SetFrameStrata("HIGH")
-    banner:EnableMouse(false)
-    banner.text = banner:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
-    banner.text:SetPoint("CENTER")
-    banner:SetScript("OnUpdate", function(self)
-        local left = self.ends - GetTime()
-        if left <= 0 then
-            self:Hide()
-        elseif left < BANNER_FADE then
-            self:SetAlpha(left / BANNER_FADE)
-        end
-    end)
-    banner:Hide()
-    return banner
-end
-
-function Alerts.Announce(text)
-    local frame = Banner()
-    local world = WorldFrame:GetEffectiveScale() or 1
-    frame:SetScale((UIParent:GetEffectiveScale() or 1) / (world ~= 0 and world or 1))
-    frame:ClearAllPoints()
-    frame:SetPoint("TOP", WorldFrame, "TOP", 0, -140)
-    frame.text:SetText(text)
-    frame.ends = GetTime() + BANNER_SECONDS + BANNER_FADE
-    frame:SetAlpha(1)
-    frame:Show()
-end
-
-ns.On("CATCH", function(loot)
-    if ns.settings.silent then Alerts.Announce(Alerts.CatchText(loot)) end
-end)
-
 -- Called after every catch, once the session has it and it has been priced
 ns.On("CATCH", function(loot, session)
     -- The one to announce: a listed rarity before anything else, then the most valuable
@@ -279,7 +216,7 @@ ns.On("CATCH", function(loot, session)
     if UIErrorsFrame and UIErrorsFrame.AddMessage then
         UIErrorsFrame:AddMessage("Rare catch: " .. (best.name or Util.LinkName(best.link) or "?"), 0.31, 0.76, 0.97)
     end
-    if ns.settings.rareSound and not ns.settings.silent then
+    if ns.settings.rareSound then
         local choice = ns.settings.rareSounds[Alerts.KindOf(best, bestReason)]
         -- A sound this client doesn't have, or a file that has gone: still make a noise
         if not Alerts.Play(choice) then Alerts.Play(FALLBACK) end
