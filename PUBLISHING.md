@@ -726,6 +726,32 @@ The owner, after the sound fix was built (not tried in the game first): "send to
 - Description and media not touched: the description's command table has no `/kn sound`
   (optional next time). The pictures owed after 1.2.28 are still owed.
 
+## 1.2.31 (2026-12-06)
+
+The owner: "send to curse update description of what's new." (The development copy was never
+installed; 1.2.31 went up tested offline only.)
+
+- **Keepnet 1.2.31 uploaded** as the nineteenth file (`dist/Keepnet-1.2.31.zip`, 51 files,
+  407 KB, no development mark): release, 1.60.1, values copied from 1.2.30, published
+  automatically once approved, display name "Keepnet 1.2.31". "File uploaded successfully",
+  "Uploading, just now", one copy in the list; 1.2.30 read "Approved".
+  **Next: `release.py --since 1.2.31`.**
+- Its changelog (`dist/changelog-1.2.31-site.html`, not tracked): one section, "Silent mode,
+  a splash volume, and how far to your next skill point".
+- The form as for 1.2.26 to 1.2.30, and it went through at the first click of Add File this
+  time. The patched `HTMLInputElement.prototype.click` kept the file input (connected), the
+  find tool then listed it as a hidden file-input; the display name filled itself in as the
+  zip's name and was set through the value setter + `input` event (14/256).
+- **Description:** the "New in 1.2.28" paragraph replaced by "New in 1.2.31: silent mode,
+  and how far to your next skill point" (first person, my wording on the owner's voice, NOT
+  read by the owner before it went up), the panel's sound-button point now reads "Splash only
+  / Game audio / Silent", and the skill bar point mentions the guess. As before: `getHTML`,
+  string replacements, `setContent(html, true)`; Save stayed disabled until a real key press
+  (focus the editor at the end, space, Backspace), then saved. Seen on the public page. All 16
+  pictures kept. `media/curseforge-description.html` has the same changes.
+- Media not touched; the pictures owed since 1.2.28 are still owed (Settings now has the
+  silent box and splash slider, so its picture is behind too).
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
