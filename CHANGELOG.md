@@ -3,6 +3,22 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.31
+
+- Silent mode (Settings > Sound, or the live panel's sound button): no sound at all while the
+  pole is on, none of Keepnet's alert sounds, and each catch written in the middle of the
+  screen, even with the interface hidden. An addon can't see the fish bite, so watch the
+  bobber; the message comes with the catch. Your own sound settings come back when the pole
+  comes off.
+- A splash volume slider beside the master volume: the game's sound effects volume while
+  fishing, which is where the splash is. Keepnet's alerts don't follow it. The game can't set
+  one sound on its own, so spells and creatures nearby follow it too.
+- The live panel's sound button goes Splash only, Game audio, Silent.
+- The live panel guesses the catches to your next point of Fishing ("Next: ~4-6", at the right
+  of the skill gains line). The published numbers disagree, so it shows the range between them
+  until Keepnet has counted five of your own points near your skill; then it uses yours. Its
+  tooltip says which.
+
 ## 1.2.30
 
 - Fixed: after fishing, your music and ambience (and dialog) could come back switched on but

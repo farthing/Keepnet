@@ -28,11 +28,16 @@ the net an angler keeps the catch in.
   on the list (a coin, a toy, a trinket) are used through the same key when their buff is
   missing, before the lure and the cast. Off until you turn them on.
 - **Skill bar.** The live panel shows your Fishing skill as a bar with numbers: trained skill,
-  the cap, the bonus on top and, in brackets, the two added up. Under it, the skill points gained in the running session.
+  the cap, the bonus on top and, in brackets, the two added up. Under it, the skill points gained in the running session,
+  and at the right of that line a guess of the catches to your next point ("Next: ~4-6"). Nobody
+  outside Blizzard knows the exact rule and the published tables disagree, so it starts as the
+  range between them; once Keepnet has counted five of your own points near your skill, it uses
+  your own count instead. Its tooltip says which it is.
 - **What is in use.** The live panel names the lure the key applies, how many of it are left
   in your bags and its time left, with an "A" button that turns applying lures off and on
   (lit while they are applied); the food and whether you are fed; and the fishing gear that
-  was put on. A second button switches the sound between "Splash only" and "Game audio".
+  was put on. A second button switches the sound between "Splash only", "Game audio" and
+  "Silent".
   Keepnet's version is in small print beside the value.
 - **Change it from the panel.** Click the lure, food or gear line and a list opens with
   everything you have for it: pick another lure or food, turn either off, or choose per slot
@@ -83,9 +88,15 @@ the net an angler keeps the catch in.
   when there was more than one), and an empty hook too. The newest is fully visible, the one before it at 75% and the
   one before that at 50%; each of the three is yours to set on the Appearance tab, and a place
   set to nothing drops out of the list. The strip can also be shown always, or never.
-- **Fishing sound.** While the pole is equipped: sound effects at full volume so the splash is
-  loud; music, ambience and dialog off; sound keeps playing with the game in the background.
-  Your own sound settings come back when the pole comes off.
+- **Fishing sound.** While the pole is equipped: sound effects loud so the splash is easy to
+  hear; music, ambience and dialog off; sound keeps playing with the game in the background.
+  Settings has a master volume and a splash volume for it (the splash volume is the sound
+  effects volume, which Keepnet's own alerts don't follow). Your own sound settings come back
+  when the pole comes off.
+- **Silent mode.** No sound at all while the pole is on, and none of Keepnet's alert sounds;
+  each catch is written in the middle of the screen instead, even with the interface hidden.
+  The fish biting can't be seen by an addon, so the message comes with the catch: watch the
+  bobber for the bite.
 - **Sessions.** A session starts with your first cast and ends after a break (30 minutes by
   default), when you fish another zone, or when you press New session. History lists them,
   sortable by any column and listable by zone.
@@ -229,7 +240,7 @@ needed. `sounds-local\` is never committed.
   anyway.
 
 - The splash is an ordinary sound effect. Game settings can't separate it from spells, creatures
-  or other anglers' bobbers, so those are loud too.
+  or other anglers' bobbers, so those are loud too, and the splash volume moves them as well.
 - If you change your sound options by hand while the pole is on, they are put back to what they
   were before when the pole comes off.
 - In combat the key goes back to whatever it normally does, and returns when combat ends (the

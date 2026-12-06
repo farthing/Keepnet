@@ -15,20 +15,52 @@
 -- once more if it is still on the fishing value. Every change goes in Keepnet's log.
 --
 -- Limit: the splash is an ordinary sound effect. Game settings can't separate it from spells,
--- creatures or other anglers' bobbers.
+-- creatures or other anglers' bobbers, and an addon can't set the volume of one game sound.
+-- So the splash volume (1.2.31) is the sound effects volume while fishing: with music,
+-- ambience and dialog off, that is mostly the splash. Keepnet's own alerts play on the master
+-- channel, so they don't follow it.
+--
+-- Silent mode (1.2.31): the same, with the game's sound switched off altogether while the pole
+-- is on (the player's own settings come back as always); Keepnet plays none of its alerts and
+-- shows every catch on screen instead (Alerts.lua).
 local _, ns = ...
 local Util = ns.Util
 
 local Sound = {}
 ns.Sound = Sound
 
+-- Whether the sound is Keepnet's while the pole is on: the fishing sound, or silent mode
+function Sound.Wanted()
+    return (ns.settings.sound or ns.settings.silent) and true or false
+end
+
+-- The live panel's sound button and the log's words for it
+function Sound.ModeName(settings)
+    settings = settings or ns.settings
+    if settings.silent then return "Silent" end
+    return settings.sound == false and "Game audio" or "Splash only"
+end
+
+-- The live panel's button goes round: Splash only, Game audio, Silent (one press from Splash
+-- only is Game audio, as before silent mode came)
+function Sound.NextMode()
+    local settings = ns.settings
+    if settings.silent then
+        settings.silent, settings.sound = false, true
+    elseif settings.sound then
+        settings.sound = false
+    else
+        settings.silent = true
+    end
+end
+
 -- In this order: turn sound on before setting volumes
 local function Profile()
     return {
-        { "Sound_EnableAllSound", "1" },
+        { "Sound_EnableAllSound", ns.settings.silent and "0" or "1" },
         { "Sound_EnableSFX", "1" },
         { "Sound_MasterVolume", tostring(ns.settings.masterVolume or 1) },
-        { "Sound_SFXVolume", "1" },
+        { "Sound_SFXVolume", tostring(ns.settings.splashVolume or 1) },
         { "Sound_EnableMusic", "0" },
         { "Sound_MusicVolume", "0" },
         { "Sound_EnableAmbience", "0" },
@@ -162,7 +194,7 @@ function Sound.Restore()
 end
 
 function Sound.Apply()
-    if not ns.settings.sound then
+    if not Sound.Wanted() then
         Sound.Restore()
         return
     end
@@ -194,7 +226,7 @@ function Sound.Apply()
     -- Turning sound on restarts the sound system, which can drop a value set in the same
     -- frame, so set them once more on the next frame
     C_Timer.After(0, function()
-        if ns.fishing and ns.settings.sound and ns.db.soundBackup then
+        if ns.fishing and Sound.Wanted() and ns.db.soundBackup then
             Set(Profile())
         end
     end)

@@ -35,6 +35,7 @@ ALLOWED_GLOBALS = {
     "KeepnetWindow", "KeepnetLogWindow",
     "KeepnetPicker",
     "KeepnetGearButton",
+    "KeepnetCatchBanner",  # silent mode: each catch written on screen
     "KeepnetRetroFont",  # the Windows 95 look's font: the game names every font an addon makes
     # Keepnet's copies of the game's fonts, for the font of its own looks
     "KeepnetGameFontHighlightSmall", "KeepnetGameFontNormalSmall", "KeepnetGameFontDisableSmall",

@@ -3,7 +3,7 @@
 -- (tests\run_tests.py).
 local ADDON, ns = ...
 ns.ADDON = ADDON or "Keepnet"
-ns.VERSION = "1.2.30"
+ns.VERSION = "1.2.31"
 
 local Util = {}
 ns.Util = Util
@@ -123,7 +123,7 @@ function ns.LogReport()
         "Keepnet " .. tostring(ns.VERSION) .. " log, the newest " .. sent .. " of " .. #log .. " lines",
         "Game " .. build .. ", interface " .. interface .. ", language " .. tostring(GetLocale and GetLocale() or "?"),
         "Look " .. tostring(settings.theme) .. ", colour blind set " .. tostring(settings.bobberPalette or "normal"),
-        "Sound button " .. (settings.sound == false and "Game audio" or "Splash only")
+        "Sound button " .. (ns.Sound and ns.Sound.ModeName(settings) or tostring(settings.sound))
             .. (ns.Sound and ns.Sound.Describe and (", now " .. ns.Sound.Describe()) or ""),
         "Character names are taken out. Paste this into a new issue at " .. ns.ISSUES,
         "",

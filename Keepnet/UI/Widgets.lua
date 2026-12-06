@@ -817,6 +817,19 @@ function W.Check(parent, text, onChange)
     return check
 end
 
+-- A tooltip for any frame (a tick box, a slider): shown while the mouse is over it
+function W.Tip(frame, text)
+    frame.tooltip = text
+    frame:HookScript("OnEnter", function(self)
+        if not self.tooltip then return end
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(self.tooltip, 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    return frame
+end
+
 -- A horizontal slider. onChange(value) is called while the player drags.
 function W.Slider(parent, width, low, high, step, onChange)
     local slider = CreateFrame("Slider", nil, parent, "BackdropTemplate")

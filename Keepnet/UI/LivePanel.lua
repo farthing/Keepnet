@@ -668,6 +668,31 @@ local function RefreshSkill()
         bonus > 0 and ("  |cff" .. ns.Tone("ok") .. "+%d (%d)|r"):format(bonus, rank + bonus) or ""))
 end
 
+-- "Next: ~3-4" at the right of the gains line, and the tooltip that says where it comes from
+local function RefreshNextPoint()
+    local guess = Skill.NextPoint and Skill.NextPoint()
+    if not guess then
+        panel.nextPoint.text:SetText("")
+        panel.nextPoint.tooltip = nil
+        return
+    end
+    local range = guess.low == guess.high and tostring(guess.low) or (guess.low .. "-" .. guess.high)
+    panel.nextPoint.text:SetText("|cff9d9d9dNext: ~" .. range .. "|r")
+    local per
+    if guess.how == "own" then
+        per = ("A point has taken you about %.1f catches around this skill (%d points measured)."):format(
+            guess.perLow, guess.measured)
+    else
+        per = ("A point takes about %s catches at this skill, by the published tables, which don't agree. "
+            .. "Once Keepnet has counted 5 points of yours near this skill, it uses your own count."):format(
+            guess.perLow == guess.perHigh and ("%g"):format(guess.perLow)
+                or (("%g to %g"):format(math.floor(guess.perLow * 10 + 0.5) / 10, math.floor(guess.perHigh * 10 + 0.5) / 10)))
+    end
+    panel.nextPoint.tooltip = ("Catches to the next point of Fishing: about %s.\n%s\n%d caught at this skill so far. "
+        .. "Only the trained skill counts; gear, lures and food don't change it. It's chance, so a point can come sooner or later."):format(
+        range, per, guess.sofar)
+end
+
 -- "Rockscale Cod 12:30   Shiny Silver Coin 28:10", or what the key is waiting for
 local function BuffLine()
     if GetTime() < notice.expires and notice.text then
@@ -712,7 +737,8 @@ local function Refresh()
     end
     panel.misses:SetText(("Empty: %d"):format(session and session.misses or 0))
     panel.gains:SetText(("Skill gains this session: %d"):format(session and session.skillUps or 0))
-    panel.sound.label:SetText(ns.settings.sound and "Splash only" or "Game audio")
+    RefreshNextPoint()
+    panel.sound.label:SetText(ns.Sound.ModeName())
     RefreshKit()
     RefreshSkill()
     RefreshList(session)
@@ -820,6 +846,14 @@ local function Create()
     -- Under the bar: the points of Fishing skill gained in the running session
     panel.gains = W.Text(panel)
     panel.gains:SetPoint("TOPLEFT", 10, -48)
+    -- On the same line, at the right: the guess of catches to the next point (Skill.NextPoint)
+    panel.nextPoint = CreateFrame("Frame", nil, panel)
+    panel.nextPoint:SetPoint("TOPRIGHT", -10, -46)
+    panel.nextPoint:SetSize(110, 14)
+    panel.nextPoint.text = W.Text(panel.nextPoint)
+    panel.nextPoint.text:SetPoint("RIGHT")
+    panel.nextPoint.text:SetJustifyH("RIGHT")
+    W.Tip(panel.nextPoint, "")
 
     panel.casts = W.Text(panel)
     panel.casts:SetPoint("TOPLEFT", 10, -66)
@@ -838,12 +872,12 @@ local function Create()
 
     -- Switches what is heard while fishing: just the loud splash, or the game as it is set
     panel.sound = W.Button(panel, "Splash only", 78, 16, function()
-        ns.settings.sound = not ns.settings.sound
+        ns.Sound.NextMode()
         ns.Fire("SETTINGS")
     end)
     panel.sound:SetPoint("TOPRIGHT", -10, -101)
-    panel.sound.tooltip = "Sound while fishing. Splash only: sound effects loud, music and the rest off. "
-        .. "Game audio: your own sound settings."
+    panel.sound.tooltip = "Sound while fishing, click to change. Splash only: sound effects loud, music and the "
+        .. "rest off. Game audio: your own sound settings. Silent: no sound at all, each catch is shown on screen."
 
     panel.buffs = W.Text(panel)
     panel.buffs:SetPoint("TOPLEFT", 10, -122)

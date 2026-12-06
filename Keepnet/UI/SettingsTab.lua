@@ -257,14 +257,21 @@ local function Build(frame)
         Changed()
     end)
     sound:SetPoint("TOPLEFT", right, ry - 22)
-    local soundNote = W.Text(frame, "GameFontDisableSmall",
-        "Sound effects at full volume so the splash is loud; music, ambience and dialog off. "
+    W.Tip(sound, "Sound effects loud so the splash is easy to hear; music, ambience and dialog off. "
         .. "Your own sound settings come back when the pole comes off.")
-    soundNote:SetPoint("TOPLEFT", right, ry - 44)
-    soundNote:SetWidth(360)
-    soundNote:SetJustifyH("LEFT")
+    local silent = W.Check(frame, "Silent mode: no sound, catches shown on screen", function(checked)
+        settings.silent = checked
+        Changed()
+    end)
+    silent:SetPoint("TOPLEFT", right, ry - 44)
+    W.Tip(silent, "While the pole is on, the game's sound is off altogether and Keepnet plays none of "
+        .. "its alerts; each catch is written in the middle of the screen instead. The splash can't "
+        .. "be heard, so watch the bobber. Your own sound settings come back when the pole comes off.")
+    -- (the two sliders' labels share a width, so the sliders line up)
     local volumeLabel = W.Text(frame, "GameFontHighlightSmall", "Master volume")
-    volumeLabel:SetPoint("TOPLEFT", right, ry - 82)
+    volumeLabel:SetPoint("TOPLEFT", right, ry - 70)
+    volumeLabel:SetWidth(84)
+    volumeLabel:SetJustifyH("LEFT")
     local volume
     volume = W.Slider(frame, 180, 10, 100, 5, function(value)
         volume.value:SetText(("%d%%"):format(value))
@@ -272,6 +279,21 @@ local function Build(frame)
         Changed()
     end)
     volume:SetPoint("LEFT", volumeLabel, "RIGHT", 10, 0)
+    W.Tip(volume, "How loud everything is while fishing, Keepnet's own alerts included.")
+    local splashLabel = W.Text(frame, "GameFontHighlightSmall", "Splash volume")
+    splashLabel:SetPoint("TOPLEFT", right, ry - 92)
+    splashLabel:SetWidth(84)
+    splashLabel:SetJustifyH("LEFT")
+    local splash
+    splash = W.Slider(frame, 180, 5, 100, 5, function(value)
+        splash.value:SetText(("%d%%"):format(value))
+        settings.splashVolume = value / 100
+        Changed()
+    end)
+    splash:SetPoint("LEFT", splashLabel, "RIGHT", 10, 0)
+    W.Tip(splash, "The game's sound effects while fishing, which is where the splash is. Keepnet's "
+        .. "alerts don't follow it. The game can't set one sound on its own, so spells and creatures "
+        .. "nearby follow it too.")
 
     -- ------------------------------------------------------------------ sessions
     ry = ry - 116
@@ -480,9 +502,13 @@ local function Build(frame)
         bagLabel:SetText(#lures > 0 and "You have:" or "No lures on you.")
 
         sound:SetChecked(settings.sound and true or false)
+        silent:SetChecked(settings.silent and true or false)
         local percent = math.floor((settings.masterVolume or 1) * 100 + 0.5)
         volume:Set(percent)
         volume.value:SetText(("%d%%"):format(percent))
+        local splashPercent = math.floor((settings.splashVolume or 1) * 100 + 0.5)
+        splash:Set(splashPercent)
+        splash.value:SetText(("%d%%"):format(splashPercent))
         gap:Set(settings.sessionGap or 30)
         gap.value:SetText(("%d min"):format(settings.sessionGap or 30))
         zoneSplit:SetChecked(settings.zoneSplit and true or false)

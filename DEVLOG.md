@@ -4,6 +4,43 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.31 (2026-12-06): silent mode, a splash volume, and a guess of catches to the next
+skill point. Tested offline only (tests pass); not in the game when written: the game holds
+the CurseForge 1.2.30, so ask before `install.ps1`. Not uploaded (next `--since 1.2.30`).**
+The owner: "add a volume slider ... that changes only the splash sound in settings, also add
+a silent mode toggle, with the silent toggle on all sound is off, but a message is place on
+screen to announce a catch. secondly ... predict how many fish catchs is required to the next
+skill gain".
+
+- **Splash volume** (`settings.splashVolume`, Settings > Sound under Master volume): the
+  profile's `Sound_SFXVolume` (was a fixed 1). Told the owner plainly: an addon can't set one
+  game sound, and can't see the splash (no bite signal, researched 2026-11-27), so it moves
+  every sound effect while fishing; Keepnet's alerts play on Master and don't follow it.
+- **Silent mode** (`settings.silent`, tick box under the fishing sound box): the profile with
+  `Sound_EnableAllSound` 0, applied when either switch is on (`Sound.Wanted`); alert sounds
+  skipped; every CATCH writes "Caught: ..." (quality colours, x counts) in a frame of our own
+  (`KeepnetCatchBanner`) under the WORLD frame at the interface's scale, 3 s + 1 s fade, so a
+  hidden interface doesn't hide it. Only the catch, not the bite (none can be seen). The
+  live panel's sound button cycles Splash only -> Game audio -> Silent (my order: one press
+  from Splash only stays Game audio, an old test held that). The sound section's long note
+  became tooltips (`W.Tip`, new) so the two rows fit without moving the column.
+- **Skill ledger** (`KeepnetDB.skillLedger[character]`, `Skill.lua`): catches per point, kept
+  only for points counted from their start (`whole`); a point told before its loot shows is
+  owed the next catch within 5 s; a rise of 2+ at once or from partway isn't kept; at the cap
+  nothing counts; demo mode writes nothing; empty casts per point in `pointMisses` (to learn
+  whether escapes count here; nobody knows for Forever).
+- **The guess** ("Next: ~4-6" at the right of the gains line, tooltip says how known):
+  research (background agent, sources in CREDITS): no official formula; two families,
+  steep = (skill-50)/25 (vmangos; 2007 player tables; Warcraft Tavern) and gentle = El's
+  Extreme Anglin' TBC table (1 / 2 to 145 / 3 to 190 / 4 to 225 / 5 to 265 / 6; Blizzard
+  Watch; cmangos floor(s/44)). Only trained skill counts. The range between them less the
+  catches so far at this skill, until 5 whole points of the character's own lie within 25
+  skill: then their mean. forevermastery quotes a Forever perk adding "chance to a skill
+  point", so it may be a roll (a countdown is then only an expectation; the tooltip says it's
+  chance). Not done: telling the owner which family Forever follows (needs their ledger).
+- Tests: `test_silent.lua` (29), `test_skill_ledger.lua`; `test_session.lua` takes the
+  three-state button.
+
 **1.2.30 (2026-12-04): music and ambience came back at volume 0 after fishing. On
 CurseForge since the same day ("Uploading" when last looked; PUBLISHING.md "1.2.30"; next
 upload `release.py --since 1.2.30`); tested offline only, not yet seen in the game.** A player using Keepnet kept losing music and ambience, "even with the setting set to

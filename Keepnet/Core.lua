@@ -24,6 +24,8 @@ local DEFAULTS = {
     lureFallback = false, -- "specific" has run out or needs more skill: use the best usable lure instead
     sound = true,         -- fishing sound profile while the pole is on
     masterVolume = 1,     -- master volume of that profile, 0.1 to 1
+    splashVolume = 1,     -- sound effects volume of that profile (the splash), 0.05 to 1
+    silent = false,       -- silent mode: no sound at all while the pole is on, catches shown on screen
     sessionGap = 30,      -- minutes without a cast before a new session starts
     zoneSplit = true,     -- a different zone starts a new session
     auctionCut = false,   -- take the auction house's 5 % off auction prices
@@ -493,7 +495,7 @@ end
 
 local function TakeSnapshot()
     lastSettings = PlainSettings()
-    ns.Log("Sound button for this character:", ns.settings.sound and "Splash only" or "Game audio")
+    ns.Log("Sound button for this character:", ns.Sound.ModeName())
 end
 ns.On("INIT", TakeSnapshot)
 ns.On("CHARACTER", TakeSnapshot)
