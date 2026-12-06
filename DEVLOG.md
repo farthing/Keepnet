@@ -4,6 +4,17 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.32 (2026-12-06): the bite probe (`/kn bite`). Not uploaded.** The owner, after a
+player found silent mode "does not announce the splash on screen" (it was never meant to:
+it shows the catch; the owner's own game still had 1.2.30 then): "do the probe and i will
+do the testing". The probe (end of `UI\BobberMark.lua`, no new file) records each cast for
+15 minutes: every event while the line is out (`RegisterAllEvents`, capped 400 a cast, with
+counts), and each frame the bobber plate's centre/size/alpha (plate, UnitFrame,
+SoftTargetFrame), the icon texture and whether the soft target is the bobber, only when that
+changes. `stopped` = channel stop, a reaction time after the splash. Last 15 casts in
+`KeepnetDB.biteProbe`. **Next: read it after the owner's casts + /reload; look for a change
+in the ~0.3-1.5 s before every stop that never comes earlier, and in casts left to run out.**
+
 **1.2.31 (2026-12-06): silent mode, a splash volume, and a guess of catches to the next
 skill point. Tested offline only (tests pass); not in the game when written: the game holds
 the CurseForge 1.2.30, so ask before `install.ps1`. Not uploaded (next `--since 1.2.30`).**

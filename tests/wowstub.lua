@@ -250,6 +250,9 @@ function Methods:SetParent(parent) self.__parent = parent end
 function Methods:GetParent() return self.__parent end
 function Methods:SetAlpha(alpha) self.__alpha = alpha end
 function Methods:GetAlpha() return self.__alpha or 1 end
+-- Every event at once (the bite probe); the stand-in only notes it
+function Methods:RegisterAllEvents() self.allEvents = true end
+function Methods:UnregisterAllEvents() self.allEvents = false end
 function Methods:GetEffectiveScale() return self == UIParent and Stub.uiScale or 1 end
 function Methods:GetWidth() return self.__width or (self == UIParent and 1600 or 200) end
 function Methods:SetWidth(width) self.__width = width end

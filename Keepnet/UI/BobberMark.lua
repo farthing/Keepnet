@@ -428,3 +428,144 @@ ns.On("LOGOUT", function()
     HideMark()
     if not InCombatLockdown() then ns.SoftTarget.Release("mark") end
 end)
+
+-- ---------------------------------------------------------------------------------------------
+-- The bite probe (/kn bite, 1.2.32): does anything an addon can see change when a fish bites?
+-- ---------------------------------------------------------------------------------------------
+-- No bite signal is known on this client (researched 2026-11-27: no bobber or fishing event in
+-- the game's interface source; Mastercraft gave its bite ding up). Two things were left to try
+-- in the game: whether the bobber's nameplate moves with the model's bob, and whether anything
+-- (an event, the plate's icon, the soft target) changes at the splash. While it is on, every
+-- cast is recorded: every game event that fires while the line is out (RegisterAllEvents),
+-- and each frame the bobber plate's place, size, opacity and icon, written down only when one
+-- of them changes. The player reels in when they see the splash, so the moment the channel
+-- stops comes a reaction time after the bite: whatever changes in the second or so before
+-- every stop, and not earlier, is a bite signal. The last 15 casts are kept in
+-- KeepnetDB.biteProbe (written on /reload). It switches itself off after 15 minutes.
+local PROBE_MINUTES, PROBE_CASTS, PROBE_EVENTS = 15, 15, 400
+local probe = CreateFrame("Frame")
+local probeCast, probeUntil
+
+local function Round(value)
+    if type(value) ~= "number" or Util.Hidden(value) then return nil end
+    return math.floor(value * 100 + 0.5) / 100
+end
+
+local function Plain(value)
+    if value == nil then return nil end
+    if Util.Hidden(value) then return "(hidden)" end
+    local kind = type(value)
+    if kind == "number" then return Round(value) end
+    if kind == "string" or kind == "boolean" then return value end
+    return "(" .. kind .. ")"
+end
+
+-- What can be read of the bobber's plate now, as one string, or "none"
+local function PlateState()
+    local plate = BobberMark.Plate()
+    if not plate then return "none" end
+    local parts = {}
+    local function Add(label, frame)
+        if type(frame) ~= "table" or not frame.GetCenter then return end
+        local ok, x, y = pcall(frame.GetCenter, frame)
+        local okSize, w, h = pcall(frame.GetSize, frame)
+        local okAlpha, alpha = pcall(frame.GetAlpha, frame)
+        parts[#parts + 1] = ("%s %s,%s %sx%s a%s"):format(label,
+            tostring(ok and Round(x)), tostring(ok and Round(y)),
+            tostring(okSize and Round(w)), tostring(okSize and Round(h)),
+            tostring(okAlpha and Round(alpha)))
+    end
+    Add("plate", plate)
+    local unitFrame = plate.UnitFrame
+    Add("unit", unitFrame)
+    local icon = type(unitFrame) == "table" and unitFrame.SoftTargetFrame
+    if type(icon) == "table" then
+        Add("icon", icon)
+        local texture = icon.Icon
+        if type(texture) == "table" and texture.GetTexture then
+            local ok, file = pcall(texture.GetTexture, texture)
+            parts[#parts + 1] = "tex " .. tostring(ok and Plain(file))
+        end
+    end
+    parts[#parts + 1] = "bobber " .. tostring(BobberMark.IsBobberTarget())
+    return table.concat(parts, "; ")
+end
+
+local function ProbeOn()
+    return probeUntil ~= nil and GetTime() < probeUntil
+end
+
+local lastState
+probe:SetScript("OnUpdate", function()
+    if not probeCast then return end
+    local state = PlateState()
+    if state ~= lastState then
+        lastState = state
+        local list = probeCast.plate
+        if #list < 600 then list[#list + 1] = { t = Round(GetTime() - probeCast.started), s = state } end
+    end
+    probeCast.frames = probeCast.frames + 1
+end)
+
+probe:SetScript("OnEvent", function(_, event, ...)
+    if not probeCast then return end
+    probeCast.counts[event] = (probeCast.counts[event] or 0) + 1
+    local list = probeCast.events
+    if #list >= PROBE_EVENTS then return end
+    local a, b = ...
+    list[#list + 1] = { t = Round(GetTime() - probeCast.started), e = event, a = Plain(a), b = Plain(b) }
+end)
+
+local function ProbeLine(out)
+    if not ProbeOn() then
+        if probeUntil then
+            probeUntil = nil
+            Util.Print("Bite probe: off (15 minutes are up). /reload to save what it recorded.")
+        end
+        return
+    end
+    if out then
+        probeCast = { started = GetTime(), at = date("%H:%M:%S"), frames = 0, events = {}, counts = {}, plate = {} }
+        lastState = nil
+        pcall(probe.RegisterAllEvents, probe)
+    elseif probeCast then
+        probeCast.stopped = Round(GetTime() - probeCast.started)
+        -- A moment more, for the loot that follows the stop
+        local this = probeCast
+        C_Timer.After(1.5, function()
+            if probeCast ~= this then return end
+            pcall(probe.UnregisterAllEvents, probe)
+            local saved = ns.db.biteProbe or {}
+            ns.db.biteProbe = saved
+            saved.casts = saved.casts or {}
+            table.insert(saved.casts, this)
+            while #saved.casts > PROBE_CASTS do table.remove(saved.casts, 1) end
+            probeCast = nil
+            Util.Print(("Bite probe: cast %d recorded (%d events, %d plate changes)."):format(
+                #saved.casts, #this.events, #this.plate))
+        end)
+    end
+end
+
+ns.On("LINE", ProbeLine)
+ns.On("CAST_END", function(result)
+    if probeCast then probeCast.result = result end
+    -- (a cast that ended before the delay above: its result is set on the record it belongs to)
+    local saved = ns.db and ns.db.biteProbe
+    local last = saved and saved.casts and saved.casts[#saved.casts]
+    if last and not last.result then last.result = result end
+end)
+
+function BobberMark.Probe()
+    if ProbeOn() then
+        probeUntil = nil
+        pcall(probe.UnregisterAllEvents, probe)
+        probeCast = nil
+        Util.Print("Bite probe: off. /reload to save what it recorded.")
+        return
+    end
+    probeUntil = GetTime() + PROBE_MINUTES * 60
+    ns.db.biteProbe = { started = date("%Y-%m-%d %H:%M"), casts = {} }
+    Util.Print("Bite probe: on for 15 minutes. Fish as usual and reel in the moment you see the "
+        .. "splash, about 10 casts (let one or two run out without clicking). Then type /reload.")
+end
