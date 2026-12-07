@@ -752,6 +752,18 @@ installed; 1.2.31 went up tested offline only.)
 - Media not touched; the pictures owed since 1.2.28 are still owed (Settings now has the
   silent box and splash slider, so its picture is behind too).
 
+## Keepbag mention (2026-12-07)
+
+The owner, while putting Keepbag up: "cross mention the two addons as well, bag mentions net,
+net mentions bag", "in the desciption page somewhere".
+
+- **Description only, no file.** A new "Also by me" section just before "How this was made",
+  linking https://www.curseforge.com/wow/addons/keepbag (the slug, read off Keepbag's author
+  page; that page is a 404 until Keepbag passes moderation). Put in with tiptap
+  `insertContentAt` at the heading's position, not a whole `setContent`; Save enabled itself
+  this time without a key press. "Changes saved successfully", seen on the public page.
+  `media/curseforge-description.html` has the same section. Keepbag's page links back.
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
