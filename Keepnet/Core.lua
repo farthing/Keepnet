@@ -465,6 +465,9 @@ local function Init()
     db.version = db.version or 1
     db.settings = db.settings or {}
     Fill(db.settings)
+    -- What 1.2.32's probe recorded (the probe went in 1.2.33, but what it had saved stayed,
+    -- most of the saved file's size): forgotten since 1.2.35
+    db.biteProbe = nil
     ns.db = db
     ns.settings = db.settings
     db.log = db.log or {}

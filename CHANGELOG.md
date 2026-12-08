@@ -3,6 +3,16 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.35
+
+- Appearance: Cancel in the colour picker puts back the accent you had (it used to leave the
+  accent on "your own"). The same for the bobber mark's colours.
+- Appearance: choosing a look that needs a reload and answering "Later" asks once. The other
+  controls go on working on the look you still see.
+- A drop-down's list closes when its window does.
+- Windows 95 look: faint lines take the right shade after other colours are chosen.
+- The saved file is smaller: what a test version (1.2.32) recorded is thrown away.
+
 ## 1.2.34
 
 - A thin line under the live panel's title, three quarters of its width, between the zone

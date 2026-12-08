@@ -4,6 +4,28 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.35 (2026-12-08): faults found by a review of 1.2.31 to 1.2.34 and of the code shared
+with Keepbag. Tested offline only; not uploaded (CurseForge has 1.2.30; next upload
+`release.py --since 1.2.30`, and the site's description still owes the silent-mode text
+taken out, see 1.2.33).** The owner, after the review: "go ahead and fix in the order you
+deem required".
+- `Core.lua` Init: `db.biteProbe = nil`. 1.2.33 took the probe out but nothing cleared what it
+  had saved: about 186 KB of a 295 KB saved file on the owner's account.
+- `Widgets.lua` (the same four faults were in Keepbag's copy, fixed there in 0.10.3):
+  `W.ApplyTheme` asks to reload once per look chosen (`askedFor`) and goes on painting the look
+  on screen (theme and adopting of what is drawn), where it used to ask again on every control
+  and paint nothing; `W.PickColor`'s Cancel calls onChange(r, g, b, true); a drop-down's OnHide
+  closes its list and click catcher; `W.Faint` remembers its textures (weak table) and
+  ApplyTheme shades them again; the "N more below" line takes the accent of now.
+- `AppearanceTab.lua` (accent swatch) and `SettingsTab.lua` (bobber mark colours): Cancel
+  puts back what was set before, also "nothing of its own".
+- Test: `test_look_fixes.lua` (31).
+- **Looked at and left alone:** the 1.2.34 title line shows in the Windows 95 look, where
+  the zone and clock already stand on a caption (Keepbag's bag window hides its line there;
+  Keepbag's gold window, where this line came from, shows it). The owner's eye to decide in
+  the game. The skill guess (1.2.31) has never been seen working: the saved ledger holds a
+  rank of 300 and no points gained yet.
+
 **1.2.34 (2026-12-07): a line under the live panel's title.** The owner: "add the same line to
 the live tracking window in keepnet" (the line under the title of Keepbag's gold window): 1 px,
 `W.Faint` 0.3 (dark in Windows 95), three quarters of the panel's width, centred, at -28

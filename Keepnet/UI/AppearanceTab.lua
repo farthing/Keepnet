@@ -102,9 +102,16 @@ local function Build(frame)
     W.Accent(swatch.color)
     swatch:SetScript("OnClick", function()
         local now = W.COLORS.accent
-        W.PickColor(now[1], now[2], now[3], function(r, g, b)
-            settings.accentMode = "custom"
-            settings.accentColor = { r, g, b }
+        -- (Cancel puts back what was chosen before: until 1.2.35 it left the accent on "your
+        -- own" with the look's or the class's colour as the one picked)
+        local mode, color = settings.accentMode, settings.accentColor
+        W.PickColor(now[1], now[2], now[3], function(r, g, b, cancelled)
+            if cancelled then
+                settings.accentMode, settings.accentColor = mode, color
+            else
+                settings.accentMode = "custom"
+                settings.accentColor = { r, g, b }
+            end
             Apply()
         end)
     end)

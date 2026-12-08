@@ -382,8 +382,10 @@ local function Build(frame)
                 return
             end
             local now = Mark.Colours()[what]
-            W.PickColor(now[1], now[2], now[3], function(r, g, b)
-                settings[key] = { r, g, b }
+            -- (Cancel puts back what was there: no colour of its own, if it had none, 1.2.35)
+            local before = settings[key]
+            W.PickColor(now[1], now[2], now[3], function(r, g, b, cancelled)
+                if cancelled then settings[key] = before else settings[key] = { r, g, b } end
                 Changed()
                 UI.Refresh()
             end)

@@ -3,7 +3,7 @@
 -- (tests\run_tests.py).
 local ADDON, ns = ...
 ns.ADDON = ADDON or "Keepnet"
-ns.VERSION = "1.2.34"
+ns.VERSION = "1.2.35"
 
 local Util = {}
 ns.Util = Util
