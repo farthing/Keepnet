@@ -5,9 +5,8 @@ Newest state first. Read this before working on the addon.
 ## RESUME HERE
 
 **1.2.35 (2026-12-08): faults found by a review of 1.2.31 to 1.2.34 and of the code shared
-with Keepbag. Tested offline only; not uploaded (CurseForge has 1.2.30; next upload
-`release.py --since 1.2.30`, and the site's description still owes the silent-mode text
-taken out, see 1.2.33).** The owner, after the review: "go ahead and fix in the order you
+with Keepbag. Tested offline only; not uploaded (CurseForge has 1.2.31; next upload
+`release.py --since 1.2.31`).** The owner, after the review: "go ahead and fix in the order you
 deem required".
 - `Core.lua` Init: `db.biteProbe = nil`. 1.2.33 took the probe out but nothing cleared what it
   had saved: about 186 KB of a 295 KB saved file on the owner's account.
