@@ -4,6 +4,11 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.35 is ON CurseForge (uploaded 2026-12-08 on the owner's "update curse"; "Uploading" when
+last looked).** Where the paragraph below says CurseForge has 1.2.31, that was true when
+written. The description was checked and left as it is (PUBLISHING.md, "1.2.35"). Next
+upload: `release.py --since 1.2.35`.
+
 **1.2.35 (2026-12-08): faults found by a review of 1.2.31 to 1.2.34 and of the code shared
 with Keepbag. Tested offline only; not uploaded (CurseForge has 1.2.31; next upload
 `release.py --since 1.2.31`).** The owner, after the review: "go ahead and fix in the order you

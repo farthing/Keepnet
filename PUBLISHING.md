@@ -764,6 +764,25 @@ net mentions bag", "in the desciption page somewhere".
   this time without a key press. "Changes saved successfully", seen on the public page.
   `media/curseforge-description.html` has the same section. Keepbag's page links back.
 
+## 1.2.35 (2026-12-08)
+
+The owner: "update curse, check the descriptions make sure it is humanized" (both addons).
+
+- **Keepnet 1.2.35 uploaded** as the twentieth file (`dist/Keepnet-1.2.35.zip`, 51 files,
+  407 KB, no development mark): release, 1.60.1, values copied from 1.2.31, published
+  automatically once approved, display name "Keepnet 1.2.35". "Uploading, just now", one copy
+  in the list; 1.2.31 read "Approved" (25 downloads). There is no 1.2.32 to 1.2.34 on
+  CurseForge. **Next: `release.py --since 1.2.35`.**
+- Its changelog (`dist/changelog-1.2.35-site.html`, not tracked): one section, "Small fixes,
+  and silent mode is gone", covering 1.2.33 to 1.2.35. It says plainly that silent mode is
+  gone, because the 1.2.31 file players have still holds it.
+- **Description checked, not changed.** The site's text was `media/curseforge-description.html`
+  letter for letter (compared without spaces and tags). Read through for text that sounds
+  machine-made: it is in the first person with plain, specific sentences, and nothing was
+  found worth changing. The "New in 1.2.31" paragraph stays (still true).
+- The form as for 1.2.31, at the first click of Add File. Keepbag's page was changed the same
+  evening (its PUBLISHING.md, "0.10.6").
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
