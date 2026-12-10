@@ -783,6 +783,25 @@ The owner: "update curse, check the descriptions make sure it is humanized" (bot
 - The form as for 1.2.31, at the first click of Add File. Keepbag's page was changed the same
   evening (its PUBLISHING.md, "0.10.6").
 
+## 1.2.36 (2026-12-10)
+
+The owner, after trying the development copy: "works well, push to curse, add what's
+new/fixed".
+
+- **Keepnet 1.2.36 uploaded** as the twenty-first file (`dist/Keepnet-1.2.36.zip`, 51 files,
+  407 KB, no development mark): release, 1.60.1, Auctionator optional, values copied from
+  1.2.35, published automatically once approved, display name "Keepnet 1.2.36". "File
+  uploaded successfully", then "Uploading, just now", one copy in the list; 1.2.35 read
+  "Approved". **Next: `release.py --since 1.2.36`.**
+- Its changelog (`dist/changelog-1.2.36-site.html`, not tracked): one section, "The loot
+  list fits a cast that brings up several things", four points, the first marked
+  "Fixed:".
+- The form as for 1.2.31 and 1.2.35, at the first click of Add File (by its ref). Chrome was
+  not running and was started first.
+- **Description and media not touched.** "Add what's new/fixed" was read as the file's
+  changelog (my reading). The pictures owed since 1.2.28 are still owed; a picture of the
+  list with a several-kind cast in it would fit with them.
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:

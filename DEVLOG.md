@@ -4,8 +4,9 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**1.2.36 (2026-12-10): the loot list gives each kind from one cast its own line. Tested
-offline only; not uploaded (CurseForge has 1.2.35; next upload `release.py --since 1.2.35`).**
+**1.2.36 (2026-12-10): the loot list gives each kind from one cast its own line. The owner
+tried it in the game ("works well") and it is ON CURSEFORGE since the same day (PUBLISHING.md,
+"1.2.36"). Next upload: `release.py --since 1.2.36`.**
 The owner: "fished up three items in one go and the loot window could not contain it", with
 the interface hidden, so the strip's list under the live panel. Until now `CameUp` put all
 the kinds of one cast on ONE line (word wrap off, the panel 263 wide): three names and two
@@ -23,13 +24,12 @@ pictures did not fit and the line was cut short.
 - `test_line_strip.lua` (132): two, three, four and five kinds, each cast's lines at its
   place's visibility, the strip's height, every row kept to the strip's width, and three
   plain casts afterwards back to three lines.
-- **Not seen in the game.** To see it: hide the interface (or set the strip to "always" on
-  Appearance) and fish where casts bring up several kinds.
+- Seen in the game by the owner the same day: "works well".
 
 **1.2.35 is ON CurseForge (uploaded 2026-12-08 on the owner's "update curse"; "Uploading" when
 last looked).** Where the paragraph below says CurseForge has 1.2.31, that was true when
 written. The description was checked and left as it is (PUBLISHING.md, "1.2.35"). Next
-upload: `release.py --since 1.2.35`.
+upload: `release.py --since 1.2.35` (done as 1.2.36, see above).
 
 **1.2.35 (2026-12-08): faults found by a review of 1.2.31 to 1.2.34 and of the code shared
 with Keepbag. Tested offline only; not uploaded (CurseForge has 1.2.31; next upload
