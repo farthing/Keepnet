@@ -4,6 +4,28 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.36 (2026-12-10): the loot list gives each kind from one cast its own line. Tested
+offline only; not uploaded (CurseForge has 1.2.35; next upload `release.py --since 1.2.35`).**
+The owner: "fished up three items in one go and the loot window could not contain it", with
+the interface hidden, so the strip's list under the live panel. Until now `CameUp` put all
+the kinds of one cast on ONE line (word wrap off, the panel 263 wide): three names and two
+pictures did not fit and the line was cut short.
+- `UI\LivePanel.lua`: an entry of `recent` is now `{ lines = { { icon, text }, ... } }`, a
+  line for each kind. `StripRefresh` lays the casts on show out line by line and gives each
+  row its `place` (which cast it belongs to); `StripFade` takes a row's visibility from its
+  place. So a cast is still ONE place for the fading and for "the last three casts" (the
+  owner: "those lines should be treated as one loot event, and any subsequent loot events
+  should still show as it would with 3 single items on three casts"). Up to
+  `STRIP_KINDS + 1` (4) kinds get a line each; with more, the first 3 and "+N more". There
+  are `STRIP_LINES` (12) rows, and the strip grows to as many as are in use.
+- The log had only `CAST_END catch <table>`, so the saved log could not say what that cast
+  held. A catch now writes `came up: 3 kinds: A x2, B, C` (item names only).
+- `test_line_strip.lua` (132): two, three, four and five kinds, each cast's lines at its
+  place's visibility, the strip's height, every row kept to the strip's width, and three
+  plain casts afterwards back to three lines.
+- **Not seen in the game.** To see it: hide the interface (or set the strip to "always" on
+  Appearance) and fish where casts bring up several kinds.
+
 **1.2.35 is ON CurseForge (uploaded 2026-12-08 on the owner's "update curse"; "Uploading" when
 last looked).** Where the paragraph below says CurseForge has 1.2.31, that was true when
 written. The description was checked and left as it is (PUBLISHING.md, "1.2.35"). Next

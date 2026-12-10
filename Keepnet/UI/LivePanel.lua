@@ -407,25 +407,32 @@ end
 -- ---------------------------------------------------------------------------------------------
 -- The line's strip: a small pane hanging under the panel, with a bar that runs down while
 -- the line is out and the seconds it has left ("Line out: 14 s"), and under the bar the last
--- three casts' worth of what the line brought up, a line a cast, the newest on top: the
--- catch ("Stonescale Eel  x2"), or "Nothing on the line" for an empty hook. It is for when
+-- three casts' worth of what the line brought up, the newest on top: the catch
+-- ("Stonescale Eel  x2"), or "Nothing on the line" for an empty hook. A cast that brings up
+-- several kinds of thing has a line for each kind (since 1.2.36; before that they shared one
+-- line, which three kinds did not fit on). It is for when
 -- the game's own cast bar and
 -- loot window can't be seen: ns.settings.lineStrip is "hidden" (only while Keepnet has the
 -- interface hidden; the default), "always" or "off".
 --
 -- How visible each place in the list is, is the player's to set (ns.settings.recent1 to
--- recent3, in percent, from the top: 100, 75 and 50 to start with). A place set to 0 isn't
--- listed, nor are the places under it. A new line comes in at the top, the others step down
--- a place and fade to what their new place has, and the one pushed off the end is gone. The
--- lines stay until they are pushed off or the pole is put away. (Until 1.2.26 the strip only
+-- recent3, in percent, from the top: 100, 75 and 50 to start with). A place is a cast: all
+-- the lines of one cast are as visible as its place. A place set to 0 isn't listed, nor are
+-- the places under it. A new cast comes in at the top, the others step down a place and fade
+-- to what their new place has, and the one pushed off the end is gone. The lines stay until
+-- they are pushed off or the pole is put away. (Until 1.2.26 the strip only
 -- had the last cast, for ten seconds.)
 -- ---------------------------------------------------------------------------------------------
 local STRIP_ROW, STRIP_ROWS = 15, 3
+-- A cast lists up to STRIP_KINDS + 1 kinds, a line each. With more kinds than that it lists
+-- STRIP_KINDS and a last line saying how many it leaves out.
+local STRIP_KINDS = 3
+local STRIP_LINES = STRIP_ROWS * (STRIP_KINDS + 1)
 local STRIP_BAR = 13
 local FADE_SECONDS = 0.4
 local RECENT_KEYS = { "recent1", "recent2", "recent3" }
--- What the line brought up lately, newest first: { icon, text, from = how visible the line was
--- when the list last changed, since = when that was }
+-- What the line brought up lately, a cast each, newest first: { lines = { { icon, text }, ... },
+-- from = how visible the cast was when the list last changed, since = when that was }
 local recent = {}
 
 local function StripWanted()
@@ -508,8 +515,9 @@ local function StripFade()
     local now = GetTime()
     local strengths = Strengths()
     local moving = false
-    for index, row in ipairs(strip.rows) do
-        local entry, target = recent[index], strengths[index]
+    for _, row in ipairs(strip.rows) do
+        local place = row.place
+        local entry, target = place and recent[place], place and strengths[place]
         if entry and target then
             local alpha = Strength(entry, target, now)
             row.icon:SetAlpha(alpha)
@@ -524,19 +532,30 @@ local function StripRefresh()
     local strip = panel and panel.strip
     if not strip then return end
     local from, ends = ns.Fishing.Line()
-    local shown = math.min(#recent, #Strengths())
-    if not StripWanted() or not (from or shown > 0) then
+    local places = math.min(#recent, #Strengths())
+    if not StripWanted() or not (from or places > 0) then
         strip:Hide()
         return
     end
-    for index, row in ipairs(strip.rows) do
-        local entry = index <= shown and recent[index] or nil
-        if entry then
-            row.icon:SetTexture(entry.icon)
-            row.name:SetText(entry.text)
+    -- The casts on show, a line for each kind they brought up
+    local shown = 0
+    for place = 1, places do
+        for _, line in ipairs(recent[place].lines) do
+            local row = strip.rows[shown + 1]
+            if not row then break end
+            shown = shown + 1
+            row.place = place
+            row.icon:SetTexture(line.icon)
+            row.name:SetText(line.text)
+            row.icon:Show()
+            row.name:Show()
         end
-        row.icon:SetShown(entry ~= nil)
-        row.name:SetShown(entry ~= nil)
+    end
+    for index = shown + 1, #strip.rows do
+        local row = strip.rows[index]
+        row.place = nil
+        row.icon:Hide()
+        row.name:Hide()
     end
     strip:SetHeight(7 + STRIP_BAR + 7 + shown * STRIP_ROW)
     strip.lineFrom, strip.lineEnds = from, ends
@@ -545,43 +564,49 @@ local function StripRefresh()
     StripTick()
 end
 
--- What a cast brought up, as one line of the strip's list: a cast is a line, whatever came
--- up. More than one of a thing reads "x2". Different kinds from one cast (rare) share the
--- line, the first with its picture in the line's own place and the others with theirs in
--- the text; past STRIP_KINDS of them the line ends with how many it leaves out.
-local STRIP_KINDS = 3
+-- What a cast brought up, as the lines it has in the strip's list: a line for each kind, with
+-- its picture. More than one of a thing reads "x2". Up to STRIP_KINDS + 1 kinds are listed;
+-- with more than that the first STRIP_KINDS are, and a last line says how many it leaves out.
+-- (Until 1.2.35 the kinds of one cast shared a line, and three of them did not fit.)
 local function CameUp(loot)
-    local icon
-    local parts = {}
-    for index, drop in ipairs(loot) do
-        if index > STRIP_KINDS then
-            parts[#parts + 1] = ("|cff9d9d9d+%d more|r"):format(#loot - STRIP_KINDS)
-            break
-        end
+    local lines = {}
+    local listed = #loot > STRIP_KINDS + 1 and STRIP_KINDS or #loot
+    for index = 1, listed do
+        local drop = loot[index]
         if drop.hidden then
-            parts[#parts + 1] = "|cff9d9d9dsomething the game won't show yet|r"
+            lines[#lines + 1] = { text = "|cff9d9d9dsomething the game won't show yet|r" }
         else
             local name = drop.name or Util.LinkName(drop.link) or ("item " .. tostring(drop.id))
-            local text = W.QualityText(name, drop.quality) .. ((drop.count or 1) > 1 and ("  x" .. drop.count) or "")
-            local picture = drop.icon or Util.ItemIcon(drop.id)
-            if index == 1 then
-                icon = picture
-            elseif picture then
-                text = ("|T%s:0|t "):format(tostring(picture)) .. text
-            end
-            parts[#parts + 1] = text
+            lines[#lines + 1] = {
+                icon = drop.icon or Util.ItemIcon(drop.id),
+                text = W.QualityText(name, drop.quality) .. ((drop.count or 1) > 1 and ("  x" .. drop.count) or ""),
+            }
         end
     end
+    if #loot > listed then
+        lines[#lines + 1] = { text = ("|cff9d9d9d+%d more|r"):format(#loot - listed) }
+    end
     -- (coins are not in the list of what was caught)
-    if #parts == 0 then parts[1] = "|cff9d9d9dCoins|r" end
-    return { icon = icon, text = table.concat(parts, "   ") }
+    if #lines == 0 then lines[1] = { text = "|cff9d9d9dCoins|r" } end
+    return { lines = lines }
+end
+
+-- For the log: what came up, in plain words ("3 kinds: Stonescale Eel x2, Big-mouth Clam, ...")
+local function CameUpWords(loot)
+    local words = {}
+    for _, drop in ipairs(loot) do
+        local name = drop.hidden and "(not shown yet)" or drop.name or Util.LinkName(drop.link) or ("item " .. tostring(drop.id))
+        words[#words + 1] = name .. ((drop.count or 1) > 1 and (" x" .. drop.count) or "")
+    end
+    return ("%d kind%s: %s"):format(#loot, #loot == 1 and "" or "s", #words > 0 and table.concat(words, ", ") or "coins only")
 end
 
 ns.On("CAST_END", function(result, loot)
     if result == "catch" then
+        ns.Log("came up:", CameUpWords(loot or {}))
         AddRecent(CameUp(loot or {}))
     elseif result == "miss" then
-        AddRecent({ text = "|cff9d9d9dNothing on the line|r" })
+        AddRecent({ lines = { { text = "|cff9d9d9dNothing on the line|r" } } })
     else
         return -- thrown again: nothing came up, the list stays as it is
     end
@@ -611,7 +636,7 @@ local function CreateStrip()
         strip.text:SetPoint("CENTER")
     end
     strip.rows = {}
-    for index = 1, STRIP_ROWS do
+    for index = 1, STRIP_LINES do
         local y = -(7 + STRIP_BAR + 5) - (index - 1) * STRIP_ROW
         local row = {}
         row.icon = strip:CreateTexture(nil, "ARTWORK")

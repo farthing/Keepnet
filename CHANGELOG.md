@@ -3,6 +3,15 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.36
+
+- The loot list under the line timer: a cast that brings up several kinds of thing now has
+  a line for each kind. They used to share one line, and three kinds did not fit on it.
+  The cast still counts as one place in the list, so its lines are equally visible and the
+  list still holds the last three casts. Up to four kinds get a line each; with more, the
+  first three do and a last line says how many it leaves out.
+- The log says in plain words what each cast brought up.
+
 ## 1.2.35
 
 - Appearance: Cancel in the colour picker puts back the accent you had (it used to leave the

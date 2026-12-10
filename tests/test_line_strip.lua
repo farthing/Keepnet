@@ -124,18 +124,61 @@ function T.run(ns)
     eq(Visible(3), 50, "the last place is as faint as before")
     eq(strip.__height, 27 + 45, "still three lines")
 
-    -- A cast is one line, whatever it brings up: two kinds share it
+    -- A cast that brings up two kinds has a line for each (until 1.2.35 they shared one line,
+    -- and three kinds did not fit on it)
     Cast({ { id = CLAM, count = 1 }, { id = TANGLE, count = 2 } })
-    check(Says(1, "Big-mouth Clam") and Says(1, "Tangled Fishing Line"), "two kinds from one cast are one line")
-    check(Says(1, "x2"), "each with how many")
-    check(Says(2, "Raw Slitherskin Mackerel") and Says(3, "Raw Summer Bass"), "so the casts before it only step down one place")
-    -- More kinds than a line has room for
+    check(Says(1, "Big-mouth Clam") and not Says(1, "Tangled Fishing Line"), "two kinds from one cast: the first on a line of its own")
+    check(Says(2, "Tangled Fishing Line") and Says(2, "x2"), "the second on the next line, with how many")
+    eq(Visible(1), 100, "the newest cast's first line is fully visible")
+    eq(Visible(2), 100, "and so is its second: a place is a cast, not a line")
+    check(Says(3, "Raw Slitherskin Mackerel") and Says(4, "Raw Summer Bass"),
+        "the casts before it step down one place, under its lines")
+    eq(Visible(3), 75, "the cast before it: three quarters")
+    eq(Visible(4), 50, "the one before that: half")
+    eq(strip.__height, 27 + 60, "four lines for three casts")
+
+    -- Three kinds from one cast: three lines, none sharing
+    Cast({ { id = EEL, count = 1 }, { id = BASS, count = 1 }, { id = MACKEREL, count = 3 } })
+    check(Says(1, "Stonescale Eel") and not Says(1, "Raw Summer Bass"), "three kinds: the first alone on its line")
+    check(Says(2, "Raw Summer Bass") and Says(3, "Raw Slitherskin Mackerel") and Says(3, "x3"), "the second and third on theirs")
+    check(Says(4, "Big-mouth Clam") and Says(5, "Tangled Fishing Line") and Says(6, "Raw Slitherskin Mackerel"),
+        "the two casts before it follow, each with its own lines")
+    eq(Visible(3), 100, "all three lines of the newest cast are fully visible")
+    eq(Visible(5), 75, "the second cast's lines at three quarters")
+    eq(Visible(6), 50, "the third cast's at half")
+    eq(strip.__height, 27 + 90, "six lines")
+    check(not strip.rows[7].name:IsShown(), "and no more than that")
+    check(ns.LogText():find("came up: 3 kinds: Stonescale Eel, Raw Summer Bass, Raw Slitherskin Mackerel x3", 1, true) ~= nil,
+        "the log says in plain words what the cast brought up")
+
+    -- Four kinds still get a line each
+    Cast({ { id = EEL, count = 1 }, { id = BASS, count = 1 }, { id = MACKEREL, count = 3 }, { id = TANGLE, count = 1 } })
+    check(Says(4, "Tangled Fishing Line") and not Says(4, "more"), "four kinds: the fourth has its line too")
+    check(Says(5, "Stonescale Eel"), "the cast before it starts on the fifth line")
+
+    -- More kinds than that: the first three, and a line saying how many it leaves out
     Cast({ { id = EEL, count = 1 }, { id = BASS, count = 1 }, { id = MACKEREL, count = 3 }, { id = TANGLE, count = 1 },
         { id = CLAM, count = 1 } })
-    check(Says(1, "Stonescale Eel") and Says(1, "Raw Summer Bass") and Says(1, "Raw Slitherskin Mackerel"),
-        "five kinds: the first three on the one line")
-    check(Says(1, "+2 more") and not Says(1, "Big-mouth Clam"), "and how many it leaves out")
-    check(Says(2, "Big-mouth Clam"), "the cast before it is second")
+    check(Says(1, "Stonescale Eel") and Says(2, "Raw Summer Bass") and Says(3, "Raw Slitherskin Mackerel"),
+        "five kinds: the first three, a line each")
+    check(Says(4, "+2 more") and not Says(4, "Big-mouth Clam"), "and a line saying how many it leaves out")
+    eq(Visible(4), 100, "which is as visible as the rest of its cast")
+    check(Says(5, "Stonescale Eel") and Says(8, "Tangled Fishing Line"), "the four-kind cast before it follows")
+    eq(strip.__height, 27 + 11 * 15, "four lines, four lines and three: eleven")
+    -- Every line of the list is kept to the strip's width, however many there are
+    for index, row in ipairs(strip.rows) do
+        eq(row.name.__width, strip.rows[1].name.__width, "line " .. index .. " is as wide as the first")
+    end
+    check(#strip.rows >= 12, "there are lines enough for three casts of four kinds")
+
+    -- Back to a line a cast for what follows
+    Cast({ { id = CLAM, count = 1 } })
+    Cast({ { id = MACKEREL, count = 3 } })
+    Cast({ { id = EEL, count = 1 } })
+    check(Says(1, "Stonescale Eel") and Says(2, "Raw Slitherskin Mackerel") and Says(3, "Big-mouth Clam"),
+        "three plain casts: three lines again")
+    eq(strip.__height, 27 + 45, "and the strip is as tall as three")
+    check(not strip.rows[4].name:IsShown(), "the lines the big casts used are put away")
 
     -- How visible each place is, is the player's to set, and shows at once
     settings.recent2, settings.recent3 = 40, 20
