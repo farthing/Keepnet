@@ -798,8 +798,16 @@ new/fixed".
   "Fixed:".
 - The form as for 1.2.31 and 1.2.35, at the first click of Add File (by its ref). Chrome was
   not running and was started first.
-- **Description and media not touched.** "Add what's new/fixed" was read as the file's
-  changelog (my reading). The pictures owed since 1.2.28 are still owed; a picture of the
+- **Description** (the owner, asked whether a note was wanted: "new in useful add it"): the
+  "New in 1.2.31" paragraph replaced by "New in 1.2.36: the loot list fits a big catch"
+  (first person, my wording on the owner's voice, NOT read by the owner before it went up).
+  The splash volume, which only that paragraph named, moved to the panel's "Splash only /
+  Game audio" point; the strip's point under "Out of your way" now says a cast with several
+  things has a line for each. As before: `getHTML`, three string replacements (each found
+  once), `setContent(html, true)`, focus at the end, space, Backspace, Save. "Changes saved
+  successfully"; the three changes were read back from the public page. All 16 pictures
+  kept. `media/curseforge-description.html` has the same changes.
+- **Media not touched.** The pictures owed since 1.2.28 are still owed; a picture of the
   list with a several-kind cast in it would fit with them.
 
 ## Updating the listing after a release
