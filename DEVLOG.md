@@ -24,52 +24,6 @@ away when casting".
   things out of the interface the way the live panel is (re-parented under the world frame).
   That is simple for our own windows (Keepbag's) and unproven for the game's chat.
 
-**1.2.39 (2026-12-15): "everything" can keep chosen things on screen. Tested offline only,
-UNSEEN in the game; not uploaded (CurseForge has 1.2.36).** The owner: "if i deslect or select
-specific ui items to show or not show while fishing it does not seem to work. for instance, i
-might want my bags to always be open regardless of the rest, or i might want my chat always to
-be open. but everything goes away when casting."
-
-- **What was wrong.** His `hideMode` was "all" on every character. In that mode the ticks were
-  never read (they belong to "parts"), but the tab only dimmed them: they could still be
-  clicked and saved, so it looked like a setting that did not work. And "parts" could not give
-  him what he wants either: it hides only the game's own named pieces, and his bars, meters
-  and guide window are other addons'.
-- **What it does now** (my reading of "always open regardless of the rest": everything hidden
-  EXCEPT what he keeps; not confirmed by the owner). One set of ticks, two lists:
-  `hideParts` / `hideFrames` (what "parts" hides, as before) and new `keepParts` /
-  `keepFrames` (what "all" keeps). The tab shows and writes the list of the chosen mode, the
-  note says "Tick what should STAY" or "Tick what should GO", the button reads "Pick something
-  to keep..." or "...to hide...", and with hiding off the ticks are disabled.
-- **How keeping works** (`HideUI.lua`, `Keep` / `Unkeep`, `rootFaded`): with anything kept,
-  `SetUIVisibility` is NOT used (it takes everything, and re-parenting chat or bag windows
-  out of the interface as the live panel does was judged too risky for frames that are not
-  ours). Instead `UIParent:SetAlpha(0)` and `SetIgnoreParentAlpha(true)` on each kept frame;
-  a 0.5 s ticker keeps a window that opens later (a bag) and re-zeroes the root. Showing puts
-  the alpha back and un-ignores only what we changed. The live panel still goes under the
-  world frame, so Escape and the Show UI button work as before. With nothing kept the old
-  path runs unchanged. `hiddenAll` is true for both; `rootHidden` / `rootFaded` say which.
-  `HideUI.Check` (called once a second by the panel) only tidies up after the game's switch;
-  the root reporting OnShow while faded (the player's own key, twice) brings everything back.
-- **Known costs, in the changelog too:** see-through frames still take the mouse; a region of
-  another addon that already ignores its parent's alpha stays visible. Both are why the
-  game's switch stays the default.
-- **A new part, "Open bag windows"** (`KeepbagWindow`, `KeepbagBankWindow`,
-  `ContainerFrameCombinedBags`, `ContainerFrame1` to `13`), for keeping and for hiding.
-  "Action bars, menu and bags" is now "Action bars, menu, bag buttons".
-- Every client's own interface code uses `SetIgnoreParentAlpha` (looked up in
-  `C:\Tools\wow-ui-source`); a frame without it is simply not kept.
-- `tests\test_hide_ui.lua`: a new section (chat kept, a bag opened after the hide, whisper not
-  repeated, moving / an invite bring it back, a frame that already ignored its parent is left
-  so, picking to keep, nothing kept = the game's switch). The stand-in got
-  `SetIgnoreParentAlpha`, `Stub.seen`, `SetEnabled`.
-- **To see in the game:** /kn > Appearance: mode "Everything except the live panel", tick
-  Chat and "Open bag windows", open the bags, cast. Chat and bags should stay, the rest go;
-  moving brings all back. Then: (1) does anything unwanted stay on screen (name it, it can
-  not be fixed by a tick); (2) do the kept chat tabs and the bag still take clicks; (3) does
-  an invisible action bar get in the way of the mouse; (4) untick everything: the old
-  behaviour, nothing left behind.
-
 **1.2.38 (2026-12-15): every window sized with the right mouse button; the icon at 128 x 128.
 Tested offline only, UNSEEN in the game; not uploaded (CurseForge has 1.2.36).** The owner: "i
 want every window kn settings, keepbag, keepbag settings, keepbag guild bank. alllllll windows

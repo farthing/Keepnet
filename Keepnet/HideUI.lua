@@ -8,13 +8,6 @@
 --            nothing is left behind: no stray art, no shadows, whatever other addons are
 --            installed. The live panel is moved under the world frame for that time, so it
 --            stays.
---            With something ticked to KEEP (chat, open bags ...), the game's switch can't be
---            used: it takes everything. Then the interface's root is made see-through and
---            the kept frames are told to ignore that (SetIgnoreParentAlpha). Keeping chosen
---            frames while the rest fades is what DynamicCam offers its users (see CREDITS.md;
---            its code was not read for this). Two costs: what is see-through still takes the
---            mouse, and a piece of another addon that already ignores its parent's alpha
---            stays on screen.
 --   "parts"  Only the ticked parts go (action bars, unit frames, buffs, minimap, chat, quest
 --            tracker), plus anything the player has picked with the mouse. The parts are made
 --            see-through, not removed: the game forbids removing many of them in combat. A part
@@ -44,7 +37,7 @@ ns.HideUI = HideUI
 -- interface on current and classic-era clients, and any that don't exist are skipped.
 HideUI.PARTS = {
     {
-        key = "actionbars", text = "Action bars, menu, bag buttons",
+        key = "actionbars", text = "Action bars, menu and bags",
         frames = { "MainActionBar", "MainMenuBar", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarRight",
             "MultiBarLeft", "MultiBar5", "MultiBar6", "MultiBar7", "StanceBar", "PetActionBar", "PossessActionBar",
             "MainMenuBarVehicleLeaveButton", "MicroMenuContainer", "MicroMenu", "MicroButtonAndBagsBar", "BagsBar",
@@ -65,13 +58,7 @@ HideUI.PARTS = {
             "ChatFrameToggleVoiceDeafenButton", "ChatFrameToggleVoiceMuteButton", "QuickJoinToastButton" },
     },
     { key = "tracker", text = "Quest tracker", frames = { "ObjectiveTrackerFrame", "WatchFrame", "QuestWatchFrame", "QuestTimerFrame" } },
-    -- Open bag windows: Keepbag's, and the game's own
-    { key = "bags", text = "Open bag windows", frames = { "KeepbagWindow", "KeepbagBankWindow", "ContainerFrameCombinedBags" } },
 }
-for i = 1, 13 do
-    local bags = HideUI.PARTS[7].frames
-    bags[#bags + 1] = "ContainerFrame" .. i
-end
 for i = 1, 12 do
     local chat = HideUI.PARTS[5].frames
     chat[#chat + 1] = "ChatFrame" .. i
@@ -91,11 +78,7 @@ local DIALOG_EVENTS = {
 local REAPPLY_SECONDS = 0.5 -- the game fades some frames back in by itself (chat, on a new line)
 
 local active = false
-local hiddenAll = false   -- everything is hidden, one way or the other:
-local rootHidden = false  --   by the game's switch
-local rootFaded = false   --   the root made see-through, the kept frames excepted
-local rootAlpha           -- the alpha the root had
-local kept = {}           -- frame -> whether it ignored its parent's alpha before we asked
+local hiddenAll = false   -- the interface root is hidden
 local faded = {}          -- frame -> the alpha it had, for "parts"
 local reapply
 local ShowAgain
@@ -116,8 +99,8 @@ local function Resolve(name)
     if type(frame) == "table" and frame.SetAlpha and frame.GetAlpha then return frame end
 end
 
--- The frames a table of ticks and a list of picked names stand for, that exist
-local function Named(ticks, names)
+-- The frames the player's ticks and picks name, that exist
+function HideUI.Targets()
     local list, seen = {}, {}
     local function Add(name)
         local frame = Resolve(name)
@@ -127,32 +110,12 @@ local function Named(ticks, names)
         end
     end
     for _, part in ipairs(HideUI.PARTS) do
-        if ticks[part.key] then
+        if ns.settings.hideParts[part.key] then
             for _, name in ipairs(part.frames) do Add(name) end
         end
     end
-    for _, name in ipairs(names) do Add(name) end
+    for _, name in ipairs(ns.settings.hideFrames) do Add(name) end
     return list
-end
-
--- "parts": what the player's ticks and picks hide
-function HideUI.Targets()
-    return Named(ns.settings.hideParts, ns.settings.hideFrames)
-end
-
--- "all": what the player's ticks and picks keep on screen. Empty on a client whose frames
--- can't be told to ignore their parent's alpha: then everything goes, as before.
-function HideUI.Kept()
-    local list = {}
-    for _, frame in ipairs(Named(ns.settings.keepParts, ns.settings.keepFrames)) do
-        if frame.SetIgnoreParentAlpha then list[#list + 1] = frame end
-    end
-    return list
-end
-
--- True while everything is hidden but the player's chat was kept
-local function ChatKept()
-    return rootFaded and ns.settings.keepParts.chat and true or false
 end
 
 local function Fade()
@@ -169,26 +132,6 @@ local function Unfade()
         frame:SetAlpha(alpha)
     end
     faded = {}
-end
-
--- "all" with something kept: the kept frames stop following the root's alpha, and the root
--- is see-through. Run again on a ticker: a bag opened after the hide is kept too, and
--- anything that put the root's alpha back is undone.
-local function Keep()
-    for _, frame in ipairs(HideUI.Kept()) do
-        if kept[frame] == nil then
-            kept[frame] = (frame.IsIgnoringParentAlpha and frame:IsIgnoringParentAlpha()) and true or false
-            if not kept[frame] then frame:SetIgnoreParentAlpha(true) end
-        end
-    end
-    if UIParent:GetAlpha() ~= 0 then UIParent:SetAlpha(0) end
-end
-
-local function Unkeep()
-    for frame, ignored in pairs(kept) do
-        if not ignored then frame:SetIgnoreParentAlpha(false) end
-    end
-    kept = {}
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -213,18 +156,6 @@ function HideUI.Hide()
     if ns.settings.hideMode == "all" then
         -- The panel leaves the interface first, or it would vanish with it
         if ns.LivePanel then ns.LivePanel.Detach(true) end
-        if #HideUI.Kept() > 0 then
-            -- Something is to stay: the root goes see-through and the kept frames ignore it.
-            -- Nameplates are not part of the root, so the bobber mark needs nothing here.
-            rootAlpha = UIParent:GetAlpha() or 1
-            Keep()
-            rootFaded = true
-            hiddenAll = true
-            reapply = C_Timer.NewTicker(REAPPLY_SECONDS, Keep)
-            active = true
-            ns.Fire("HIDEUI", true)
-            return true
-        end
         SetVisible(false)
         if UIParent:IsShown() then
             -- The game refused: leave everything as it was
@@ -232,7 +163,6 @@ function HideUI.Hide()
             return false
         end
         hiddenAll = true
-        rootHidden = true
         -- The game's switch takes the nameplates with the interface, and the bobber mark hangs
         -- from the bobber's nameplate. The in-world part (nameplates) comes back on its own
         -- with SetInWorldUIVisibility, as Blizzard's commentator mode does while the interface
@@ -257,13 +187,7 @@ function HideUI.Show()
         reapply = nil
     end
     Unfade()
-    if rootFaded then
-        UIParent:SetAlpha(rootAlpha or 1)
-        Unkeep()
-        rootFaded = false
-        hiddenAll = false
-        if ns.LivePanel then ns.LivePanel.Detach(false) end
-    elseif hiddenAll then
+    if hiddenAll then
         SetVisible(true)
         if not UIParent:IsShown() then
             -- The game refused (combat has locked the interface): combat end tries again, and
@@ -271,7 +195,6 @@ function HideUI.Show()
             return
         end
         hiddenAll = false
-        rootHidden = false
         if ns.LivePanel then ns.LivePanel.Detach(false) end
     end
     active = false
@@ -293,9 +216,8 @@ end
 -- when the interface root reports being shown, and once a second by the live panel in case it
 -- doesn't report.
 function HideUI.Check()
-    if active and rootHidden and UIParent:IsShown() then
+    if active and hiddenAll and UIParent:IsShown() then
         hiddenAll = false
-        rootHidden = false
         if ns.LivePanel then ns.LivePanel.Detach(false) end
         active = false
         ns.Fire("HIDEUI", false)
@@ -303,15 +225,7 @@ function HideUI.Check()
 end
 
 if UIParent and UIParent.HookScript then
-    UIParent:HookScript("OnShow", function()
-        -- With the root only see-through it is shown all along; it reports being shown when
-        -- the player has used the game's own key twice (off, on): that asks for it back.
-        if active and rootFaded then
-            ShowAgain()
-        else
-            HideUI.Check()
-        end
-    end)
+    UIParent:HookScript("OnShow", HideUI.Check)
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -376,7 +290,7 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         -- "This item will bind to you": the question can't be seen, and a catch is wanted
         if hiddenAll and ConfirmLootSlot then pcall(ConfirmLootSlot, arg1) end
     elseif event == "CHAT_MSG_WHISPER" or event == "CHAT_MSG_BN_WHISPER" then
-        if (hiddenAll and not ChatKept()) or (not hiddenAll and ns.settings.hideParts.chat) then
+        if hiddenAll or ns.settings.hideParts.chat then
             local from = (type(arg2) == "string" and not Util.Hidden(arg2)) and arg2:match("^([^-]+)") or "someone"
             Notice("Whisper from " .. from, true)
         end
@@ -432,32 +346,21 @@ local function Ours(frame)
     return type(name) == "string" and name:find("^Keepnet") ~= nil
 end
 
--- The picked names are two lists: "hideFrames" (what "parts" hides, the default) and
--- "keepFrames" (what "all" keeps on screen).
-local function List(which)
-    return which == "keepFrames" and "keepFrames" or "hideFrames"
-end
-
-function HideUI.IsPicked(name, which)
-    for _, picked in ipairs(ns.settings[List(which)]) do
+function HideUI.IsPicked(name)
+    for _, picked in ipairs(ns.settings.hideFrames) do
         if picked == name then return true end
     end
     return false
 end
 
-function HideUI.AddPicked(name, which)
-    if type(name) ~= "string" or name == "" or HideUI.IsPicked(name, which) then return false end
-    table.insert(ns.settings[List(which)], name)
+function HideUI.AddPicked(name)
+    if type(name) ~= "string" or name == "" or HideUI.IsPicked(name) then return false end
+    table.insert(ns.settings.hideFrames, name)
     ns.Fire("SETTINGS")
     return true
 end
 
-function HideUI.ClearPicked(which)
-    if List(which) == "keepFrames" then
-        ns.settings.keepFrames = {}
-        ns.Fire("SETTINGS")
-        return
-    end
+function HideUI.ClearPicked()
     if active then Unfade() end
     ns.settings.hideFrames = {}
     if active and not hiddenAll then Fade() end
@@ -469,14 +372,13 @@ local function StopPicking(name)
     picker:EnableKeyboard(false)
     local done = picker.onDone
     picker.onDone = nil
-    if name then HideUI.AddPicked(name, picker.list) end
+    if name then HideUI.AddPicked(name) end
     if done then done(name) end
 end
 
 -- Starts picking: point at something, Enter adds it, Up and Down widen or narrow the choice,
--- Escape cancels. onDone(name or nil) is called at the end. which: "keepFrames" to pick
--- something that stays on screen while everything else is hidden; otherwise something to hide.
-function HideUI.StartPicking(onDone, which)
+-- Escape cancels. onDone(name or nil) is called at the end.
+function HideUI.StartPicking(onDone)
     if not picker then
         picker = CreateFrame("Frame", "KeepnetPicker", UIParent)
         picker:SetFrameStrata("TOOLTIP")
@@ -491,8 +393,7 @@ function HideUI.StartPicking(onDone, which)
             if #chain == 0 or Ours(chain[1]) then
                 self.target = nil
                 self.tint:Hide()
-                self.label:SetText(self.list == "keepFrames" and "Point at what should stay on screen. Escape cancels."
-                    or "Point at what you want hidden. Escape cancels.")
+                self.label:SetText("Point at what you want hidden. Escape cancels.")
                 return
             end
             -- Start at the widest piece that isn't a whole-screen container
@@ -504,8 +405,8 @@ function HideUI.StartPicking(onDone, which)
             self:ClearAllPoints()
             self:SetAllPoints(frame)
             self.tint:Show()
-            self.label:SetText(("%s\nEnter %s this. Up / Down: a wider or narrower piece (%d of %d). Escape cancels.")
-                :format(self.target, self.list == "keepFrames" and "keeps" or "hides", depth, #chain))
+            self.label:SetText(("%s\nEnter hides this. Up / Down: a wider or narrower piece (%d of %d). Escape cancels.")
+                :format(self.target, depth, #chain))
         end)
         picker:SetScript("OnKeyDown", function(self, key)
             if key == "ESCAPE" then
@@ -520,7 +421,6 @@ function HideUI.StartPicking(onDone, which)
         end)
     end
     picker.onDone = onDone
-    picker.list = List(which)
     picker.depth = 1
     picker:EnableKeyboard(true)
     picker:Show()

@@ -301,37 +301,29 @@ local function Build(frame)
     auto:SetPoint("TOPLEFT", left, y - 50)
     local hideNote = Note(frame, "", left, y - 72)
 
-    -- One set of ticks with two meanings, said by the note above them: with "everything" they
-    -- are what STAYS on screen (keepParts), with "only the parts I tick" what GOES (hideParts).
-    -- The same for the picked frames (keepFrames, hideFrames).
-    local function Keeping()
-        return settings.hideMode == "all"
-    end
     local partChecks = {}
     for i, part in ipairs(HideUI.PARTS) do
         local check = W.Check(frame, part.text, function(checked)
-            settings[Keeping() and "keepParts" or "hideParts"][part.key] = checked
+            settings.hideParts[part.key] = checked
             ns.Fire("SETTINGS")
         end)
-        check:SetPoint("TOPLEFT", left + ((i - 1) % 2) * 190, y - 118 - math.floor((i - 1) / 2) * 18)
+        check:SetPoint("TOPLEFT", left + ((i - 1) % 2) * 190, y - 118 - math.floor((i - 1) / 2) * 20)
         partChecks[part.key] = check
     end
     local picked = W.Text(frame, "GameFontDisableSmall")
-    local pick = W.Button(frame, "Pick something to hide...", 170, 22, function()
-        if settings.hideMode ~= "all" and settings.hideMode ~= "parts" then return end
-        local which = Keeping() and "keepFrames" or "hideFrames"
+    local pick = W.Button(frame, "Pick something on screen...", 170, 22, function()
         -- This window is in the way of what is to be picked
         UI.Toggle()
-        HideUI.StartPicking(function() UI.Show("appearance") end, which)
+        HideUI.StartPicking(function() UI.Show("appearance") end)
     end)
-    pick.tooltip = "For anything the ticks don't cover, such as another addon's bars or windows: point at it and press Enter."
-    pick:SetPoint("TOPLEFT", left, y - 196)
+    pick.tooltip = "For anything the ticks don't cover, such as another addon's bars: point at it and press Enter."
+    pick:SetPoint("TOPLEFT", left, y - 184)
     local clear = W.Button(frame, "Forget the picked", 120, 22, function()
-        HideUI.ClearPicked(Keeping() and "keepFrames" or "hideFrames")
+        HideUI.ClearPicked()
         UI.Refresh()
     end)
     clear:SetPoint("LEFT", pick, "RIGHT", 6, 0)
-    picked:SetPoint("TOPLEFT", left, y - 224)
+    picked:SetPoint("TOPLEFT", left, y - 212)
     picked:SetWidth(360)
     picked:SetJustifyH("LEFT")
 
@@ -342,31 +334,24 @@ local function Build(frame)
         auto:SetChecked(settings.hideAuto and true or false)
         local mode = settings.hideMode
         if mode == "all" then
-            hideNote:SetText("Everything goes, and comes back by itself for combat, Escape and anything that "
-                .. "needs an answer (/kn ui too). |cffffffffTick what should STAY on screen.|r With something "
-                .. "kept, the rest is see-through and still takes the mouse.")
+            hideNote:SetText("Everything goes, with nothing left behind. It comes back by itself for combat, "
+                .. "Escape, and anything that needs an answer. The live panel gets a Hide UI button; /kn ui does the same.")
         elseif mode == "parts" then
-            hideNote:SetText("|cffffffffTick what should GO.|r Those parts are made see-through (the game doesn't "
-                .. "allow removing them in combat). The live panel gets a Hide UI button; /kn ui does the same.")
+            hideNote:SetText("The ticked parts are made see-through (the game doesn't allow removing them in "
+                .. "combat). The live panel gets a Hide UI button; /kn ui does the same.")
         else
             hideNote:SetText("Off: the interface stays as it is.")
         end
-        -- The ticks and the picked show the list this way of hiding uses; with hiding off they
-        -- do nothing, so they can't be clicked either
-        local on = mode == "all" or mode == "parts"
-        local ticks = mode == "all" and settings.keepParts or settings.hideParts
-        local names = mode == "all" and settings.keepFrames or settings.hideFrames
+        local parts = mode == "parts"
         for _, part in ipairs(HideUI.PARTS) do
             local check = partChecks[part.key]
-            check:SetChecked(ticks[part.key] and true or false)
-            check:SetAlpha(on and 1 or 0.45)
-            if check.SetEnabled then check:SetEnabled(on) end
+            check:SetChecked(settings.hideParts[part.key] and true or false)
+            check:SetAlpha(parts and 1 or 0.45)
         end
-        if pick.label then pick.label:SetText(mode == "all" and "Pick something to keep..." or "Pick something to hide...") end
-        pick:SetAlpha(on and 1 or 0.45)
-        clear:SetAlpha((on and #names > 0) and 1 or 0.45)
-        if on and #names > 0 then
-            picked:SetText((mode == "all" and "Kept: " or "Picked: ") .. table.concat(names, ", "))
+        pick:SetAlpha(parts and 1 or 0.45)
+        clear:SetAlpha((parts and #settings.hideFrames > 0) and 1 or 0.45)
+        if #settings.hideFrames > 0 then
+            picked:SetText("Picked: " .. table.concat(settings.hideFrames, ", "))
         else
             picked:SetText("")
         end

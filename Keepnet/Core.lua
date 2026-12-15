@@ -194,9 +194,6 @@ local function Fill(settings)
     settings.hideParts = settings.hideParts or
         { actionbars = true, unitframes = true, buffs = true, minimap = true, chat = false, tracker = true }
     settings.hideFrames = settings.hideFrames or {}
-    -- What "all" keeps on screen while everything else is hidden: the same ticks and picks
-    settings.keepParts = settings.keepParts or {}
-    settings.keepFrames = settings.keepFrames or {}
     -- Names of the player's own sound files (see Alerts.lua)
     settings.customSounds = settings.customSounds or {}
     -- Which kinds of listed fishing rarities are announced (see Rares.lua)
