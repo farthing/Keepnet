@@ -254,6 +254,8 @@ function Methods:SetParent(parent) self.__parent = parent end
 function Methods:GetParent() return self.__parent end
 function Methods:SetAlpha(alpha) self.__alpha = alpha end
 function Methods:GetAlpha() return self.__alpha or 1 end
+function Methods:SetIgnoreParentAlpha(on) self.__ignoreAlpha = on and true or false end
+function Methods:IsIgnoringParentAlpha() return self.__ignoreAlpha or false end
 -- Every event at once (the bite probe); the stand-in only notes it
 function Methods:RegisterAllEvents() self.allEvents = true end
 function Methods:UnregisterAllEvents() self.allEvents = false end
@@ -280,6 +282,8 @@ function Methods:SetAttribute(key, value)
 end
 function Methods:GetAttribute(key) return self.__attrs[key] end
 function Methods:SetChecked(checked) self.__checked = checked end
+function Methods:SetEnabled(on) self.__enabled = on and true or false end
+function Methods:IsEnabled() return self.__enabled ~= false end
 function Methods:GetChecked() return self.__checked end
 function Methods:SetValue(value)
     self.__value = value
@@ -424,6 +428,19 @@ function Stub.visible(frame)
         frame = frame.__parent
     end
     return true
+end
+
+-- Shown, and not see-through once the alpha of its parents is counted in (a frame told to
+-- ignore its parent's alpha stops counting there)
+function Stub.seen(frame)
+    if not Stub.visible(frame) then return false end
+    local alpha = 1
+    while frame do
+        alpha = alpha * (frame.__alpha or 1)
+        if frame.__ignoreAlpha then break end
+        frame = frame.__parent
+    end
+    return alpha > 0
 end
 
 function Stub.fire(event, ...)

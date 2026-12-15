@@ -3,6 +3,21 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.39
+
+- **Hide everything, but keep what you choose.** With "Everything except the live panel"
+  chosen on the Appearance tab, the ticks under it now say what should STAY on screen while
+  you fish: your chat, your open bag windows, the minimap, the quest tracker and so on.
+  "Pick something to keep..." adds anything the ticks don't cover, such as another addon's
+  window. With nothing ticked it works as before.
+- Until now those ticks did nothing in that mode although they could be clicked; they only
+  counted with "Only the parts I tick", where they say what should GO. The note above the
+  ticks now says which of the two they mean, and they can't be clicked while hiding is off.
+- "Open bag windows" is a new tick, for both ways of hiding.
+- Good to know: when something is kept, the rest of the interface is made see-through rather
+  than switched off, so an invisible button can still be clicked by accident, and a rare
+  piece of another addon may stay on screen. Pick nothing to keep and neither happens.
+
 ## 1.2.38
 
 - **Size any window with the mouse.** Hold the right mouse button on a window's own background
