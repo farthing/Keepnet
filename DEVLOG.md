@@ -5,8 +5,9 @@ Newest state first. Read this before working on the addon.
 ## RESUME HERE
 
 **2026-12-16: 1.2.40, the live panel can be dragged again in the keep mode. Tested offline
-only, UNSEEN in the game by me; dev copy installed; NOT uploaded (CurseForge has 1.2.39, next
-upload `--since 1.2.39`).** The owner: "we broke something in keepnet, i am not able to move
+only, UNSEEN in the game by me; dev copy installed; UPLOADED to CurseForge the same day on the
+owner's "go ahead and update curse" (see PUBLISHING.md "1.2.40"; next upload `--since
+1.2.40`).** The owner: "we broke something in keepnet, i am not able to move
 the live window anywhere when fishing", then "after i move and the ui comes back i am able to
 move it". His characters have `hideMode = "all"` with `keepParts` chat and bags: the keep
 mode of 1.2.39.

@@ -844,6 +844,27 @@ feature, i think this one is big. in feature list and description".
   the "Open bag windows" tick now), and one of fishing with bags and chat kept; and the
   pictures owed since 1.2.28.
 
+## 1.2.40 (2026-12-16)
+
+The owner, told the fix was in the development copy and not on CurseForge: "go ahead and
+update curse".
+
+- **Keepnet 1.2.40 uploaded** as the twenty-third file (`dist/Keepnet-1.2.40.zip`, 51 files,
+  426 KB, no development mark): release, 1.60.1 only, values copied from 1.2.39, published
+  automatically once approved, display name "Keepnet 1.2.40". "File uploaded successfully",
+  then "Processing, just now", one copy in the list; 1.2.39 read "Approved". **Next:
+  `release.py --since 1.2.40`.**
+- Its changelog (`dist/changelog-1.2.40-site.html`, not tracked): one section, "The live
+  panel can be moved again while the interface is hidden", two points, the first marked
+  "Fixed:".
+- The form as for 1.2.39, opened by its address, at the first click of Add File (by its ref).
+  Chrome was not running: started first, and the extension connected about fifteen seconds
+  later (two "not connected" answers before that).
+- **What went up unseen in the game:** the fix itself. The owner had not said whether the
+  development copy was tried before asking for the upload.
+- Description and media not touched (a fix; the "New in 1.2.39" note stays). The pictures
+  owed after 1.2.39 are still owed.
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
