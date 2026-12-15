@@ -4,28 +4,22 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**2026-12-15: 1.2.39 was tried and taken back the same day; the code is 1.2.38 again.** The
-owner had asked why ticking parts "does not seem to work ... i might want my bags to always be
-open regardless of the rest, or i might want my chat always to be open. but everything goes
-away when casting".
-- **The finding stands:** his `hideMode` is "all", and in that mode the ticks are not read
-  (they belong to "parts"), though the Appearance tab only dims them and still lets them be
-  clicked. That is unchanged in 1.2.38.
-- **What 1.2.39 tried** (commit ab58874, reverted by the next commit): with "all", the ticks
-  meant what STAYS; the interface's root was made see-through (`UIParent:SetAlpha(0)`) and
-  each kept frame told to ignore that (`SetIgnoreParentAlpha(true)`).
-- **Why it went:** seen in the game by the owner, "that does not work as well ... this leaves
-  a lot on screen". Which pieces stayed was not recorded. The likely cause is the one the
-  design named as its cost: pieces of the interface and of other addons that already ignore
-  their parent's alpha, or are not under the root at all, are not touched by the root's alpha.
-  So fading the root is NOT a way to hide everything on his interface; only the game's own
-  switch is.
-- **If this is asked for again:** keep the game's switch for the hiding, and bring the kept
-  things out of the interface the way the live panel is (re-parented under the world frame).
-  That is simple for our own windows (Keepbag's) and unproven for the game's chat.
+**2026-12-15, evening: 1.2.39 is back and is on CurseForge** (uploaded about 18:25, see PUBLISHING.md "1.2.39"; the description explains the keep mode in three places). It was taken back for an
+hour (commits 2940aab, then 25ebd5d which puts it back; the history shows both): the
+owner, with it in the game, said "that does not work as well ... this leaves a lot on screen".
+A capture of the game window during a cast showed why: the game's own pieces were gone
+(minimap, buffs, player frame, chat) and every other addon's piece was there (guide window,
+bars, damage meter, tracker). That is exactly what "Only the parts I tick" does, and not what
+"Everything" with something kept does: **the dropdown was on "parts"**. Told so, the owner:
+"oh fark yeah!", then "compile and do all the beautiful parts. push to curse."
+- **Not seen by me:** a cast in the "Everything" mode with something kept. The owner's word
+  is all there is for the keep mode in the game.
+- **The lesson for the tab:** two modes that share one set of ticks with opposite meanings
+  are easy to mix up, even with the note. If it happens again, make the ticks of the two
+  modes look different (or give each mode its own block).
 
 **1.2.39 (2026-12-15): "everything" can keep chosen things on screen. Tested offline only,
-UNSEEN in the game; not uploaded (CurseForge has 1.2.36).** The owner: "if i deslect or select
+UNSEEN in the game by me; uploaded to CurseForge the same evening.** The owner: "if i deslect or select
 specific ui items to show or not show while fishing it does not seem to work. for instance, i
 might want my bags to always be open regardless of the rest, or i might want my chat always to
 be open. but everything goes away when casting."

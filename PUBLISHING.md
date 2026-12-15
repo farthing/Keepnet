@@ -810,6 +810,40 @@ new/fixed".
 - **Media not touched.** The pictures owed since 1.2.28 are still owed; a picture of the
   list with a several-kind cast in it would fit with them.
 
+## 1.2.39 (2026-12-15)
+
+The owner, after a mix-up of the two hiding modes was cleared up (see the dev log): "compile
+and do all the beautiful parts. push to curse.", and while it went up: "explain the new
+feature, i think this one is big. in feature list and description".
+
+- **Keepnet 1.2.39 uploaded** as the twenty-second file (`dist/Keepnet-1.2.39.zip`, 51 files,
+  425 KB, no development mark): release, 1.60.1 only, Auctionator optional, values copied
+  from 1.2.36, published automatically once approved, display name "Keepnet 1.2.39". "File
+  uploaded successfully", then "Processing, just now", one copy in the list; 1.2.36 read
+  "Approved". There is no 1.2.37 or 1.2.38 on CurseForge. **Next: `release.py --since
+  1.2.39`.**
+- Its changelog (`dist/changelog-1.2.39-site.html`, not tracked) covers 1.2.37 to 1.2.39 in
+  three sections: "Hide everything, but keep what you choose", "Size any window with the
+  mouse", "Ready for the Classic games, not yet tried there" (which says the file is still
+  listed for Forever alone).
+- The form as for 1.2.36, opened by its address, at the first click of Add File (by its ref).
+  No token file exists, so `release.py --upload` was not used.
+- **Description** (asked for by the owner, wording mine in the owner's voice, NOT read by the
+  owner before it went up): the "New in 1.2.36" paragraph replaced by "New in 1.2.39: hide
+  everything, keep what you want"; a sixth point at the end of "What it does", "A clear
+  screen that keeps what you need"; under "Out of your way" the hiding point rewritten to
+  explain the two modes, and a new point "Good to know about keeping things". As before:
+  `getHTML`, three changes (each place found once), `setContent(html, true)`, focus at the
+  end, space, Backspace, Save (the tab's star went and Save greyed). All four texts were
+  read back from the public page; all 16 pictures kept. `media/curseforge-description.html`
+  has the same changes.
+- **What went up unseen by me in the game:** the keep mode (the owner's word only), the
+  window sizing and the new icon file of 1.2.38, and everything of 1.2.37 for the Classic
+  games (never run there, and not offered there: the file names 1.60.1 only).
+- **Media not touched.** Owed: a picture of the Appearance tab (it has the keep ticks and
+  the "Open bag windows" tick now), and one of fishing with bags and chat kept; and the
+  pictures owed since 1.2.28.
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:

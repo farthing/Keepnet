@@ -86,9 +86,11 @@ files only: it has not been tried there yet. What differs there is in the change
 - **Size a window with the mouse.** Hold the right mouse button on a window's own background
   and drag: right or down is bigger, left or up smaller. Keepnet's window, the "Report a
   problem" window and the live panel (unless it is locked) all do this.
-- **Hide the game's interface while fishing.** Either everything except the live panel, with
-  nothing left behind, or only the parts you tick (action bars, unit frames, buffs, minimap,
-  chat, quest tracker) plus anything you pick on screen with the mouse. Off by default.
+- **Hide the game's interface while fishing, and keep what you need.** Either everything
+  except the live panel, where the ticks say what STAYS on screen (your chat, your open bag
+  windows, the minimap, the quest tracker, bars, unit frames, buffs, or any window you pick
+  with the mouse); or only the parts you tick, where the ticks say what GOES. With nothing
+  kept, nothing is left behind. Off by default.
 - **The line's time and what it brought up.** While the interface is hidden, a strip under
   the live panel shows a bar running down with the seconds the line has left, and under it
   what your last three casts brought up, a line a cast, the newest on top: the catch ("x2"
