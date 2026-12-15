@@ -195,6 +195,11 @@ puts your pole on, and comes back when you move; untick that to use only the pan
 
 **Everything except the live panel** uses the game's own switch for the whole interface, the
 one its "toggle interface" key calls, so no art, shadow or other addon's frame is left behind.
+In this mode the ticks say what should **stay**: tick Chat or "Open bag windows", or use
+"Pick something to keep..." for another addon's window, and those stay on screen while the
+rest goes. With something kept the game's switch can't be used (it takes everything), so the
+rest is made see-through instead: an invisible button can still be clicked, and a rare piece
+of another addon may stay. With nothing ticked it is the game's switch as before.
 Name plates over characters go with it.
 While it is hidden:
 
