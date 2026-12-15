@@ -153,6 +153,9 @@ end
 -- general trade vendors are left out unless general is true.
 function Anglers.List(zone, side, general)
     local list = {}
+    -- (the old world's people: where the Cataclysm remade the zones, none are listed
+    -- rather than ones who may have moved or gone)
+    if not ns.Util.OldWorld() then return list end
     for _, row in ipairs(DATA) do
         if (zone == nil or row.zone == zone) and Anglers.Serves(row, side)
             and (general or not Anglers.General(row)) then

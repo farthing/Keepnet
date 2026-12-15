@@ -131,6 +131,10 @@ end
 
 -- ------------------------------------------------------------------------------------- clock
 function GetTime() return Stub.now end
+-- The client says which game it is (Forever: Blizzard_ProjectConstants\Camelot); Stub.classic()
+-- makes it another
+WOW_PROJECT_MAINLINE, WOW_PROJECT_CAMELOT = 1, 18
+WOW_PROJECT_ID = WOW_PROJECT_CAMELOT
 function time() return math.floor(Stub.epoch) end
 date = os.date
 
@@ -182,7 +186,7 @@ for name in ([[
     EnableMouseWheel RegisterForDrag RegisterForClicks StartMoving
     StopMovingOrSizing SetJustifyH SetWordWrap
     SetDesaturated SetCheckedTexture SetThumbTexture SetOrientation SetMinMaxValues SetValueStep
-    SetObeyStepOnDrag SetHitRectInsets SetOwner AddLine SetHyperlink SetItemByID
+    SetObeyStepOnDrag SetHitRectInsets SetOwner AddLine SetItemByID
     SetAutoFocus SetTextInsets SetMaxLetters ClearFocus SetPropagateKeyboardInput
     SetTexCoord SetBlendMode GenerateMenu
     SetShadowColor SetShadowOffset SetClipsChildren SetHighlightColor GetFrameStrata HasFocus
@@ -340,6 +344,7 @@ Stub.templates = {
     InputBoxTemplate = {},
     WowStyle1DropdownTemplate = {},
     PanelTabButtonTemplate = { "Text" },
+    GameTooltipTemplate = {},
 }
 function DoesTemplateExist(template) return Stub.templates[template] ~= nil end
 
@@ -751,6 +756,80 @@ function C_TooltipInfo.GetUnitBuffByAuraInstanceID(_, instance)
     for _, aura in ipairs(Stub.auras) do
         if aura.auraInstanceID == instance then
             return { lines = { { leftText = aura.name }, { leftText = aura.text } } }
+        end
+    end
+end
+
+-- A tooltip filled the old way (the Classic clients have no C_TooltipInfo): the lines land in
+-- <name>TextLeft1..N, which a scanning tooltip reads back. Stub.scans counts the fills.
+Stub.scans = 0
+local function Fill(tip, lines)
+    Stub.scans = Stub.scans + 1
+    tip.__lines = lines or {}
+    for i, line in ipairs(tip.__lines) do
+        local color = line.leftColor or { r = 1, g = 1, b = 1 }
+        if tip.__name then
+            _G[tip.__name .. "TextLeft" .. i] = {
+                GetText = function() return line.leftText end,
+                GetTextColor = function() return color.r, color.g, color.b, 1 end,
+            }
+        end
+    end
+end
+function Methods:ClearLines() self.__lines = {} end
+function Methods:NumLines() return #(self.__lines or {}) end
+function Methods:SetHyperlink(link)
+    local id = tonumber(tostring(link):match("item:(%d+)"))
+    local info = id and Stub.items[id]
+    Fill(self, info and (info[7] or { { leftText = info[1] } }) or nil)
+end
+function Methods:SetBagItem(bag, slot)
+    local id = C_Container.GetContainerItemID(bag, slot)
+    local info = id and Stub.items[id]
+    Fill(self, info and (info[7] or { { leftText = info[1] } }) or nil)
+end
+function Methods:SetInventoryItem(unit, slot)
+    local id = GetInventoryItemID(unit, slot)
+    local info = id and Stub.items[id]
+    Fill(self, info and (info[7] or { { leftText = info[1] } }) or nil)
+end
+function Methods:SetUnitBuff(unit, index)
+    local aura = C_UnitAuras.GetBuffDataByIndex(unit, index)
+    Fill(self, aura and { { leftText = aura.name }, { leftText = aura.text } } or nil)
+end
+
+-- Turns the stub into a Classic client (call it in a test's before()): what Forever has and
+-- Classic Era, The Burning Crusade and Wrath lack is taken away, and what they have instead
+-- is put in its place. kind: "era" (the default), "tbc", "wrath" or "mists".
+--   - no C_TooltipInfo: tooltips are read from a scanning tooltip
+--   - no GetProfessions (before Mists): Fishing is a line of the skills list, which
+--     Stub.skillsFolded hides (its heading folded shut)
+--   - no C_MerchantFrame.GetItemInfo: GetMerchantItemInfo
+--   - no map marks for addons, no toys (before Mists)
+function Stub.classic(kind)
+    kind = kind or "era"
+    WOW_PROJECT_MAINLINE, WOW_PROJECT_CLASSIC, WOW_PROJECT_BURNING_CRUSADE_CLASSIC = 1, 2, 5
+    WOW_PROJECT_WRATH_CLASSIC, WOW_PROJECT_CATACLYSM_CLASSIC, WOW_PROJECT_MISTS_CLASSIC = 11, 14, 19
+    WOW_PROJECT_ID = ({ era = 2, tbc = 5, wrath = 11, mists = 19 })[kind]
+    Stub.client = kind
+    WOW_PROJECT_CAMELOT = nil
+    C_TooltipInfo = nil
+    C_MerchantFrame = nil
+    function GetMerchantItemInfo(index)
+        local entry = Stub.merchant[index]
+        return Stub.items[entry.id] and Stub.items[entry.id][1] or "?", 134400,
+            entry.price * (entry.batch or 1), entry.batch or 1, entry.available or -1, true, true,
+            entry.extended or false
+    end
+    C_Item.GetItemIDByGUID, C_Item.GetItemLinkByGUID = nil, nil
+    if kind ~= "mists" then
+        GetProfessions, GetProfessionInfo, PlayerHasToy = nil, nil, nil
+        function GetNumSkillLines() return Stub.skillsFolded and 2 or 4 end
+        function GetSkillLineInfo(index)
+            if index == 1 then return "Professions", true, true end
+            if index == 2 then return "Secondary Skills", true, not Stub.skillsFolded end
+            if index == 3 then return "Cooking", nil, nil, 120, 0, 0, 150 end
+            if index == 4 then return "Fishing", nil, nil, Stub.skill[1], 0, Stub.skill[3], Stub.skill[2] end
         end
     end
 end

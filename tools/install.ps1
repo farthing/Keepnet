@@ -84,7 +84,7 @@ if ($sounds.Count -gt 0) {
     $names = @(Get-ChildItem $soundTarget -File | Where-Object { $_.Extension -in '.ogg', '.mp3' } |
         Sort-Object Name | ForEach-Object { '    "' + $_.Name.Replace('\', '').Replace('"', '') + '",' })
     $lua = @('-- Written by Keepnet''s tools\install.ps1: the sound files in this folder.', 'KeepnetSoundFiles = {') + $names + @('}')
-    $toc = @('## Interface: 16001', '## Title: Keepnet sounds', '## Notes: Your own sound files for Keepnet''s rare-catch alert', '', 'Files.lua')
+    $toc = @('## Interface: 16001, 11509, 20506, 38002, 50504', '## Title: Keepnet sounds', '## Notes: Your own sound files for Keepnet''s rare-catch alert', '', 'Files.lua')
     # No byte-order mark: the game reads these as plain text
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllLines((Join-Path $soundTarget 'Files.lua'), $lua, $utf8)

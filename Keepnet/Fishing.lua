@@ -211,10 +211,10 @@ local function Openable(itemID)
     local cached = openable[itemID]
     if cached ~= nil then return cached end
     local result = OPENED_KINDS[ns.Rares.Kind(itemID) or ""] or false
-    if not result and ITEM_OPENABLE and C_TooltipInfo and C_TooltipInfo.GetItemByID then
-        local ok, data = pcall(C_TooltipInfo.GetItemByID, itemID)
-        if not (ok and data and data.lines) then return false end -- not readable yet: ask again
-        for _, line in ipairs(data.lines) do
+    if not result and ITEM_OPENABLE then
+        local lines = Util.TooltipLines("GetItemByID", itemID)
+        if not lines then return false end -- not readable yet: ask again
+        for _, line in ipairs(lines) do
             local text = line.leftText
             if not Util.Hidden(text) and text == ITEM_OPENABLE then result = true end
         end

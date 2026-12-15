@@ -4,6 +4,66 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.37 (2026-12-15): Keepnet also loads on the Classic clients. Written against their
+interface source and tested offline only; NOT tried in any Classic game, and not uploaded
+(CurseForge has 1.2.36; next upload `release.py --since 1.2.36`).** The owner: "i want to push
+the three addons to forever and classic (all variants) soon. so keepbag, keepnet, keepbug all
+should be ready for that", and later the same day: "i will install the clients later".
+
+- **The TOC** names five games: `## Interface: 16001, 11509, 20506, 38002, 50504` (Forever
+  1.60.1, Classic Era 1.15.9, The Burning Crusade Classic 2.5.6, Wrath / Titan Reforged 3.80.2,
+  Mists of Pandaria Classic 5.5.4). One download for all. The numbers are the ones in each
+  client's interface source on 2026-12-15; they move with every patch of that client.
+- **`tools\check_clients.py`** (new; the same file in Keepbag and KeepBug): reads the addon's
+  compiled Lua for every global, `Namespace.field`, event and template it uses and looks each
+  up in the interface source of each client (`C:\Tools\wow-ui-source\<branch>`, shallow clones
+  of Gethe/wow-ui-source: `forever`, `classic_era`, `classic_anniversary`, `classic_titan`,
+  `classic`). It honours the game's own TOC conditions (`[AllowLoadGameType ...]`, `[Family]`,
+  `[Game]`), because every branch carries several clients' files side by side. It prints what
+  one client has and another lacks: a list to read, not a verdict. It can't see frame methods.
+- **What it found and what was done** (everything else Keepnet asks for is in all five, or was
+  already behind a check with an older call as the fallback):
+  - `C_TooltipInfo` has no item or buff calls on any Classic client. `Util.TooltipLines(getter,
+    ...)` is now the one road to a tooltip's lines: `C_TooltipInfo` where it exists, else a
+    tooltip of Keepnet's own (`KeepnetScanTooltip`, never shown) filled with `SetHyperlink` /
+    `SetBagItem` / `SetInventoryItem` / `SetUnitBuff` and read back line by line with its
+    colours (a red line still means "can't use yet"). Gear, Lures, Buffs and the "is it
+    opened" check of Fishing.lua go through it. A buff is read by its place in the list there.
+  - `GetProfessions` is Cataclysm's: Era, TBC and Wrath lack it. `Skill.lua` falls back to the
+    skills list (`GetNumSkillLines` / `GetSkillLineInfo`), finding the line named as the
+    Fishing spell. A line under a folded heading is not listed: the skill then reads as unknown.
+  - `Util.Client()` ("forever", "era", "tbc", "wrath", "cata", "mists", "retail"; from
+    `WOW_PROJECT_ID`, Forever's is `WOW_PROJECT_CAMELOT` = 18) and `Util.OldWorld()`.
+    `Waters` and `Anglers` give nothing where the world is not the old one (Mists): MY
+    CHOICE, not the owner's; no number beats a wrong one. Say so if asked.
+  - Already guarded, nothing to do: map marks (`C_Map.SetUserWaypoint`: "this game has no map
+    marks for addons"), toys, `C_MerchantFrame.GetItemInfo` (falls back to
+    `GetMerchantItemInfo`), `C_Item.GetItemIDByGUID`, `GameTooltip:SetItemByID`.
+  - The soft-target settings and the `INTERACTTARGET` binding the one-key fishing needs are in
+    all four Classic sources.
+- **Known gaps on the Classic clients** (content, not faults):
+  - Zone skill numbers and trainers/vendors exist for the old world only. Outland and
+    Northrend zones show none. Nothing was researched for them yet.
+  - On Wrath the game no longer refuses a cast below a zone's skill (junk instead of "your
+    fish got away"), so the red "can't be cast here" colour is the old rule. Unchecked.
+  - Lure and food wording is matched in English, as on Forever.
+- **`tools\release.py`**: reads every interface number of the TOC; an upload names only the
+  game versions in its `SEEN_IN_GAME` list (now `1.60.1`), so a Classic player is not offered
+  a file nobody ran there. After a look in a client, add its version; `--game-versions 1.60.1
+  1.15.9` overrides for one run.
+- **Tests:** `Stub.classic(kind)` in `wowstub.lua` turns the stub into a Classic client (no
+  `C_TooltipInfo`, no `GetProfessions`, `GetMerchantItemInfo`, the skills list).
+  `test_classic_client.lua` (32: Era) and `test_classic_mists.lua` (10). The stub itself now
+  says it is Forever (`WOW_PROJECT_CAMELOT`). All files pass.
+- **To see in each Classic client, once installed** (`tools\install.ps1 -AddOns "<that
+  client>\Interface\AddOns"`): 1. it loads with no error and no "out of date"; 2. the key casts
+  and reels in with a pole on; 3. the skill bar shows the skill, and the bonus of the pole,
+  a lure and fishing food; 4. Auto lure applies a lure the skill allows; 5. the gear set goes
+  on and off with the pole; 6. a vendor that sells lures is bought from; 7. the main window,
+  each tab; 8. Era and TBC: the Zones tab shows numbers; Mists: it shows none.
+- Forever: nothing changed in what it does there (the same calls as before, through
+  `Util.TooltipLines`). Worth one fishing trip all the same before the next upload.
+
 **1.2.36 (2026-12-10): the loot list gives each kind from one cast its own line. The owner
 tried it in the game ("works well") and it is ON CURSEFORGE since the same day (PUBLISHING.md,
 "1.2.36"). Next upload: `release.py --since 1.2.36`.**

@@ -3,7 +3,7 @@
 -- (tests\run_tests.py).
 local ADDON, ns = ...
 ns.ADDON = ADDON or "Keepnet"
-ns.VERSION = "1.2.36"
+ns.VERSION = "1.2.37"
 
 local Util = {}
 ns.Util = Util
@@ -251,6 +251,106 @@ function Util.Hidden(value)
         return issecretvalue(value) and true or false
     end
     return false
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- Which game this is: "forever", "era" (Classic Era 1.15), "tbc" (2.5), "wrath" (3.x, Titan
+-- Reforged), "cata", "mists" (5.5) or "retail". The game names its own kind in
+-- WOW_PROJECT_ID; the interface number is the second opinion (Forever's 16001 sits among the
+-- 1.x numbers, above Classic Era's 115xx).
+-- ---------------------------------------------------------------------------------------------
+local client
+
+function Util.Client()
+    if client then return client end
+    local kinds = {
+        { WOW_PROJECT_CAMELOT, "forever" }, { WOW_PROJECT_CLASSIC, "era" },
+        { WOW_PROJECT_BURNING_CRUSADE_CLASSIC, "tbc" }, { WOW_PROJECT_WRATH_CLASSIC, "wrath" },
+        { WOW_PROJECT_CATACLYSM_CLASSIC, "cata" }, { WOW_PROJECT_MISTS_CLASSIC, "mists" },
+        { WOW_PROJECT_MAINLINE, "retail" },
+    }
+    for i = 1, 7 do -- (not ipairs: a kind this client has no name for leaves a hole)
+        local kind = kinds[i]
+        if kind[1] ~= nil and kind[1] == WOW_PROJECT_ID then
+            client = kind[2]
+            return client
+        end
+    end
+    local toc = 0
+    if GetBuildInfo then
+        local ok, _, _, _, number = pcall(GetBuildInfo)
+        if ok and type(number) == "number" then toc = number end
+    end
+    if toc >= 16000 and toc < 20000 then client = "forever"
+    elseif toc >= 10000 and toc < 16000 then client = "era"
+    elseif toc >= 20000 and toc < 30000 then client = "tbc"
+    elseif toc >= 30000 and toc < 40000 then client = "wrath"
+    elseif toc >= 40000 and toc < 50000 then client = "cata"
+    elseif toc >= 50000 and toc < 60000 then client = "mists"
+    elseif toc >= 60000 then client = "retail"
+    else client = "forever" end -- (nothing to go by: the client Keepnet was written on)
+    return client
+end
+
+-- Whether the world is the old one, before the Cataclysm changed its zones: the zone skill
+-- numbers (Waters.lua) and the trainers and vendors (Anglers.lua) are that world's
+function Util.OldWorld()
+    local kind = Util.Client()
+    return kind == "forever" or kind == "era" or kind == "tbc" or kind == "wrath"
+end
+
+-- ---------------------------------------------------------------------------------------------
+-- What a tooltip says, as a list of lines { leftText, leftColor = { r, g, b } }: an item's
+-- ("GetItemByID", id), a bag slot's ("GetBagItem", bag, slot), a worn item's
+-- ("GetInventoryItem", unit, slot) or a buff's ("GetUnitBuff", unit, place). nil when it can't
+-- be read (yet).
+--
+-- Forever answers these as data (C_TooltipInfo). The Classic clients have no such calls: there
+-- a tooltip of Keepnet's own, never shown, is filled the way the game fills its own and read
+-- back line by line (the usual way on those clients).
+-- ---------------------------------------------------------------------------------------------
+local SCAN_NAME = "KeepnetScanTooltip"
+local SCAN = {
+    GetItemByID = function(tip, itemID) tip:SetHyperlink("item:" .. itemID) end,
+    GetBagItem = function(tip, bag, slot) tip:SetBagItem(bag, slot) end,
+    GetInventoryItem = function(tip, unit, slot) tip:SetInventoryItem(unit, slot) end,
+    GetUnitBuff = function(tip, unit, place) tip:SetUnitBuff(unit, place) end,
+}
+local scanTip
+
+local function ScanLines(getter, ...)
+    local fill = SCAN[getter]
+    if not fill or not CreateFrame then return nil end
+    if scanTip == nil then
+        local ok, tip = pcall(CreateFrame, "GameTooltip", SCAN_NAME, nil, "GameTooltipTemplate")
+        scanTip = ok and tip or false
+    end
+    if not scanTip then return nil end
+    scanTip:SetOwner(WorldFrame or UIParent, "ANCHOR_NONE")
+    scanTip:ClearLines()
+    if not pcall(fill, scanTip, ...) then return nil end
+    local count = scanTip:NumLines() or 0
+    if count == 0 then return nil end -- (an item the game hasn't loaded yet: ask again later)
+    local lines = {}
+    for i = 1, count do
+        local left = _G[SCAN_NAME .. "TextLeft" .. i]
+        local text = left and left:GetText()
+        if text then
+            local r, g, b = left:GetTextColor()
+            lines[#lines + 1] = { leftText = text, leftColor = { r = r or 1, g = g or 1, b = b or 1 } }
+        end
+    end
+    return lines
+end
+
+function Util.TooltipLines(getter, ...)
+    local read = C_TooltipInfo and C_TooltipInfo[getter]
+    if read then
+        local ok, data = pcall(read, ...)
+        if ok and data and data.lines then return data.lines end
+        return nil
+    end
+    return ScanLines(getter, ...)
 end
 
 -- ---------------------------------------------------------------------------------------------

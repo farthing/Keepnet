@@ -46,9 +46,7 @@ local function IsRed(color)
 end
 
 local function ItemLines(itemID)
-    if not (C_TooltipInfo and C_TooltipInfo.GetItemByID) then return nil end
-    local ok, data = pcall(C_TooltipInfo.GetItemByID, itemID)
-    if ok and data and data.lines then return data.lines end
+    return Util.TooltipLines("GetItemByID", itemID)
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -157,9 +155,14 @@ local function ReadAuras()
         if spellID and not Util.Hidden(spellID) then
             all[spellID] = true
             local lines
-            if C_TooltipInfo and C_TooltipInfo.GetUnitBuffByAuraInstanceID and aura.auraInstanceID then
-                local data = C_TooltipInfo.GetUnitBuffByAuraInstanceID("player", aura.auraInstanceID)
-                lines = data and data.lines
+            if C_TooltipInfo and C_TooltipInfo.GetUnitBuffByAuraInstanceID then
+                if aura.auraInstanceID then
+                    local data = C_TooltipInfo.GetUnitBuffByAuraInstanceID("player", aura.auraInstanceID)
+                    lines = data and data.lines
+                end
+            else
+                -- (the Classic clients: the buff's tooltip by its place in the list)
+                lines = Util.TooltipLines("GetUnitBuff", "player", i)
             end
             for _, line in ipairs(lines or {}) do
                 local text = line.leftText

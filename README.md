@@ -3,6 +3,11 @@
 A fishing addon for World of Warcraft: Forever (client 1.60.1, interface 16001). A keepnet is
 the net an angler keeps the catch in.
 
+Since 1.2.37 the same download also loads in the Classic games (Classic Era 1.15, The Burning
+Crusade Classic 2.5, Wrath of the Lich King / Titan Reforged 3.80, Mists of Pandaria Classic
+5.5). It was written on Forever and, for the Classic games, checked against their interface
+files only: it has not been tried there yet. What differs there is in the changelog (1.2.37).
+
 - **One key.** While a fishing pole is equipped, one key (F by default) casts when the line is
   in and reels in when it's out. One press does one thing.
 - **Lures.** Off, Auto (the strongest lure in your bags that your skill allows) or Specific (one

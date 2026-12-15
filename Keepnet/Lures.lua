@@ -43,10 +43,7 @@ local lastCastEnd = 0
 -- Reading item tooltips
 -- ---------------------------------------------------------------------------------------------
 local function TooltipLines(getter, ...)
-    if not (C_TooltipInfo and C_TooltipInfo[getter]) then return nil end
-    local ok, data = pcall(C_TooltipInfo[getter], ...)
-    if ok and data and data.lines then return data.lines end
-    return nil
+    return Util.TooltipLines(getter, ...)
 end
 
 -- The game's red, which tooltips use for a requirement the character doesn't meet

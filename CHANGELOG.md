@@ -3,6 +3,19 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.37
+
+- Keepnet now also loads in the Classic games: Classic Era, The Burning Crusade Classic
+  (Anniversary), Wrath of the Lich King (Titan Reforged) and Mists of Pandaria Classic. One
+  download for all of them. **It has not been tried in those games yet**: it was written and
+  checked against their interface files only. Forever is unchanged.
+- In the Classic games, lures, fishing gear, food and buffs are read from the item's tooltip
+  the way those games allow, and the Fishing skill comes from the skills list. If the heading
+  of that list ("Secondary Skills") is folded shut, the skill can't be read until it is opened.
+- The skill each zone asks for, and the trainers and vendors, are those of the old world.
+  Outland and Northrend zones show no number yet. In Mists of Pandaria Classic, where the old
+  zones were remade, Keepnet shows none of these rather than wrong ones.
+
 ## 1.2.36
 
 - The loot list under the line timer: a cast that brings up several kinds of thing now has

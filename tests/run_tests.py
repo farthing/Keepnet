@@ -46,6 +46,11 @@ ALLOWED_GLOBALS = {
 
 # Globals the tests themselves create and remove (stand-ins for other addons)
 TEST_GLOBALS = {"TSM_API", "AucAdvanced", "RECrystallize_PriceCheck", "OEMarketInfo", "AuxForeverAPI",
+                "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WOW_PROJECT_CLASSIC",
+                "WOW_PROJECT_BURNING_CRUSADE_CLASSIC", "WOW_PROJECT_WRATH_CLASSIC",
+                "WOW_PROJECT_CATACLYSM_CLASSIC", "WOW_PROJECT_MISTS_CLASSIC",
+                "GetMerchantItemInfo", "GetNumSkillLines", "GetSkillLineInfo",  # Stub.classic()
+                "KeepnetScanTooltip",
                 "EllesmereUI"}
 
 
@@ -120,6 +125,8 @@ def run(test):
     if crashed:
         failures.append("stopped by an error: " + crashed)
     leaked = sorted(global_names(lua) - before - ALLOWED_GLOBALS - TEST_GLOBALS)
+    # (the scanning tooltip of the Classic clients and its lines: KeepnetScanTooltipTextLeft1 ...)
+    leaked = [name for name in leaked if not name.startswith("KeepnetScanTooltip")]
     for name in leaked:
         failures.append(f"accidental global variable: {name}")
     missing = sorted(str(key) for key in stub.missing)

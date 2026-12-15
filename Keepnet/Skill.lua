@@ -30,6 +30,19 @@ local function Read()
             return info.skillLevel, info.maxSkillLevel, Usable(info.skillModifier) and info.skillModifier or 0
         end
     end
+    -- Classic Era, The Burning Crusade and Wrath have neither call: there Fishing is a line of
+    -- the skills list (the character window's Skills tab), found by its name, which is the
+    -- Fishing spell's. A line under a heading the player has folded shut isn't in the list,
+    -- and then the skill can't be read until it is opened again.
+    if GetNumSkillLines and GetSkillLineInfo then
+        local name = ns.Fishing and ns.Fishing.Name and ns.Fishing.Name()
+        for i = 1, name and GetNumSkillLines() or 0 do
+            local line, heading, _, rank, _, modifier, max = GetSkillLineInfo(i)
+            if not heading and line == name and Usable(rank) and Usable(max) and max > 0 then
+                return rank, max, Usable(modifier) and modifier or 0
+            end
+        end
+    end
 end
 
 -- What is added to the trained skill, piece by piece:

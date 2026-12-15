@@ -61,3 +61,10 @@ Game API facts (interface number 16001, hidden values, which settings are protec
 come from [warcraft.wiki.gg](https://warcraft.wiki.gg/wiki/Patch_1.60.1/API_changes). Item
 facts for this client (bonuses, durations, IDs) come from Wowhead's Forever tooltips and
 [method.gg's Forever fishing guide](https://www.method.gg/wow-forever/fishing-in-wow-forever-leveling-guide-fishing-items-trainers).
+
+What each Classic client's interface offers (which calls, events and templates exist where) was
+read from the game's own interface files as mirrored in
+[Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source) (branches `forever`, `classic_era`,
+`classic_anniversary`, `classic_titan`, `classic`), with `tools\check_clients.py`; the TOC load
+conditions that tool follows are described at [warcraft.wiki.gg](https://warcraft.wiki.gg/wiki/TOC_format).
+Reading tooltips through a hidden tooltip on those clients is the long-standing way of addons there.

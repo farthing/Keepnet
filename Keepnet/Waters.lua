@@ -51,10 +51,18 @@ for skill, zones in pairs(TIERS) do
     end
 end
 
+-- Whether these numbers are this game's at all. They are the old world's: from the Cataclysm
+-- on (Mists of Pandaria Classic) the zones were remade and no water refuses a cast, and
+-- nothing here was checked against that world, so there Keepnet shows no number rather than a
+-- wrong one. (Outland and Northrend have no numbers here yet either: unknown zones show none.)
+function Waters.Known()
+    return ns.Util.OldWorld()
+end
+
 -- The skill for guaranteed catches at a place, and the least skill to cast there; nil when the
 -- place isn't known
 function Waters.Skill(zone, subzone)
-    if not zone then return nil end
+    if not zone or not Waters.Known() then return nil end
     local guaranteed = (subzone and SUBZONES[zone] and SUBZONES[zone][subzone]) or byZone[zone]
     if not guaranteed then return nil end
     return guaranteed, math.max(1, guaranteed - Waters.CAST_GAP)
@@ -66,6 +74,7 @@ local ALSO_KNOWN_AS = { ["Sunken Temple"] = true }
 -- Every zone whose number is known, A to Z: { { zone, skill } }
 function Waters.List()
     local list = {}
+    if not Waters.Known() then return list end
     for zone, skill in pairs(byZone) do
         if not ALSO_KNOWN_AS[zone] then
             list[#list + 1] = { zone = zone, skill = skill }
@@ -79,7 +88,7 @@ end
 -- { { name, skill } }
 function Waters.Parts(zone)
     local list = {}
-    for name, skill in pairs(SUBZONES[zone] or {}) do
+    for name, skill in pairs(Waters.Known() and SUBZONES[zone] or {}) do
         list[#list + 1] = { name = name, skill = skill }
     end
     table.sort(list, function(a, b) return a.name < b.name end)

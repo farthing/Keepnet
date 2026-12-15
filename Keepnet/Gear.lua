@@ -80,9 +80,7 @@ function Gear.BonusText(bonus)
 end
 
 local function Tooltip(getter, ...)
-    if not (C_TooltipInfo and C_TooltipInfo[getter]) then return nil end
-    local ok, data = pcall(C_TooltipInfo[getter], ...)
-    if ok and data then return data.lines end
+    return Util.TooltipLines(getter, ...)
 end
 
 local function ItemID(link)

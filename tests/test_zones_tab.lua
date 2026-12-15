@@ -9,6 +9,8 @@ function T.run(ns)
     local Sessions = ns.Sessions
     Stub.auction = { [EEL] = 40000, [BASS] = 900 }
     Stub.login()
+    eq(ns.Util.Client(), "forever", "Keepnet knows it is on Forever")
+    eq(ns.Util.OldWorld(), true, "whose world is the old one: the zone numbers and people are shown")
 
     -- 25 sessions in Tanaris, 2 in Desolace and 1 in a zone whose skill nobody has published,
     -- an hour apart (a break that long starts a new session). Each has i casts, one fewer
