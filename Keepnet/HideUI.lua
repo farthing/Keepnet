@@ -10,7 +10,8 @@
 --            stays.
 --            With something ticked to KEEP (chat, open bags ...), the game's switch can't be
 --            used: it takes everything. Then the interface's root is made see-through and
---            the kept frames are told to ignore that (SetIgnoreParentAlpha). Keeping chosen
+--            the kept frames are told to ignore that (SetIgnoreParentAlpha); so is the live
+--            panel, which stays inside the interface in this case. Keeping chosen
 --            frames while the rest fades is what DynamicCam offers its users (see CREDITS.md;
 --            its code was not read for this). Two costs: what is see-through still takes the
 --            mouse, and a piece of another addon that already ignores its parent's alpha
@@ -211,11 +212,12 @@ function HideUI.Hide()
     if not ns.db or not HideUI.Enabled() then return false end
     if InCombatLockdown() or ns.inCombat then return false end
     if ns.settings.hideMode == "all" then
-        -- The panel leaves the interface first, or it would vanish with it
-        if ns.LivePanel then ns.LivePanel.Detach(true) end
         if #HideUI.Kept() > 0 then
             -- Something is to stay: the root goes see-through and the kept frames ignore it.
             -- Nameplates are not part of the root, so the bobber mark needs nothing here.
+            -- The live panel is kept the same way and stays in the interface: lifted out
+            -- under the world frame, with the root still shown, it could not be dragged.
+            if ns.LivePanel then ns.LivePanel.Stay(true) end
             rootAlpha = UIParent:GetAlpha() or 1
             Keep()
             rootFaded = true
@@ -225,6 +227,8 @@ function HideUI.Hide()
             ns.Fire("HIDEUI", true)
             return true
         end
+        -- The panel leaves the interface first, or it would vanish with it
+        if ns.LivePanel then ns.LivePanel.Detach(true) end
         SetVisible(false)
         if UIParent:IsShown() then
             -- The game refused: leave everything as it was
@@ -262,7 +266,7 @@ function HideUI.Show()
         Unkeep()
         rootFaded = false
         hiddenAll = false
-        if ns.LivePanel then ns.LivePanel.Detach(false) end
+        if ns.LivePanel then ns.LivePanel.Stay(false) end
     elseif hiddenAll then
         SetVisible(true)
         if not UIParent:IsShown() then

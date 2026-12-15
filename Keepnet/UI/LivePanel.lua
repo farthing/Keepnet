@@ -39,6 +39,7 @@ local NOTICE_SECONDS = 10
 local panel
 local hiddenByPlayer = false
 local detached = false -- lifted out of the game's interface while that is hidden
+local stayed = false   -- left in the interface while its root is see-through (1.2.40)
 local listOffset = 0   -- how far the catch list is scrolled, in rows
 local sizing           -- while the corner is being dragged: where the drag began
 -- A line that takes the place of the buff line for a while: a rare catch, a whisper, an error
@@ -1046,7 +1047,7 @@ local function Create()
     -- Escape brings the interface back. The key is passed on, so nothing else changes; without
     -- that ability the panel doesn't listen at all, or it would swallow every key.
     panel:SetScript("OnKeyDown", function(_, key)
-        if key == "ESCAPE" and detached then ns.HideUI.Show() end
+        if key == "ESCAPE" and (detached or stayed) then ns.HideUI.Show() end
     end)
 
     -- The clock ticks once a second
@@ -1064,6 +1065,7 @@ local function Create()
     LayoutWidth()
     ApplyPosition()
     LivePanel.Detach(detached)
+    LivePanel.Stay(stayed)
 end
 
 -- Two buttons, or three when hiding the interface is turned on
@@ -1225,7 +1227,7 @@ function LivePanel.Detach(out)
             panel:SetPropagateKeyboardInput(true)
         end
     else
-        panel:EnableKeyboard(false)
+        panel:EnableKeyboard(stayed)
         panel:SetParent(UIParent)
     end
     panel:SetFrameStrata(detached and "HIGH" or "MEDIUM")
@@ -1233,6 +1235,25 @@ function LivePanel.Detach(out)
     if left and top then
         panel:ClearAllPoints()
         panel:SetPoint("TOPLEFT", home, "BOTTOMLEFT", left, top)
+    end
+end
+
+-- Keeps the panel on screen while the interface's root is see-through ("everything" with
+-- something ticked to stay, see HideUI.lua), or lets it follow the root again. The panel stays
+-- INSIDE the interface for this (1.2.40). In 1.2.39 it was lifted under the world frame here
+-- too, and with the root still shown it could not be dragged or sized until the interface
+-- came back (the owner, 2026-12-16). Left where it is, it takes the mouse exactly as it does
+-- with the interface on screen.
+function LivePanel.Stay(on)
+    stayed = on and true or false
+    if not panel then return end
+    if panel.SetIgnoreParentAlpha then panel:SetIgnoreParentAlpha(stayed) end
+    -- Escape brings the interface back, as it does while the panel is lifted out
+    if stayed and panel.SetPropagateKeyboardInput then
+        panel:EnableKeyboard(true)
+        panel:SetPropagateKeyboardInput(true)
+    elseif not detached then
+        panel:EnableKeyboard(false)
     end
 end
 

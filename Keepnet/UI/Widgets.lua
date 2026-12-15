@@ -1096,6 +1096,9 @@ function W.Menu(width)
     local catcher = CreateFrame("Button", nil, UIParent)
     catcher:SetAllPoints(UIParent)
     catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+    -- A menu is opened by hand, so it shows even while the interface's root is see-through
+    -- (the live panel's lists while everything else is hidden, 1.2.40)
+    if catcher.SetIgnoreParentAlpha then catcher:SetIgnoreParentAlpha(true) end
     catcher:Hide()
 
     local menu = CreateFrame("Frame", nil, catcher, "BackdropTemplate")

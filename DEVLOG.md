@@ -4,6 +4,29 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-16: 1.2.40, the live panel can be dragged again in the keep mode. Tested offline
+only, UNSEEN in the game by me; dev copy installed; NOT uploaded (CurseForge has 1.2.39, next
+upload `--since 1.2.39`).** The owner: "we broke something in keepnet, i am not able to move
+the live window anywhere when fishing", then "after i move and the ui comes back i am able to
+move it". His characters have `hideMode = "all"` with `keepParts` chat and bags: the keep
+mode of 1.2.39.
+- **What was wrong.** In the keep mode the interface's root is see-through but still SHOWN,
+  and 1.2.39 still lifted the panel under the world frame as the game's own switch needs.
+  There the panel could not be dragged until the interface came back. Which of the two it is
+  (the shown root takes the mouse before anything under the world frame, or the move itself
+  is refused there) was NOT found out; with the root really hidden (nothing kept) the lifted
+  panel had been draggable before.
+- **The fix.** In the keep mode the panel is no longer lifted out: `LivePanel.Stay(true)`
+  leaves it under the interface's root and tells it to ignore the root's alpha, the same
+  thing the kept frames get. That is the very state the owner says dragging works in.
+  `LivePanel.Detach` is now only for the game's switch (nothing kept). Escape still brings
+  the interface back (the panel listens while it "stays"). The menu's click catcher ignores
+  its parent's alpha always, or the panel's lists would open invisible under the faded root.
+- **Still true in the keep mode:** tooltips belong to the faded root and are not seen, and
+  what is see-through still takes the mouse.
+- **To see in the game:** drag, right-drag sizing and the corner grip during a cast with chat
+  and bags kept; a lure list opened then; Escape; the panel's look after the interface is back.
+
 **2026-12-15, evening: 1.2.39 is back and is on CurseForge** (uploaded about 18:25, see PUBLISHING.md "1.2.39"; the description explains the keep mode in three places). It was taken back for an
 hour (commits 2940aab, then 25ebd5d which puts it back; the history shows both): the
 owner, with it in the game, said "that does not work as well ... this leaves a lot on screen".

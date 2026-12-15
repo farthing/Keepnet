@@ -3,6 +3,14 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.40
+
+- **Fixed: the live panel could not be moved or sized while the interface was hidden with
+  something kept on screen** (the new choice of 1.2.39: "Everything except the live panel"
+  with chat, bags or anything else ticked to stay). It only worked again once the interface
+  was back. The panel can now be dragged, sized and clicked the whole time.
+- The lists on the panel (lure, food, gear) open while the interface is hidden that way too.
+
 ## 1.2.39
 
 - **Hide everything, but keep what you choose.** With "Everything except the live panel"
