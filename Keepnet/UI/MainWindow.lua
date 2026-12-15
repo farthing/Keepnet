@@ -53,6 +53,17 @@ local function Create()
     window:RegisterForDrag("LeftButton")
     window:SetScript("OnDragStart", window.StartMoving)
     window:SetScript("OnDragStop", window.StopMovingOrSizing)
+    -- Its size by the mouse too (1.2.38): the right button held on the window's own background
+    -- and dragged. The same setting as the slider on the Appearance tab, in the same limits.
+    W.Scalable(window, {
+        least = 0.7, most = 1.5,
+        get = function() return tonumber(ns.settings.windowScale) or 1 end,
+        set = function(size, done)
+            ns.settings.windowScale = size
+            W.ScaleInPlace(window, math.max(0.7, math.min(1.5, size)))
+            if done and current and tabs[current] and tabs[current].refresh then tabs[current].refresh() end
+        end,
+    })
     window:Hide()
     -- Escape closes it
     if UISpecialFrames then

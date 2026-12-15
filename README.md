@@ -83,6 +83,9 @@ files only: it has not been tried there yet. What differs there is in the change
   any font another installed addon shares can be chosen in its place. Also: an accent colour
   (the colours' own, your class colour or one you pick), how solid the backgrounds are,
   borders on or off, and the size of the live panel.
+- **Size a window with the mouse.** Hold the right mouse button on a window's own background
+  and drag: right or down is bigger, left or up smaller. Keepnet's window, the "Report a
+  problem" window and the live panel (unless it is locked) all do this.
 - **Hide the game's interface while fishing.** Either everything except the live panel, with
   nothing left behind, or only the parts you tick (action bars, unit frames, buffs, minimap,
   chat, quest tracker) plus anything you pick on screen with the mouse. Off by default.
@@ -291,7 +294,7 @@ Keepnet\            the addon (this folder is copied into the game)
                       and the themes), Native.lua (the same blocks from the game's own
                       templates), Adopt.lua (handing them to an interface suite)
   Media\              the font, and the pictures tools\make_art.py draws: Keepnet's icon
-                      (Icon.tga) and the corners and shadow of the round looks
+                      (Icon.blp) and the corners and shadow of the round looks
 sounds-local\         your own alert sounds (not committed; copied by install.ps1)
 tools\install.ps1     copies the addon into the game, marked as a development build (it
                       hears of newer versions and never announces its own)

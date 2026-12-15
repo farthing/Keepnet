@@ -4,6 +4,62 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**1.2.38 (2026-12-15): every window sized with the right mouse button; the icon at 128 x 128.
+Tested offline only, UNSEEN in the game; not uploaded (CurseForge has 1.2.36).** The owner: "i
+want every window kn settings, keepbag, keepbag settings, keepbag guild bank. alllllll windows
+to be scalable like any other window by just right click dragging the window".
+
+- `W.Scalable(frame, spec)`, `W.ScaleInPlace(frame, size)` at the foot of `UI\Widgets.lua` (the
+  same code in Keepbag's `UI\Look.lua` and KeepBug's `Look.lua`).
+- **The gesture** (my reading of "scalable like any other window by just right click dragging
+  the window", not confirmed by the owner): the RIGHT mouse button held on the window's own
+  background and dragged. To the right or down is bigger, to the left or up smaller; 400 of
+  travel (in the interface's measure) is one whole size, so a short drag is a fine change. The
+  window's top left corner stays where it is. The size is rounded to whole percents. The left
+  button still moves the window. Anything inside the window that takes the mouse itself (an
+  item, a button, a list, a slider) keeps its own right click, so the places to hold are the
+  title, the edges and the bare parts: the same places the window can be moved by.
+- **Not in combat**: nothing starts, and a sizing under way ends, when combat begins.
+- **If the button is let go somewhere the window never hears of**, the next look at the
+  pointer (every frame, by one hidden frame shared by all windows) sees the button is up and
+  ends it.
+- **Which windows, and where the size is kept:** the main window writes `windowScale` and the
+  live panel `panelScale`, the settings their sliders on the Appearance tab have (0.7 to 1.5,
+  as the sliders); the "Report a problem" window has a new setting, `logScale`. The live panel
+  can be held by its kit rows too, is not sized while it is locked, and saves its place with
+  the new size.
+- `tests\test_size_drag.lua` (23 checks).
+- **To see in the game:** right-drag the window's title: it grows and shrinks under the
+  pointer, corner fixed; the Appearance tab's "Window" slider shows the new figure when the
+  button is let go. The same on the live panel while fishing, and on Settings > "Report a
+  problem". A right click on a row, a button or a tab still does what it did.
+- **The icon.** The owner: "also up the resolution on keepbag and keepnet's icons please. the
+  keepbug icon looks so much nicer and higher resolution". Measured first: all three icons
+  were 64 x 64 already. `tools\make_art.py` now draws 128 x 128 with a dark line round the
+  hoop, the net and the handle. Shown beside the old one, the owner: "still too chunky can we
+  up it again, try twice more, 4 times more and 6 times more as the after". Drawn at 256, 512
+  and 768 and put through a model of how the game draws a picture smaller (two-by-two
+  blending, no smaller copies in a TGA): each step up is MORE jagged at the 35 dots of the
+  minimap and the 63 of the addon list, not smoother, because the game picks dots rather than
+  averaging them. 128 is about twice the largest size it is drawn at, which is the most that
+  blending can use. A page with all of them at real size was put on the owner's screen; a
+  variant with finer lines is on it. **The owner then picked the page's reference column** ("what was the
+  reference set to. that looks the best"): that column was the large drawing averaged down to
+  the exact dots of the screen, which no TGA of any size gives in the game. So the icon is now
+  `Media\Icon.blp`: the game's own picture format, holding the icon at 128 dots and averaged
+  smaller copies down to 1 (`write_blp` in `tools\make_art.py`, all drawn from one 512 dot
+  master). The TOC and the minimap button name the picture without an ending, so nothing else
+  changed; `Icon.tga` is gone. **UNSEEN in the game, and two things are not known to me:**
+  (1) that this client reads the file: the layout is copied from pictures of other installed
+  addons (Questie's 32 dot marks are this kind) and the file's own bytes were read back and
+  looked at, but Pillow cannot open this kind at all, so nothing but the game has opened it;
+  a blank or green square in the addon list would mean
+  it does not (then `write_tga` / `write_picture` are still in the script); (2) that the game
+  draws from the smaller copies without being asked: if the icon is no smoother than before,
+  our own minimap button can ask with `SetTexture(path, nil, nil, "TRILINEAR")`, while the
+  addon list is the game's own drawing and stays as it is. The model is mine, not a measurement of the game: the test that counts is the
+  icon in the game after a restart.
+
 **1.2.37 (2026-12-15): Keepnet also loads on the Classic clients. Written against their
 interface source and tested offline only; NOT tried in any Classic game, and not uploaded
 (CurseForge has 1.2.36; next upload `release.py --since 1.2.36`).** The owner: "i want to push

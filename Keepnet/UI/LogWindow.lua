@@ -29,6 +29,16 @@ local function Create()
     window:RegisterForDrag("LeftButton")
     window:SetScript("OnDragStart", window.StartMoving)
     window:SetScript("OnDragStop", window.StopMovingOrSizing)
+    -- Its size (1.2.38): the right button held on the window and dragged; kept in logScale
+    W.Scalable(window, {
+        least = 0.7, most = 1.5,
+        get = function() return tonumber(ns.settings and ns.settings.logScale) or 1 end,
+        set = function(size)
+            if ns.settings then ns.settings.logScale = size end
+            W.ScaleInPlace(window, size)
+        end,
+    })
+    window:SetScale(math.max(0.7, math.min(1.5, tonumber(ns.settings and ns.settings.logScale) or 1)))
     if UISpecialFrames then table.insert(UISpecialFrames, "KeepnetLogWindow") end
 
     local title = W.Text(window, "GameFontNormal", "Report a problem")

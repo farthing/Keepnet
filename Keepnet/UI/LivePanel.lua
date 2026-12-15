@@ -1244,9 +1244,34 @@ function LivePanel.Notice(text, seconds, highlight)
     end
 end
 
+-- The panel's size by the mouse (1.2.38): the right button held on the panel (or on one of its
+-- rows) and dragged, unless the panel is locked. The same setting as the slider on the
+-- Appearance tab (panelScale). Its top left corner stays where it is.
+local SIZING = {
+    least = 0.7, most = 1.5,
+    locked = function() return ns.settings.panelLocked end,
+    get = function() return tonumber(ns.settings.panelScale) or 1 end,
+    set = function(size, done)
+        local old = panel:GetScale() or 1
+        local left, top = panel:GetLeft(), panel:GetTop()
+        ns.settings.panelScale = size
+        ApplyScale()
+        local new = panel:GetScale() or 1
+        if left and top and new ~= old then
+            panel:ClearAllPoints()
+            panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left * old / new, top * old / new)
+        end
+        if done then SavePosition() end
+    end,
+}
+
 local function UpdateShown()
     local show = ns.fishing and not hiddenByPlayer
-    if show and not panel then Create() end
+    if show and not panel then
+        Create()
+        W.Scalable(panel, SIZING)
+        for _, row in ipairs(panel.kit and panel.kit.rows or {}) do W.Scalable(row, SIZING) end
+    end
     if panel then
         LayoutButtons()
         panel:SetShown(show and true or false)

@@ -62,6 +62,7 @@ local DEFAULTS = {
     glassPanel = 0.65,    -- and the live panel's
     panelScale = 1,       -- the live panel's size, 0.7 to 1.5
     windowScale = 1,      -- the window's size, 0.7 to 1.5
+    logScale = 1,         -- the "Report a problem" window's size, 0.7 to 1.5 (1.2.38)
     anglersGeneral = false, -- general trade vendors among the trainers and vendors
     borders = true,       -- thin borders round panels and buttons
     hideMode = "off",     -- hide the game's interface while fishing: "off", "all" or "parts"

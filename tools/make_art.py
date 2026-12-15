@@ -29,7 +29,7 @@ three for the mark over the fishing bobber (see "bobber mark" below):
 
 and the addon's icon, in its own colours (see "the icon" below):
 
-    Icon.tga           64 dots across: the addon list, the minimap button, the addon menu
+    Icon.blp           128 dots across, with smaller copies: the addon list, the minimap button, the addon menu
 
 The files are 32-bit TGA, not compressed, which every version of the game reads. Nothing here
 is taken from anywhere: the shapes are circles, and the icon is Keepnet's own logo.
@@ -102,7 +102,8 @@ def write_tga(path, rows):
 # it), drawn again for the size an icon is seen at. On the minimap it is 18 dots across, where
 # the logo's thin mesh and hoop would be gone, so the lines here are two to three times as
 # thick, the mesh is coarser and the fish is bigger. The measures are the logo's (400 across).
-ICON_SIZE = 64
+ICON_SIZE = 128                # (64 until 1.2.38: soft where a 4K screen draws it about 63 dots across)
+ICON_EDGE = 9                  # the dark line round the hoop, the bag's sides and the handle (1.2.38)
 ICON_SAMPLES = 6
 ICON_VIEW = (203, 214, 396)   # the part of the logo's square that is drawn: centre x, y, width
 ICON_TILT = 9                 # degrees the net leans back, as in the logo
@@ -221,7 +222,18 @@ def icon(size=ICON_SIZE, samples=ICON_SAMPLES, clear=False):
                 return WOOD_LIGHT
             if near(HANDLE, x, y, HANDLE_LINE / 2):
                 return WOOD
-        return None if clear else back
+        if clear:
+            return None
+        # A dark line round the hoop, the bag's sides and the handle (1.2.38), as the fish has:
+        # each shape then stands clear of the water at the minimap's size
+        if (ex / (rx + HOOP_LINE / 2 + ICON_EDGE)) ** 2 + (ey / (ry + HOOP_LINE / 2 + ICON_EDGE)) ** 2 <= 1:
+            return DEEP
+        if cy - 4 <= y <= cy + 220 + ICON_EDGE and near(sides, x, y, BAG_LINE / 2 + ICON_EDGE):
+            return DEEP
+        if x > HANDLE[0][0] - HANDLE_LINE - ICON_EDGE and y < HANDLE[0][1] + HANDLE_LINE + ICON_EDGE \
+                and near(HANDLE, x, y, HANDLE_LINE / 2 + ICON_EDGE):
+            return DEEP
+        return back
 
     vx, vy, span = ICON_VIEW
     rows = []
@@ -333,6 +345,66 @@ def chevron(size, line):
     return supersample(size, value)
 
 
+# ------------------------------------------------------------------------------- the icon file
+# The icon is a BLP, the game's own picture format, since 1.2.38, because a BLP carries
+# smaller copies of itself (128, 64, 32 ... 1 dots across) and the game draws from the copy
+# nearest the size on screen. A TGA has only the one size, and the game makes it smaller by
+# picking dots, not averaging them: slanted lines come out in stair-steps, the more so the
+# larger the file. Every copy here is averaged down from one large drawing (ICON_MASTER), so
+# each is as smooth as its size allows. (Found by drawing the icon at 64 to 768 dots and
+# modelling the game's drawing of each; the owner picked the averaged one: "that looks the
+# best".) The layout is the plain one other addons' pictures use: "BLP2", type 1, colour kind 3
+# (blue, green, red, alpha bytes, nothing packed), 8 bits of alpha, the copies one after
+# another from byte 1172. The same code in Keepnet, Keepbag and KeepBug: same author.
+ICON_MASTER = 512  # the drawing every copy is averaged from
+ICON_BASE = 128    # the largest copy in the file
+
+
+def shrink(rows, size):
+    """`rows` of (red, green, blue, alpha) in 0..255, averaged down to `size` dots across."""
+    step = len(rows) // size
+    out = []
+    for top in range(0, size * step, step):
+        line = []
+        for left in range(0, size * step, step):
+            red = green = blue = alpha = 0.0
+            for y in range(top, top + step):
+                row = rows[y]
+                for x in range(left, left + step):
+                    r, g, b, a = row[x]
+                    red += r * a
+                    green += g * a
+                    blue += b * a
+                    alpha += a
+            if alpha > 0:
+                red, green, blue = red / alpha, green / alpha, blue / alpha
+            line.append((round(red), round(green), round(blue), round(alpha / (step * step))))
+        out.append(line)
+    return out
+
+
+def write_blp(path, rows, base=ICON_BASE):
+    """Writes `rows` (red, green, blue, alpha in 0..255, top row first, a power of two across)
+    as a BLP whose largest copy is `base` dots across, with every smaller copy down to 1."""
+    copies = []
+    size = base
+    while size >= 1:
+        body = bytearray()
+        for row in shrink(rows, size):
+            for red, green, blue, alpha in row:
+                body += bytes((blue, green, red, alpha))
+        copies.append(bytes(body))
+        size //= 2
+    offsets, sizes, place = [0] * 16, [0] * 16, 1172
+    for index, body in enumerate(copies):
+        offsets[index], sizes[index] = place, len(body)
+        place += len(body)
+    header = b"BLP2" + struct.pack("<I4BII", 1, 3, 8, 8, 1, base, base)
+    header += struct.pack("<16I", *offsets) + struct.pack("<16I", *sizes) + bytes(1024)
+    path.write_bytes(header + b"".join(copies))
+    print("wrote", path, base, "x", base, "and", len(copies) - 1, "smaller copies,", place, "bytes")
+
+
 def main():
     MEDIA.mkdir(exist_ok=True)
     # The bobber mark: ring and disc 64 dots across, the arrow 32
@@ -349,7 +421,8 @@ def main():
     # 8 measures of corner and 12 of shadow, 64 dots across
     write_tga(MEDIA / "GlassShadow8.tga", shadow(64, 8, 12))
     # The addon's icon: the addon list, the minimap button, the addon menu
-    write_picture(MEDIA / "Icon.tga", icon())
+    master = [[(red, green, blue, 255) for red, green, blue in row] for row in icon(size=ICON_MASTER, samples=2)]
+    write_blp(MEDIA / "Icon.blp", master)
 
 
 if __name__ == "__main__":

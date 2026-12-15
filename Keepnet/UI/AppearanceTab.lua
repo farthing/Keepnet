@@ -163,7 +163,7 @@ local function Build(frame)
         settings.windowScale = value / 100
     end)
     windowScale:SetPoint("TOPLEFT", right + 90, ry - 26)
-    windowScale.tooltip = "The size of this window. It changes when you let go of the slider."
+    windowScale.tooltip = "The size of this window. It changes when you let go of the slider. Or hold the right mouse button on the window and drag."
     if windowScale.HookScript then
         windowScale:HookScript("OnMouseUp", function() UI.ApplyScale() end)
     end

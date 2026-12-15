@@ -3,6 +3,17 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.38
+
+- **Size any window with the mouse.** Hold the right mouse button on a window's own background
+  (its title, its edge, any bare part of it) and drag: to the right or down makes it bigger, to
+  the left or up smaller. The left button still moves it. This works on Keepnet's window, on
+  the "Report a problem" window and on the live panel (not while the panel is locked). The
+  sliders on the Appearance tab are still there and show the same size. Not in combat.
+- The addon's icon is sharper. It is drawn from a much larger picture and saved with smaller
+  copies of itself, the way the game's own icons are, so the minimap button and the addon list
+  each get a smooth picture. The net has a dark line round its hoop, sides and handle.
+
 ## 1.2.37
 
 - Keepnet now also loads in the Classic games: Classic Era, The Burning Crusade Classic
