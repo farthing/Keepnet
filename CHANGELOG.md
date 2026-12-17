@@ -25,6 +25,8 @@ its file on CurseForge (`tools\release.py --upload`).
   reply key: it shows again while you write. In
   dungeons and boss fights the game hides message text from addons: such a message only says
   that it came.
+- **Fixed: the bobber mark at height 0 sat below the bobber.** 0 is now half a mark higher,
+  right on the bobber, and the heights above it move up with it (still 0 to 2).
 - **New: big text in the middle of the screen when you're fed** ("Fed! Press the fishing
   key"), with the sound, for 3 seconds. It shows with the interface hidden too. The Tackle tab's
   "Sound and big text when the wait is over" switches both.
