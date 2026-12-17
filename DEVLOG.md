@@ -4,6 +4,17 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.42: the reply keys SEEN WORKING in the game** (log 19:45:33: "key SHIFT-R
+down, the game runs: CLICK KeepnetChatREPLY2", "the REPLY2 key pressed, answering"). The
+first build's buttons sat under UIParent and took only LeftButtonUp: the key reached them and
+nothing happened (fixed a539572: no parent, AnyUp+AnyDown, acting once). The owner's "Spell is
+not ready" at 19:41 was the old build still loaded. The owner's bindings are the defaults (R
+Reply, Shift+R Re-whisper). Mastercraft (another fishing addon) is installed but its fishing
+helper is off account-wide (`MastercraftDB.settings.fishing = false`). The per-press key watch
+used for the diagnosis was taken out again; the log keeps keys taken (with what they run),
+given back, and each press.
+
+
 **2026-12-17, 1.2.41: the Hush search left the interface invisible for good.** The owner (on
 the c8ecf13 dev copy, faded "all"): "switching to and from fishing and gear. does not hide or
 bring back the ui. it's just gone", and /run could not be typed. Cause (likely, the error text
