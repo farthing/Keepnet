@@ -189,10 +189,10 @@ local function Fill(settings)
     -- Silent mode (1.2.31 and 1.2.32 only) was taken out: its switch is forgotten
     settings.silent = nil
     -- The mark's height in points, then in marks from -4 to 1 (1.2.41 dev copies only), became
-    -- bobberMarkUp, from 0 (the owner's -1.75: "right on the bobber") to 2; then the owner's
+    -- bobberMarkLift, from 0 (the owner's -1.75: "right on the bobber") to 2; then the owner's
     -- 0.5 on that became 0 ("my previous -1.75 was way too low ... my setting now should be
     -- considered 0"): bobberMarkUp, the old ones cleared
-    settings.bobberMarkRise, settings.bobberMarkHeight, settings.bobberMarkUp = nil, nil, nil
+    settings.bobberMarkRise, settings.bobberMarkHeight, settings.bobberMarkLift = nil, nil, nil
     -- Other items the key uses when their buff is missing (a coin, a toy ...): item IDs
     settings.extraItems = settings.extraItems or {}
     -- Which of the basic lures are bought from vendors: { [item ID] = true } (Vendor.lua)
