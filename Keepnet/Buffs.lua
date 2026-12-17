@@ -270,6 +270,19 @@ end
 -- ---------------------------------------------------------------------------------------------
 local pending      -- the use in flight: { id, at, food, auras, ok }
 local waitUntil = 0
+local meal         -- the meal whose wait is running (a fresh table each meal)
+
+-- The key can't do the next step by itself (one press, one action: the game's rule), so when
+-- the wait is over the player is told: a sound and a line on the live panel (1.2.41; the
+-- owner: "can we avoid the double press ... do what you can then").
+local CUE_SOUND = "kit:8960" -- the ready check
+local function MealDone()
+    if not ns.fishing then return end
+    ns.Log("Food: the wait is over, the key works again")
+    if ns.settings.mealCue == false then return end
+    if ns.Alerts then ns.Alerts.Play(CUE_SOUND) end
+    if ns.LivePanel then ns.LivePanel.Notice("Fed: press the fishing key", 5, true) end
+end
 local tries, skipUntil = {}, {}
 
 -- Eating: the key must not cast yet
@@ -381,6 +394,13 @@ local function OnUseConfirmed()
     if pending.food then
         -- (from the press that started the meal, not from the game's answer)
         waitUntil = pending.at + EAT_SECONDS
+        local this = {}
+        meal = this
+        C_Timer.After(math.max(0, waitUntil - GetTime()), function()
+            if meal ~= this then return end
+            meal = nil
+            MealDone()
+        end)
     end
 end
 

@@ -196,8 +196,15 @@ local function Build(frame)
     local foodButtons = ItemRow(frame, right + 78, ry - 92, 28, function(itemID)
         Buffs.SetFood(itemID)
     end, "Click to choose this food.")
-    Note(frame, "Eaten through the fishing key when the food buff is missing. Eating takes ten "
-        .. "seconds and casting would interrupt it, so the key does nothing until you're fed.", right, ry - 130)
+    Note(frame, "Eaten through the fishing key when the food buff is missing. The key then waits "
+        .. "11 seconds, as casting would interrupt the meal.", right, ry - 128)
+    -- (1.2.41: the next step needs another press, so the end of the wait is announced)
+    local mealCue = W.Check(frame, "Sound and panel line when the wait is over", function(checked)
+        settings.mealCue = checked
+        Changed()
+    end)
+    mealCue:SetPoint("TOPLEFT", right, ry - 156)
+    frame.mealCue = mealCue
 
     -- ---------------------------------------------------------------------- other items
     ry = ry - 186
@@ -291,6 +298,7 @@ local function Build(frame)
             if option.value == settings.foodMode then mode:Set(option.value, option.text) end
         end
         local specific = settings.foodMode == "specific"
+        mealCue:SetChecked(settings.mealCue ~= false)
         if settings.foodItem then
             local have = Util.ItemCount(settings.foodItem)
             foodSlot:SetItem(settings.foodItem, have, have == 0, true)

@@ -35,6 +35,12 @@ press that started the meal) and `Learn` no longer clears it. The key's order is
 (food, other items, lure, cast), so the first press after the wait puts the lure on when one
 is due. The panel's line reads "Eating: the key waits N s" (`Buffs.WaitLeft`). Note: the
 owner's 18:01 session that day still ran 1.2.40 (no /reload after the install).
+- Then: "can we avoid the double press between food, buff, lure, cast somehow. 11s if food
+  was needed, then immediately do lure or cast?" Told no: one press starts one action, an addon
+  can't act on a timer (protected; and that is what bots do). The owner: "do what you can
+  then". So `mealCue` (default on, Gear & food tab): when the 11 s are up a C_Timer plays the
+  ready-check sound (kit 8960) and the panel shows "Fed: press the fishing key" for 5 s,
+  highlighted. Only while fishing mode is on. A newer meal cancels an older meal's timer.
 
 **Also in 1.2.41: a height for the bobber mark (`bobberMarkRise`, -150 to +50, default 0,
 UNSEEN in the game).** The owner: "the lure mark feels like it is now waaayyy to high above

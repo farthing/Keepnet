@@ -146,9 +146,14 @@ function T.run(ns)
     eq(Buffs.WaitLeft(), 7, "4 s in: 7 s left to wait")
     Stub.advance(6.5)
     eq(Stub.press(KEY), "nothing", "10.5 s in, fed: the key still waits")
+    local soundsBefore = #Stub.sounds
     Stub.advance(0.6)
+    local cue = Stub.sounds[#Stub.sounds]
+    eq(cue and cue.kit, 8960, "11 s: a sound says the wait is over")
+    check(KeepnetPanel.buffs:GetText():find("press the fishing key", 1, true), "and the panel says to press")
     eq(Stub.press(KEY), "lure", "11 s from the start of the meal: the lure goes on")
     eq(Stub.used[#Stub.used], 6529, "the chosen lure")
+    eq(#Stub.sounds, soundsBefore + 1, "one sound, once")
     eq(Stub.press(KEY), "cast", "then the cast")
     Stub.reel(nil)
     Stub.advance(2)
@@ -156,6 +161,17 @@ function T.run(ns)
     Stub.enchantUntil = nil
     Stub.bags[6529] = nil
     Stub.fire("BAG_UPDATE_DELAYED")
+    -- The cue can be switched off
+    ns.settings.mealCue = false
+    Stub.removeAura(5005)
+    Stub.bags[5476] = 1
+    Stub.advance(2)
+    local quietBefore = #Stub.sounds
+    eq(Stub.press(KEY), "use:5476", "another meal")
+    Stub.advance(11.5)
+    eq(#Stub.sounds, quietBefore, "cue off: no sound when the wait is over")
+    ns.settings.mealCue = true
+    Stub.sounds = {} -- (the rare-catch checks below count from none)
     ns.settings.foodMode = "off"
 
     -- ------------------------------------------------------------------ other items

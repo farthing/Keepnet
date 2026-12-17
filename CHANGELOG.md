@@ -17,6 +17,9 @@ its file on CurseForge (`tools\release.py --upload`).
 - **Changed: after eating, the fishing key waits a full 11 seconds** from the start of the
   meal, even once the buff shows at 10. The next press then puts the lure on (if the pole
   needs one), and the press after that casts. The live panel counts the seconds down.
+- **New: a sound and a panel line when the meal's wait is over** ("Fed: press the fishing
+  key"), so you know when to press. The game only lets one press do one thing, so the lure and
+  the cast can't follow by themselves. Switch it off on the Gear & food tab.
 
 ## 1.2.40
 
