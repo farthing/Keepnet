@@ -478,6 +478,15 @@ ns.On("CAST_END", function(result, loot)
     ns.Fire("SESSION")
 end)
 
+-- What a catch brought up and was left in the loot window (full bags) comes off the count
+ns.On("CATCH_LEFT", function(drops)
+    local session = Sessions.LeftBehind(drops, Core.Character())
+    if session then
+        Core.Reprice()
+        ns.Fire("SESSION")
+    end
+end)
+
 -- ---------------------------------------------------------------------------------------------
 -- Start-up and events
 -- ---------------------------------------------------------------------------------------------

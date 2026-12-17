@@ -133,13 +133,20 @@ local function CheckLeft()
     local slots, taken = catchSlots, catchTaken
     catchSlots, catchTaken = nil, nil
     if not slots then return end
-    local left = {}
+    local left, drops = {}, {}
     for slot, drop in pairs(slots) do
-        if not taken[slot] then left[#left + 1] = Named(drop) end
+        if not taken[slot] then
+            left[#left + 1] = Named(drop)
+            drops[#drops + 1] = drop
+        end
     end
     if #left > 0 then
         table.sort(left)
         ns.Log("Catch: left in the loot window, not taken: " .. table.concat(left, ", "))
+        -- (1.2.44) Taken back off the count: it never reached the bags. The owner, the same
+        -- night: 53 trunks counted, 45 in the bags, and the gap stopped growing once the bags
+        -- had room (two catches showing two trunks each gave two).
+        ns.Fire("CATCH_LEFT", drops)
     end
 end
 

@@ -71,17 +71,48 @@ function T.run(ns)
     ns.LogClear()
     Stub.castFishing()
     Stub.advance(5)
+    local session = ns.Sessions.Current()
+    local function Held(id)
+        local item = session and session.items[id]
+        return item and item.count or 0
+    end
+    local before, catches = Held(13422), session and session.catches or 0
     Stub.leaveSlots = { [2] = true }
     Stub.reel({ { id = 13422, count = 1 }, { id = 13422, count = 1 } })
     Stub.leaveSlots = nil
+    session = ns.Sessions.Current()
     text = ns.LogText()
     check(text:find("Catch: the same thing in two slots: ", 1, true), "two slots of one thing are logged")
     check(text:find("Catch: left in the loot window, not taken: ", 1, true), "and what was left behind")
+    -- (1.2.44) What was left never reached the bags: it comes off the count, the catch stays
+    eq(Held(13422) - before, 1, "two came up, one was left in the window: one is counted")
+    eq(session.catches - catches, 1, "and the catch itself still counts")
+    eq(session.left and session.left[13422], 1, "the one left behind is kept apart")
     ns.LogClear()
+    before = Held(13422)
     Stub.castFishing()
     Stub.advance(5)
-    Stub.reel({ { id = 13422, count = 1 } })
+    Stub.reel({ { id = 13422, count = 1 }, { id = 13422, count = 1 } })
     check(not ns.LogText():find("left in the loot window", 1, true), "all taken: nothing said")
+    eq(Held(13422) - before, 2, "two in two slots, both taken: two are counted (seen so in the game)")
+    -- A catch of one thing only, left whole (bags full): nothing of it is counted. (The stand-in
+    -- game knows item 13422, not the trunk 21228: an unknown item reads as no slot at all.)
+    before = Held(13422)
+    Stub.castFishing()
+    Stub.advance(5)
+    Stub.leaveSlots = { [1] = true }
+    Stub.reel({ { id = 13422, count = 1 } })
+    Stub.leaveSlots = nil
+    eq(Held(13422) - before, 0, "a catch left whole in the window with the bags full is not counted")
+    -- The first catch of a kind, left whole, leaves no empty row
+    local fresh = ns.Sessions.Current()
+    fresh.items[13422] = nil
+    Stub.castFishing()
+    Stub.advance(5)
+    Stub.leaveSlots = { [1] = true }
+    Stub.reel({ { id = 13422, count = 1 } })
+    Stub.leaveSlots = nil
+    check(ns.Sessions.Current().items[13422] == nil, "and no empty row is left for it")
 end
 
 return T

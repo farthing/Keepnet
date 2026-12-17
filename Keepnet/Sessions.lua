@@ -198,6 +198,30 @@ function Sessions.CastEnded(now, result, loot, zone, character)
     return session
 end
 
+-- Part of the last catch stayed in the loot window and never reached the bags (full bags, or
+-- the game refusing it): taken back off the running session's count, and kept in
+-- session.left so the session can still say it came up. The catch itself still counts (a fish
+-- was landed). Returns the session, or nil when there is none of this character's to mend.
+function Sessions.LeftBehind(drops, character)
+    local session = Sessions.Current()
+    if not session or session.char ~= character then return nil end
+    local changed = false
+    for _, drop in ipairs(drops or {}) do
+        local item = drop.id and session.items[drop.id]
+        if item then
+            local n = math.min(drop.count or 1, item.count - (item.opened or 0))
+            if n > 0 then
+                item.count = item.count - n
+                session.left = session.left or {}
+                session.left[drop.id] = (session.left[drop.id] or 0) + n
+                if item.count <= 0 then session.items[drop.id] = nil end
+                changed = true
+            end
+        end
+    end
+    return changed and session or nil
+end
+
 -- ---------------------------------------------------------------------------------------------
 -- Catches that get opened: a trunk, a chest, a clam, a bloated fish. What comes out of one
 -- belongs to the session it was caught in, and is kept apart from the catch itself

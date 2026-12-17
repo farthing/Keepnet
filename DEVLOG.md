@@ -4,6 +4,20 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.44 (dev copy, installed; NOT on CurseForge): what is left in the loot window
+comes off the count.** Settled by 1.2.43's lines the same night (Azshara session from 18:02):
+48 counted / 40 in the bags, then 51/43, then 53/45. The gap stayed 8 through two catches at
+20:21 that showed two trunks each, both taken ("the same thing in two slots", no "left in the
+loot window"), and the bags went up by two each time. So a catch showing two trunks IS two trunks
+(my first reading, "one trunk shown twice", was wrong). The owner had to delete things to make
+the trunks fit: the 8 are most likely second trunks left in the window while the bags were full,
+counted from the window before 1.2.43 could see it. Now: `CheckLeft` (Fishing.lua) fires
+`CATCH_LEFT` with what was not taken; `Sessions.LeftBehind` takes it off the running session's
+count (never under what was opened), keeps it in `session.left[itemID]`, drops a row that comes
+to 0; the catch itself still counts. `test_log.lua`: 4 new checks that fail with the `Fire`
+commented out and pass with it. The 8 already counted are NOT taken off (asked the owner).
+Still to see in the game: a catch with the bags full, then the panel not going up.
+
 **2026-12-17, 1.2.43 (dev copy only): finding a trunk count gap.** The owner: Keepnet's
 session says 43 Mithril Bound Trunks (item 21228), Keepbag shows 35 in the bags, none opened.
 The log agrees with the 43; 9 catches of session 62 listed the trunk in TWO slots (each counted
@@ -11,6 +25,7 @@ once per slot, Fishing.lua reads every slot of the window). 43 - 9 = 34, near 35
 whether both slots reach the bags. New log lines: "Catch: the same thing in two slots: ..." and,
 when the window closes, "Catch: left in the loot window, not taken: ..." (from
 LOOT_SLOT_CLEARED). Read them after the owner's next double haul before changing any count.
+
 
 
 **2026-12-17: 1.2.42 IS ON CURSEFORGE** (with 1.2.41's changes; see PUBLISHING.md "1.2.42").
