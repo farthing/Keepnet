@@ -317,6 +317,7 @@ local replyBound = false
 local function ReplyWith(command)
     local holder = (window and window:IsShown() and window) or (strip and strip:IsShown() and strip)
     local line = holder and Chat.ReplyLine(command)
+    ns.Log(("Chat: the %s key pressed, %s"):format(command, line and "answering" or "no whisper to answer"))
     if line then
         Answer(holder, line)
     elseif ns.LivePanel and ns.LivePanel.Notice then
@@ -334,14 +335,23 @@ function UpdateReplyKeys()
     local want = ns.db and ns.settings.chatReply ~= false and Chat.Listening() and true or false
     if want == replyBound or InCombatLockdown() then return end
     ClearOverrideBindings(replyOwner)
+    -- (the keys taken and let go go in the log: the owner's first presses of the key once still
+    -- cast a spell, 1.2.42)
+    local taken = {}
     if want and GetBindingKey then
         for _, command in ipairs(REPLY_COMMANDS) do
             for _, key in ipairs({ GetBindingKey(command) }) do
                 if type(key) == "string" and key ~= "" then
                     SetOverrideBindingClick(replyOwner, false, key, "KeepnetChat" .. command)
+                    taken[#taken + 1] = command .. " " .. key
                 end
             end
         end
+    end
+    if want then
+        ns.Log("Chat: reply keys taken:", #taken > 0 and table.concat(taken, ", ") or "none bound in the game")
+    else
+        ns.Log("Chat: reply keys given back")
     end
     replyBound = want
 end
