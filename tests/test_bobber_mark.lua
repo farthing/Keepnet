@@ -99,13 +99,13 @@ function T.run(ns)
     check(said:find("nameplateSize", 1, true), "/kn bobber: the plate's height and the game's nameplate size")
     -- 1.2.41: the height setting moves the mark down (or up) from there, at once
     local defaultRise = placed[5]
-    ns.settings.bobberMarkRise = -40
+    ns.settings.bobberMarkHeight = -1
     ns.Fire("SETTINGS")
-    eq(mark.__placed[#mark.__placed][5], defaultRise - 40, "height -40: hangs 40 lower, straight away")
+    eq(mark.__placed[#mark.__placed][5], defaultRise - 62, "height \"1 lower\": one mark (62 high) lower, straight away")
     eq(mark.__placed[#mark.__placed][2], plate, "still from the bobber's plate")
-    ns.settings.bobberMarkRise = 0
+    ns.settings.bobberMarkHeight = 0
     ns.Fire("SETTINGS")
-    eq(mark.__placed[#mark.__placed][5], defaultRise, "height 0: back where it was")
+    eq(mark.__placed[#mark.__placed][5], defaultRise, "height normal: back where it was")
     eq(plate.UnitFrame.SoftTargetFrame:GetAlpha(), 0, "the game's cog under the mark is faded to nothing")
     local accent = ns.Widgets.COLORS.accent
     local ring = Mark.parts.ring.__vertex
@@ -361,12 +361,14 @@ function T.run(ns)
     eq(controls.check:GetChecked(), true, "switched on")
     eq(controls.size.value:GetText(), "100%", "at its own size")
     eq(controls.pulse:GetChecked(), true, "the pulse is on")
-    eq(controls.rise.value:GetText(), "+0", "the height at its default")
-    controls.rise:SetValue(-35)
-    eq(s.bobberMarkRise, -35, "the height slider sets how high the mark hangs")
+    eq(controls.rise.value:GetText(), "normal", "the height at its default")
+    controls.rise:SetValue(-1.5)
+    eq(s.bobberMarkHeight, -1.5, "the height slider sets how high the mark hangs")
     ns.UI.Refresh()
-    eq(controls.rise.value:GetText(), "-35", "and shows it")
-    s.bobberMarkRise = 0
+    eq(controls.rise.value:GetText(), "1.5 lower", "and says it in marks")
+    controls.rise:SetValue(0.25)
+    eq(controls.rise.value:GetText(), "0.25 higher", "or higher")
+    s.bobberMarkHeight = 0
     check(Is(controls.arrow.color.__color, 0.00, 0.63, 0.24), "the arrow's swatch shows green")
     check(Is(controls.stops[3].__color, 0.90, 0.16, 0.12), "the third colour shown is red")
     eq(#Mark2.PaletteChoices(), 6, "off, four colour blind sets, and as the game's")

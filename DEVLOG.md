@@ -74,8 +74,11 @@ owner's 18:01 session that day still ran 1.2.40 (no /reload after the install).
   ready-check sound (kit 8960) and the panel shows "Fed: press the fishing key" for 5 s,
   highlighted. Only while fishing mode is on. A newer meal cancels an older meal's timer.
 
-**Also in 1.2.41: a height for the bobber mark (`bobberMarkRise`, -150 to +50, default 0,
-UNSEEN in the game).** The owner: "the lure mark feels like it is now waaayyy to high above
+**Also in 1.2.41: a height for the bobber mark (UNSEEN in the game). First `bobberMarkRise` in
+points (-150 to +50); the owner, after trying it: "the height numbers seem arbitrary. need
+explanation." Now `bobberMarkHeight` in heights of the mark itself (62 points in its own scale,
+ring and arrow), -4 to +1 in quarters, shown as "normal" / "0.5 lower" / "1 higher", with a
+tooltip saying what a mark is and why it floats; `bobberMarkRise` is cleared at login.** The owner: "the lure mark feels like it is now waaayyy to high above
 the lure, i had an addon called leur or something installed and used for a while and that
 changed it" (Lueur 2.2.1, still in AddOns: enabled on Halroy-Emberbraid and Scort-Anglegrind,
 disabled on the other four).
