@@ -4,6 +4,15 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.43 (dev copy only): finding a trunk count gap.** The owner: Keepnet's
+session says 43 Mithril Bound Trunks (item 21228), Keepbag shows 35 in the bags, none opened.
+The log agrees with the 43; 9 catches of session 62 listed the trunk in TWO slots (each counted
+once per slot, Fishing.lua reads every slot of the window). 43 - 9 = 34, near 35. Not known yet
+whether both slots reach the bags. New log lines: "Catch: the same thing in two slots: ..." and,
+when the window closes, "Catch: left in the loot window, not taken: ..." (from
+LOOT_SLOT_CLEARED). Read them after the owner's next double haul before changing any count.
+
+
 **2026-12-17: 1.2.42 IS ON CURSEFORGE** (with 1.2.41's changes; see PUBLISHING.md "1.2.42").
 `chat-window` merged into `main`; work on `main` from here. Next upload `release.py --since
 1.2.42`. Pictures owed (old tab names, no chat picture).

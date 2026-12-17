@@ -66,6 +66,22 @@ function T.run(ns)
     local all = ns.LogWindow.all
     all:GetScript("OnClick")(all)
     check(ns.LogWindow.count:GetText():find("Ctrl+C", 1, true), "Select all says what is left to do")
+
+    -- A catch with the same thing in two slots, one of them left in the window (1.2.43)
+    ns.LogClear()
+    Stub.castFishing()
+    Stub.advance(5)
+    Stub.leaveSlots = { [2] = true }
+    Stub.reel({ { id = 13422, count = 1 }, { id = 13422, count = 1 } })
+    Stub.leaveSlots = nil
+    text = ns.LogText()
+    check(text:find("Catch: the same thing in two slots: ", 1, true), "two slots of one thing are logged")
+    check(text:find("Catch: left in the loot window, not taken: ", 1, true), "and what was left behind")
+    ns.LogClear()
+    Stub.castFishing()
+    Stub.advance(5)
+    Stub.reel({ { id = 13422, count = 1 } })
+    check(not ns.LogText():find("left in the loot window", 1, true), "all taken: nothing said")
 end
 
 return T

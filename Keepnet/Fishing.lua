@@ -119,6 +119,29 @@ Fishing.ReadSlot = ReadSlot
 
 -- Set once the open loot has been read, until it closes
 local lootRead = false
+-- The catch's slots as read, and which of them were taken out (LOOT_SLOT_CLEARED): when the
+-- window closes, anything not taken is logged. A catch counts what came up, and a thing left
+-- in the window (full bags, or the game refusing it) never reaches the bags. (1.2.43: the
+-- owner's 43 Mithril Bound Trunks against 35 in the bags, with 9 catches showing two)
+local catchSlots, catchTaken
+
+local function Named(drop)
+    return (drop.name or ("item " .. tostring(drop.id))) .. ((drop.count or 1) > 1 and (" x" .. drop.count) or "")
+end
+
+local function CheckLeft()
+    local slots, taken = catchSlots, catchTaken
+    catchSlots, catchTaken = nil, nil
+    if not slots then return end
+    local left = {}
+    for slot, drop in pairs(slots) do
+        if not taken[slot] then left[#left + 1] = Named(drop) end
+    end
+    if #left > 0 then
+        table.sort(left)
+        ns.Log("Catch: left in the loot window, not taken: " .. table.concat(left, ", "))
+    end
+end
 
 local function OnLoot()
     -- Only loot that came from a fishing cast: other loot picked up with the pole on is not
@@ -126,12 +149,24 @@ local function OnLoot()
     if lootRead or not IsFishingLoot or not IsFishingLoot() then return end
     lootRead = true
     local loot = {}
+    catchSlots, catchTaken = {}, {}
+    local seen, twice = {}, {}
     for slot = 1, GetNumLootItems() do
         local ok, drop = pcall(ReadSlot, slot)
         if not ok then
             drop = { hidden = true }
         end
-        if drop then loot[#loot + 1] = drop end
+        if drop then
+            loot[#loot + 1] = drop
+            if drop.id then
+                catchSlots[slot] = drop
+                if seen[drop.id] then twice[#twice + 1] = Named(drop) end
+                seen[drop.id] = true
+            end
+        end
+    end
+    if #twice > 0 then
+        ns.Log(("Catch: the same thing in two slots: %s (%d slots in all)"):format(table.concat(twice, ", "), GetNumLootItems()))
     end
     Finish("catch", loot)
 end
@@ -142,14 +177,18 @@ local events = CreateFrame("Frame")
 events:RegisterEvent("LOOT_READY")
 events:RegisterEvent("LOOT_OPENED")
 events:RegisterEvent("LOOT_CLOSED")
+events:RegisterEvent("LOOT_SLOT_CLEARED")
 events:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", "player")
 events:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player")
-events:SetScript("OnEvent", function(_, event, _, _, spellID)
+events:SetScript("OnEvent", function(_, event, arg1, _, spellID)
     if not ns.db then return end
     if event == "LOOT_READY" or event == "LOOT_OPENED" then
         OnLoot()
+    elseif event == "LOOT_SLOT_CLEARED" then
+        if catchTaken and type(arg1) == "number" and not Util.Hidden(arg1) then catchTaken[arg1] = true end
     elseif event == "LOOT_CLOSED" then
         lootRead = false
+        CheckLeft()
     elseif Fishing.IsFishingSpell(spellID) then
         if event == "UNIT_SPELLCAST_CHANNEL_START" then
             OnChannelStart()

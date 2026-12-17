@@ -1124,7 +1124,13 @@ function Stub.reel(loot)
         Stub.loot, Stub.fishingLoot = loot, true
         Stub.fire("LOOT_READY", true)
         Stub.fire("LOOT_OPENED", true)
-        if not Stub.keepLootOpen then Stub.closeLoot() end
+        if not Stub.keepLootOpen then
+            -- everything is taken, unless Stub.leaveSlots names slots left in the window
+            for slot = 1, #loot do
+                if not (Stub.leaveSlots and Stub.leaveSlots[slot]) then Stub.fire("LOOT_SLOT_CLEARED", slot) end
+            end
+            Stub.closeLoot()
+        end
     end
 end
 
