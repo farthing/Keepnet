@@ -4,6 +4,15 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.41: the Hush search left the interface invisible for good.** The owner (on
+the c8ecf13 dev copy, faded "all"): "switching to and from fishing and gear. does not hide or
+bring back the ui. it's just gone", and /run could not be typed. Cause (likely, the error text
+not seen): Keep() raised inside Hide() after UIParent:SetAlpha(0) but before `active` was set,
+so Show() returned at once. Probably a forbidden frame in the walk. Now: state set before
+fading; Keep/Fade run through `Guarded` (first error logged "Hide UI: an error while
+hiding"); each frame of the walk checked with IsForbidden and handled in its own pcall;
+Unfade/MinimapOn/Unhush guarded in Show. Way out for a player stuck like that: restart the
+game (the root's alpha is not saved). Read the log line on the owner's next logout.
 **2026-12-17, 1.2.42: the game's reply keys answer in Keepnet's chat (UNSEEN in the game).**
 The owner: "we have clicking a message to answer it. can we incorporate the default game SHIFT
 + R response to it?" While `Chat.Listening()` and `chatReply`, the keys of REPLY and REPLY2

@@ -279,6 +279,14 @@ function T.run(ns)
     local strayHolder = CreateFrame("Frame", nil, UIParent)
     local strayIcon = CreateFrame("Frame", nil, strayHolder)
     strayIcon:SetIgnoreParentAlpha(true)
+    -- A frame the game keeps to itself (any question to it is an error), and one that errors
+    -- when asked about its alpha: hiding must still work, and showing bring it all back
+    local forbidden = CreateFrame("Frame", nil, UIParent)
+    forbidden.IsForbidden = function() return true end
+    forbidden.GetAlpha = function() error("forbidden") end
+    forbidden.GetChildren = function() error("forbidden") end
+    local odd = CreateFrame("Frame", nil, UIParent)
+    odd.IsIgnoringParentAlpha = function() error("odd frame") end
     eq(HideUI.Hide(), true, "hiding with chat kept")
     eq(Hidden(), false, "the game's switch is not used: it would take chat with it")
     eq(UIParent:GetAlpha(), 0, "the interface's root is see-through instead")
@@ -357,6 +365,7 @@ function T.run(ns)
     HideUI.ClearPicked("keepFrames")
     eq(HideUI.IsPicked("OtherAddonBar", "keepFrames"), false, "forgetting the kept empties that list")
     Stub.mouseFocus = nil
+    eq(UIParent:GetAlpha(), 1, "an odd or forbidden frame never keeps the interface hidden")
     eq(stray:GetAlpha(), 0.9, "the addon's frame is put back as it was")
     eq(Stub.seen(strayIcon), true, "and the one deeper down")
     -- The minimap kept: it is not hidden either (1.2.41); and a minimap hidden with the rest
