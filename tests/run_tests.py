@@ -42,6 +42,7 @@ ALLOWED_GLOBALS = {
     "KeepnetGameFontNormalLarge",
     "KeepnetWindowTab1", "KeepnetWindowTab2", "KeepnetWindowTab3", "KeepnetWindowTab4",
     "KeepnetWindowTab5", "KeepnetWindowTab6", "KeepnetWindowTab7", "KeepnetWindowTab8",
+    "KeepnetWindowTab9",
     "KeepnetChat",
 }
 

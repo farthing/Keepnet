@@ -1,5 +1,6 @@
--- Keepnet: the Alerts tab: what counts as a rare catch, the sound for each kind, and the
--- player's own sound files.
+-- Keepnet: the Sound tab ("Alerts" until 1.2.42): everything you hear. What counts as a rare
+-- catch and the sound for each kind; the fishing sound and its volumes (on the Settings tab
+-- until 1.2.42); and the player's own sound files.
 local _, ns = ...
 local Alerts, Rares, W, UI = ns.Alerts, ns.Rares, ns.Widgets, ns.UI
 
@@ -10,7 +11,7 @@ local RARE_QUALITIES = {
     { value = 0, text = "No item quality" },
 }
 
-local FILE_ROWS = 9
+local FILE_ROWS = 5 -- (9 until 1.2.42, when the fishing sound came above them; more are named in one line)
 
 local function Changed()
     ns.Fire("SETTINGS")
@@ -69,7 +70,7 @@ local function Build(frame)
     rareGold:SetPoint("LEFT", goldLabel, "RIGHT", 10, 0)
     -- ------------------------------------------------------------------------ sounds
     y = y - 76
-    Heading(frame, "Sounds", left, y)
+    Heading(frame, "Sounds for rare catches", left, y)
     local rareSound = W.Check(frame, "Play a sound for a rare catch", function(checked)
         settings.rareSound = checked
         Changed()
@@ -104,8 +105,47 @@ local function Build(frame)
     feedback:SetWidth(360)
     feedback:SetJustifyH("LEFT")
 
-    -- --------------------------------------------------------------- your own sounds
+    -- ----------------------------------------------------------------- fishing sound
+    -- (On the Settings tab until 1.2.42)
     local ry = UI.TOP - 2
+    Heading(frame, "Fishing sound", right, ry)
+    local sound = W.Check(frame, "Fishing sound while the pole is equipped", function(checked)
+        settings.sound = checked
+        Changed()
+    end)
+    sound:SetPoint("TOPLEFT", right, ry - 22)
+    W.Tip(sound, "Sound effects loud so the splash is easy to hear; music, ambience and dialog off. "
+        .. "Your own sound settings come back when the pole comes off.")
+    -- (the two sliders' labels share a width, so the sliders line up)
+    local volumeLabel = W.Text(frame, "GameFontHighlightSmall", "Master volume")
+    volumeLabel:SetPoint("TOPLEFT", right, ry - 50)
+    volumeLabel:SetWidth(84)
+    volumeLabel:SetJustifyH("LEFT")
+    local volume
+    volume = W.Slider(frame, 180, 10, 100, 5, function(value)
+        volume.value:SetText(("%d%%"):format(value))
+        settings.masterVolume = value / 100
+        Changed()
+    end)
+    volume:SetPoint("LEFT", volumeLabel, "RIGHT", 10, 0)
+    W.Tip(volume, "How loud everything is while fishing, Keepnet's own alerts included.")
+    local splashLabel = W.Text(frame, "GameFontHighlightSmall", "Splash volume")
+    splashLabel:SetPoint("TOPLEFT", right, ry - 74)
+    splashLabel:SetWidth(84)
+    splashLabel:SetJustifyH("LEFT")
+    local splash
+    splash = W.Slider(frame, 180, 5, 100, 5, function(value)
+        splash.value:SetText(("%d%%"):format(value))
+        settings.splashVolume = value / 100
+        Changed()
+    end)
+    splash:SetPoint("LEFT", splashLabel, "RIGHT", 10, 0)
+    W.Tip(splash, "The game's sound effects while fishing, which is where the splash is. Keepnet's "
+        .. "alerts don't follow it. The game can't set one sound on its own, so spells and creatures "
+        .. "nearby follow it too.")
+
+    -- --------------------------------------------------------------- your own sounds
+    ry = ry - 106
     Heading(frame, "Your own sounds", right, ry)
     Note(frame, "1. Make the folder  Interface\\AddOns\\KeepnetSounds  in your game folder and put "
         .. ".ogg or .mp3 files in it.\n2. Restart the game (or log out and in): it only sees files that were there then.\n"
@@ -123,16 +163,16 @@ local function Build(frame)
         end
     end
     box = W.EditBox(frame, 230, Add)
-    box:SetPoint("TOPLEFT", right, ry - 92)
+    box:SetPoint("TOPLEFT", right, ry - 88)
     local add = W.Button(frame, "Add", 60, 20, Add)
     add:SetPoint("LEFT", box, "RIGHT", 6, 0)
-    addFeedback:SetPoint("TOPLEFT", right, ry - 116)
+    addFeedback:SetPoint("TOPLEFT", right, ry - 112)
     addFeedback:SetWidth(360)
     addFeedback:SetJustifyH("LEFT")
 
     local rows = {}
     for i = 1, FILE_ROWS do
-        local rowY = ry - 128 - i * 22
+        local rowY = ry - 124 - i * 22
         local row = {}
         row.name = W.Text(frame, "GameFontHighlightSmall")
         row.name:SetPoint("TOPLEFT", right, rowY - 3)
@@ -157,7 +197,7 @@ local function Build(frame)
         rows[i] = row
     end
     local more = W.Text(frame, "GameFontDisableSmall")
-    more:SetPoint("TOPLEFT", right, ry - 128 - (FILE_ROWS + 1) * 22)
+    more:SetPoint("TOPLEFT", right, ry - 124 - (FILE_ROWS + 1) * 22)
 
     return function()
         for _, option in ipairs(RARE_QUALITIES) do
@@ -173,6 +213,13 @@ local function Build(frame)
             local choice = settings.rareSounds[kind.key]
             pickers[kind.key]:Set(choice, Alerts.SoundName(choice))
         end
+        sound:SetChecked(settings.sound and true or false)
+        local percent = math.floor((settings.masterVolume or 1) * 100 + 0.5)
+        volume:Set(percent)
+        volume.value:SetText(("%d%%"):format(percent))
+        local splashPercent = math.floor((settings.splashVolume or 1) * 100 + 0.5)
+        splash:Set(splashPercent)
+        splash.value:SetText(("%d%%"):format(splashPercent))
         local files = Alerts.CustomFiles()
         for i, row in ipairs(rows) do
             local file = files[i]
@@ -199,4 +246,4 @@ local function Build(frame)
     end
 end
 
-UI.AddTab("alerts", "Alerts", Build)
+UI.AddTab("alerts", "Sound", Build)

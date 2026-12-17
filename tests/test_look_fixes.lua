@@ -36,7 +36,7 @@ function T.run(ns)
     ColorPickerFrame.info.cancelFunc()
     check(Close(got[1], 0.1) and Close(got[3], 0.3) and got[4] == true, "Cancel gives the old colour and says it is a cancel")
 
-    -- The Appearance tab's swatch
+    -- The Look tab's swatch
     ns.UI.Show("appearance")
     local swatch
     local snapshot = {}
@@ -49,7 +49,7 @@ function T.run(ns)
             if GameTooltip:GetText() == "Pick your own accent colour" then swatch = frame end
         end
     end
-    check(swatch ~= nil, "(the accent's swatch is on the Appearance tab)")
+    check(swatch ~= nil, "(the accent's swatch is on the Look tab)")
     if swatch then
         eq(settings.accentMode, "theme", "(the look's own accent)")
         local accent = { W.COLORS.accent[1], W.COLORS.accent[2], W.COLORS.accent[3] }

@@ -20,6 +20,17 @@ its file on CurseForge (`tools\release.py --upload`).
 - It starts empty each time the chat is hidden and clears when the chat comes back. In
   dungeons and boss fights the game hides message text from addons: such a message only says
   that it came.
+- **Changed: the window's tabs are sorted by what you do.** Nothing was taken away; settings
+  moved to where you would look for them:
+  - **Tackle** (was Gear & food): gear, fishing skill, food, other buff items, and now the
+    lure too: which one to use sits right above buying it from vendors.
+  - **Sound** (was Alerts): rare catches and their sounds, your own sound files, and now the
+    fishing sound and its two volumes (from Settings).
+  - **Screen** (new): what is on screen while you fish: hiding the game's interface and the
+    live panel's choices (both from Appearance), and the bobber mark (from Settings), whose
+    Height now has a row of its own with a line saying what the number means.
+  - **Look** (was Appearance): only how Keepnet looks, plus the minimap button.
+  - **Settings**: the keys, gold prices, sessions and new versions.
 
 ## 1.2.41
 

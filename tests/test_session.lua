@@ -342,7 +342,7 @@ function T.run(ns)
     end
     SlashCmdList.KEEPNET("")
     check(KeepnetWindow and KeepnetWindow:IsShown(), "/kn opens the window")
-    for _, tab in ipairs({ "session", "history", "zones", "gear", "alerts", "appearance", "settings" }) do
+    for _, tab in ipairs({ "session", "history", "zones", "gear", "alerts", "screen", "appearance", "chat", "settings" }) do
         ns.UI.Show(tab)
         ns.UI.Refresh()
         Poke()

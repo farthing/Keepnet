@@ -113,6 +113,17 @@ local function Create()
     end
 end
 
+-- The tabs in their order, and a tab's own frame once it is built (for the tests: what is on a
+-- tab has to fit inside the window)
+function UI.TabKeys()
+    local keys = {}
+    for i, key in ipairs(order) do keys[i] = key end
+    return keys
+end
+function UI.TabFrame(key)
+    return tabs[key] and tabs[key].frame
+end
+
 -- The window takes the size chosen for it on the Appearance tab
 function UI.ApplyScale()
     if not window then return end

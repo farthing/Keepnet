@@ -4,6 +4,21 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.42 (branch `chat-window`, NOT merged, NOT installed): the tabs regrouped by
+what the player does.** The owner: "re-optimize settings, appearence, alerts tabs. make what
+goes where better"; agreed on a side-by-side page. Keys stay (`gear`, `alerts`, `appearance`,
+`settings`; new `screen`), titles change: Tackle, Sound, Screen (new, UI\ScreenTab.lua), Look,
+Chat, Settings. Moves: lure choice Settings→Tackle (right column, above vendor buying); fishing
+sound + volumes Settings→Sound (own-sound rows 9→5, the rest named in one line); hide UI +
+live panel Appearance→Screen; bobber mark Settings→Screen (Height on its own row: slider,
+typed box, "marks up", a note); minimap button Settings→Look; Tackle's skill line lost its
+heading, the Other items note moved onto its heading's line (full text in the + tooltip).
+Nine tabs, 80 wide. New tests\test_layout.lua: nothing on any tab past the window's bottom
+or right edge (it found the old Settings tab's New versions note running past the bottom).
+All UNSEEN in the game. The listing's screenshots (alerts, appearance, settings) now show
+the old tabs: retake them before 1.2.42 goes up (blur the version).
+
+
 **2026-12-17: 1.2.42 on branch `chat-window`, the chat window. Tested offline only
 (`test_chat.lua`), UNSEEN in the game; NOT merged into main, NOT installed (the owner was
 testing 1.2.41: "let me test you changes first"), NOT uploaded.** The owner picked from a

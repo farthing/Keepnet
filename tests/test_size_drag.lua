@@ -1,6 +1,6 @@
 -- Every window's size by the mouse (1.2.38): the right button held on the window's own
 -- background and dragged. The main window and the live panel write the same setting as their
--- slider on the Appearance tab; the "Report a problem" window has a size of its own.
+-- slider on the Look tab; the "Report a problem" window has a size of its own.
 local T = {}
 
 -- (the pointer's place is in screen dots; the travel given here is in the interface's measure)
@@ -56,7 +56,7 @@ function T.run(ns)
     check(not W.Scaling(), "no sizing in combat")
     Stub.lockdown, Stub.mouseDown = false, false
 
-    -- The Appearance tab's slider shows the size the mouse gave
+    -- The Look tab's slider shows the size the mouse gave
     ns.UI.Show("appearance")
     RightDrag(window, W, 80, 0)
     eq(ns.settings.windowScale, 1, "back to 100% by the mouse")

@@ -1,4 +1,4 @@
--- The window has a size slider of its own on the Appearance tab, apart from the live panel's.
+-- The window has a size slider of its own on the Look tab, apart from the live panel's.
 local T = {}
 
 function T.run(ns)
@@ -6,7 +6,7 @@ function T.run(ns)
     ns.UI.Show("appearance")
     eq(KeepnetWindow:GetScale(), 1, "the window opens at its own size")
     local slider = ns.UI.scaleSlider
-    check(slider ~= nil, "the Appearance tab has the slider")
+    check(slider ~= nil, "the Look tab has the slider")
 
     ns.settings.windowScale = 1.25
     ns.UI.ApplyScale()

@@ -304,7 +304,7 @@ function HideUI.Toggle()
     if active then
         HideUI.Show()
     elseif not HideUI.Enabled() then
-        Util.Print("Choose what to hide first: /kn, Appearance tab.")
+        Util.Print("Choose what to hide first: /kn, Screen tab.")
     elseif not HideUI.Hide() then
         Util.Print("The interface can't be hidden in combat.")
     end

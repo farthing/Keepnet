@@ -60,14 +60,14 @@ function T.run(ns)
             end
         end
     end
-    for _, tab in ipairs({ "session", "history", "zones", "gear", "alerts", "appearance", "settings" }) do
+    for _, tab in ipairs({ "session", "history", "zones", "gear", "alerts", "screen", "appearance", "settings" }) do
         ns.UI.Show(tab)
         ns.UI.Refresh()
-        if tab == "settings" then
-            check(CountTemplate("UICheckButtonTemplate") >= 5, "Settings: the tick boxes are the game's")
-            check(CountTemplate("OptionsSliderTemplate") >= 2, "Settings: the sliders are the game's")
-            check(CountTemplate("WowStyle1DropdownTemplate") >= 2, "Settings: the drop-downs are the game's")
-            check(CountTemplate("UIPanelButtonTemplate") >= 2, "Settings: the buttons are the game's")
+        if tab == "screen" then -- (the most controls since 1.2.42; Settings until then)
+            check(CountTemplate("UICheckButtonTemplate") >= 5, "Screen: the tick boxes are the game's")
+            check(CountTemplate("OptionsSliderTemplate") >= 2, "Screen: the sliders are the game's")
+            check(CountTemplate("WowStyle1DropdownTemplate") >= 2, "Screen: the drop-downs are the game's")
+            check(CountTemplate("UIPanelButtonTemplate") >= 2, "Screen: the buttons are the game's")
         elseif tab == "history" then
             check(CountTemplate("InputBoxTemplate") >= 1, "History: the search box is the game's")
         end

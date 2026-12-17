@@ -48,6 +48,7 @@ UI\HistoryTab.lua
 UI\ZonesTab.lua
 UI\GearTab.lua
 UI\AlertsTab.lua
+UI\ScreenTab.lua
 UI\AppearanceTab.lua
 UI\LogWindow.lua
 UI\ChatTab.lua

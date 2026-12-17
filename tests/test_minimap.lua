@@ -198,8 +198,8 @@ function T.run(ns)
     eq(#button.__placed, placed, "a button in another addon's keeping is left where it was put")
     button:SetParent(Minimap)
 
-    -- Hidden and shown: the tick box on the Settings tab, and /kn minimap
-    ns.UI.Show("settings")
+    -- Hidden and shown: the tick box on the Look tab (Settings until 1.2.42), and /kn minimap
+    ns.UI.Show("appearance")
     local box = ns.SettingsChecks.minimap
     eq(box:GetChecked(), true, "the Settings tab shows the box ticked")
     box:SetChecked(false)
