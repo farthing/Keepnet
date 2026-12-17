@@ -122,7 +122,7 @@ function T.run(ns)
     for _, frame in ipairs(Stub.frames) do
         if frame.retroTab then tabs[#tabs + 1] = frame end
     end
-    eq(#tabs, 7, "seven tabs")
+    eq(#tabs, 8, "eight tabs (Chat since 1.2.42)")
     eq(tabs[1].selected, true, "the first is in front")
     eq(tabs[1].__height, 24, "and stands taller")
     eq(tabs[2].__height, 20, "than the others")

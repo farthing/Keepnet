@@ -73,7 +73,11 @@ local DEFAULTS = {
     minimapAngle = 190,   -- where on the minimap's edge it sits: degrees, 0 at the right, towards the top
     bobberMark = true,    -- a mark over the bobber while the line is out (UI\BobberMark.lua)
     bobberMarkSize = 1,   -- its size, 0.6 to 2
-    mealCue = true,       -- a sound and a panel line when the key's wait after a meal is over (Buffs.lua)
+    mealCue = true,
+    chatPlace = "panel",  -- where the chat shows while it is hidden: "panel", "window" or "off" (Chat.lua)
+    chatReply = true,     -- a click on a message opens a box to answer it
+    chatLines = 4,        -- how many messages show, 1 to 10
+    chatScale = 1,        -- the chat window's size, 0.7 to 1.5       -- a sound and a panel line when the key's wait after a meal is over (Buffs.lua)
     bobberMarkRise = 0,   -- how much higher (or, below 0, lower) it hangs than the default, -150 to 50
     bobberPulse = true,   -- the mark swells gently from 20 s of line, more as the end nears
 }
@@ -199,6 +203,13 @@ local function Fill(settings)
     -- What "all" keeps on screen while everything else is hidden: the same ticks and picks
     settings.keepParts = settings.keepParts or {}
     settings.keepFrames = settings.keepFrames or {}
+    -- The channels the chat window shows (Chat.lua, 1.2.42)
+    if ns.Chat then
+        settings.chatShow = settings.chatShow or {}
+        for key, on in pairs(ns.Chat.DefaultShow()) do
+            if settings.chatShow[key] == nil then settings.chatShow[key] = on end
+        end
+    end
     -- Names of the player's own sound files (see Alerts.lua)
     settings.customSounds = settings.customSounds or {}
     -- Which kinds of listed fishing rarities are announced (see Rares.lua)

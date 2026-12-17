@@ -4,7 +4,36 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**PLANNED, NOT BUILT (2026-12-17): a chat window for when the chat is hidden. Waits until the
+**2026-12-17: 1.2.42 on branch `chat-window`, the chat window. Tested offline only
+(`test_chat.lua`), UNSEEN in the game; NOT merged into main, NOT installed (the owner was
+testing 1.2.41: "let me test you changes first"), NOT uploaded.** The owner picked from a
+mock-up page: "I like both B and C, but also the optional. Only with C, don't cut them off,
+text wrap?", then "maybe make a whole new tab/scection for chat?"
+- **What it is.** `Chat.lua` hears the ticked channels (`chatShow`) only while
+  `HideUI.ChatHidden()` and the pole is on; lines start empty each hide, clear when the chat
+  comes back, the pole comes off, or the x is clicked. Nothing of the text goes to the log.
+  `UI\ChatBox.lua` shows them: `chatPlace` "panel" (C, default: a strip that is the live
+  panel's child, anchored to its top, as wide as it) or "window" (B, `KeepnetChat`, left-drag
+  moves, right-drag sizes `chatScale`, place in `chatPos`; under WorldFrame while the root is
+  hidden, in UIParent ignoring its alpha while the root is see-through, like the live panel).
+  `chatLines` 1-10 (default 4). Rows are buttons; with `chatReply` a click opens Keepnet's own
+  edit box under the lines: Enter sends (whisper: `C_ChatInfo.SendChatMessage(text, "WHISPER",
+  nil, name)` with realm; Battle.net: `C_BattleNet.SendWhisper(bnID, text)`; channels:
+  their chat type), Escape closes; afterwards `ChatFrameUtil.SetLastTellTarget`. A refused
+  send adds a grey line. Secret text or sender: "someone whispers: (text hidden by the game)",
+  not answerable. The old "Whisper from X" panel line stays for when the window doesn't show
+  that kind.
+- **`UI\ChatTab.lua`**, between Appearance and Settings: where, the answering tick, messages
+  shown, "Show a placeholder to place it" (not saved; three made-up lines), "Put the window
+  back", and eight channel ticks. Tab buttons are now as wide as eight fit (91 instead of 100).
+- **Not known until seen in the game:** whether the edit box takes the keyboard with the
+  interface hidden by the game's switch; whether `SendChatMessage` from it is allowed there;
+  how a Battle.net name shows; the strip's look above the panel in each look; the wrap height
+  (`GetStringHeight` with a set width).
+- **To merge:** after the owner's word on 1.2.41, `git checkout main && git merge chat-window`
+  (main may have moved: the version line and CHANGELOG/DEVLOG heads will conflict).
+
+**(The plan, as it was written before building.) PLANNED, NOT BUILT (2026-12-17): a chat window for when the chat is hidden. Waits until the
 owner has tested 1.2.41 ("let me test you changes first").** The owner: "are we able to add
 some sort of popup window. if someone hides all chat. but maybe wants whispers/blizzard
 whispers/guild chat to pop up without having the full chat window open", then his design:

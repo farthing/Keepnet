@@ -271,6 +271,12 @@ function Methods:IsShown() return self.__shown end
 function Methods:IsVisible() return Stub.visible(self) end
 function Methods:SetText(text) self.__text = text end
 function Methods:GetText() return self.__text end
+-- A text's height when it wraps: 12 a line, about 6 wide a letter (colour codes not counted)
+function Methods:GetStringHeight()
+    local plain = tostring(self.__text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    local perLine = math.max(1, math.floor((self.__width or 200) / 6))
+    return 12 * math.max(1, math.ceil(#plain / perLine))
+end
 function Methods:GetStringWidth() return #tostring(self.__text or "") * 6 end
 function Methods:SetAttribute(key, value)
     -- A protected button can't be rewritten in combat
@@ -645,6 +651,25 @@ function C_ChatInfo.RegisterAddonMessagePrefix(prefix)
     return true
 end
 function C_ChatInfo.InChatMessagingLockdown() return Stub.chatLocked end
+-- Chat the player sends (the chat window's answers, 1.2.42): { text, kind, target }
+Stub.said = {}
+function C_ChatInfo.SendChatMessage(text, kind, _, target)
+    if Stub.sayFails then error("refused") end
+    Stub.said[#Stub.said + 1] = { text = text, kind = kind, target = target }
+end
+C_BattleNet = {}
+function C_BattleNet.SendWhisper(id, text)
+    Stub.said[#Stub.said + 1] = { text = text, kind = "BN_WHISPER", target = id }
+end
+-- "Name-Realm" -> "Name" (the game leaves the realm off for the player's own)
+function Ambiguate(name) return (tostring(name):gsub("%-.*$", "")) end
+-- Who a GUID is: Stub.players[guid] = class file name
+Stub.players = { ["Player-1-0001"] = "MAGE" }
+function GetPlayerInfoByGUID(guid)
+    local class = Stub.players[guid]
+    if not class then return nil end
+    return "Mage", class
+end
 function C_ChatInfo.SendAddonMessage(prefix, text, kind, target)
     if type(prefix) ~= "string" or #prefix > 16 then error("bad addon message prefix") end
     if type(text) ~= "string" or #text > 255 then error("bad addon message") end

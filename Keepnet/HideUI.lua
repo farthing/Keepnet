@@ -156,6 +156,23 @@ local function ChatKept()
     return rootFaded and ns.settings.keepParts.chat and true or false
 end
 
+-- Whether the game's chat can't be seen because of Keepnet (the chat window of Chat.lua shows
+-- then, 1.2.42)
+function HideUI.ChatHidden()
+    if not active then return false end
+    if hiddenAll then return not ChatKept() end
+    return ns.settings.hideParts.chat and true or false
+end
+
+-- How the interface's root is gone: "hidden" (the game's switch: only what is under the world
+-- frame shows), "faded" (see-through, kept frames ignore it) or nil (there, or only parts faded)
+function HideUI.Root()
+    if not active then return nil end
+    if rootHidden then return "hidden" end
+    if rootFaded then return "faded" end
+    return nil
+end
+
 local function Fade()
     for _, frame in ipairs(HideUI.Targets()) do
         if faded[frame] == nil then
@@ -380,7 +397,9 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         -- "This item will bind to you": the question can't be seen, and a catch is wanted
         if hiddenAll and ConfirmLootSlot then pcall(ConfirmLootSlot, arg1) end
     elseif event == "CHAT_MSG_WHISPER" or event == "CHAT_MSG_BN_WHISPER" then
-        if (hiddenAll and not ChatKept()) or (not hiddenAll and ns.settings.hideParts.chat) then
+        -- (not when the chat window shows whispers of that kind itself, 1.2.42)
+        local own = ns.Chat and ns.Chat.Shows(event == "CHAT_MSG_WHISPER" and "whisper" or "bnet")
+        if HideUI.ChatHidden() and not own then
             local from = (type(arg2) == "string" and not Util.Hidden(arg2)) and arg2:match("^([^-]+)") or "someone"
             Notice("Whisper from " .. from, true)
         end

@@ -3,6 +3,24 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.42
+
+- **New: chat while the game's chat is hidden** (a new Chat tab). When Keepnet hides the
+  interface while you fish, the channels you tick still show: whispers, Battle.net whispers
+  and guild by default; officer, party, raid, instance and say/yell as well if you want them.
+  Your own whispers back show too.
+- Pick where: **above the live panel**, fixed to it, or **in a window of its own** that you
+  drag with the left button and size with the right. Long messages wrap; nothing is cut off.
+  "Messages shown" sets how many (1 to 10).
+- **Answer without bringing the chat back:** click a message and a small box opens. Enter
+  sends it the way the message came (to the person, or into the guild, party or raid); Escape
+  closes. It can be switched off.
+- "Show a placeholder to place it" shows three made-up messages, so you can put it where you
+  want before anyone writes.
+- It starts empty each time the chat is hidden and clears when the chat comes back. In
+  dungeons and boss fights the game hides message text from addons: such a message only says
+  that it came.
+
 ## 1.2.41
 
 - **Fixed: the fishing key sometimes didn't eat when your food had run out.** Any other buff

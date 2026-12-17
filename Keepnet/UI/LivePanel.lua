@@ -1257,6 +1257,11 @@ function LivePanel.Stay(on)
     end
 end
 
+-- The panel's frame, or nil before it is first shown (the chat strip hangs from it)
+function LivePanel.Frame()
+    return panel
+end
+
 -- Shows a line on the panel for a few seconds
 function LivePanel.Notice(text, seconds, highlight)
     notice.text, notice.expires, notice.highlight = text, GetTime() + (seconds or NOTICE_SECONDS), highlight or false

@@ -102,8 +102,11 @@ local function Create()
             -- Side by side, each as wide as its name
             x = button:Place(window, previous and x or ns.Retro.PAGE_SIDE + 2)
         else
+            -- (as wide as they all fit: 100 with seven, less since the Chat tab made eight)
+            local step = math.min(104, math.floor((UI.WIDTH - 2 * UI.LEFT + 4) / #order))
+            button:SetWidth(step - 4)
             button:SetPoint("TOPLEFT", x, -34)
-            x = x + 104
+            x = x + step
         end
         tab.button = button
         previous = button
