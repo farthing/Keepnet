@@ -4,6 +4,29 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17: 1.2.41, the key eats when the meal has run out. Tested offline only, UNSEEN in
+the game by me; dev copy installed; NOT uploaded to CurseForge (waits for the owner).** The
+owner: "keepnet, is not always eating food when there is space." (My reading of "when there is
+space": when the food buff is gone. Not confirmed.)
+- **What the saved data showed.** Farthing Coborn, food Specific = Filet of Redgill, learned
+  buff 1249521. On 12-15 a re-eat worked (buff gone 18:09:45, eaten 18:09:48). On 12-16 at
+  14:48:22 food was switched back on and the key cast about ten times in two minutes with
+  "food 0" in the bonus lines and never ate. Redgill was in the bags (DataStore). The 12-17
+  session (15:30 to 16:06) has no casts in the log, so it shows nothing.
+- **The cause found in the code (offline test reproduces it, NOT proven to be the owner's
+  case).** The key needed `not FedNow()`, and `FedNow` counted EVERY buff whose tooltip mentions
+  Fishing and isn't another item's learned buff. The panel only asked `IsOn(food)`, so it said
+  "next press" while the key cast. Which buff on his character did it is not known.
+- **The fix.** `FedBy` counts only the learned buff of a fishing food, or an unclaimed buff
+  named Well Fed (English, like the rest). `Buffs.Fed(food)` is the one check, used by the key
+  and the panel. The key now writes a log line each time its food reason changes ("Food: fed
+  (X), not eating Y", "Food: eating Y", "Food: Y not eaten: none in the bags / on cooldown /
+  left alone ..."). If it happens again, the report names the buff or the reason.
+- **Price of the change:** an unlearned fishing-food buff that is NOT called Well Fed (none
+  known on this client) no longer stops a second meal; one food could be wasted.
+- **To see in the game:** with the food buff gone, the first press eats, the panel's "next
+  press" and the key agree, and the saved log (KeepnetDB, after a logout) has the "Food:" lines.
+
 **2026-12-16: 1.2.40, the live panel can be dragged again in the keep mode. Tested offline
 only, UNSEEN in the game by me; dev copy installed; UPLOADED to CurseForge the same day on the
 owner's "go ahead and update curse" (see PUBLISHING.md "1.2.40"; next upload `--since

@@ -238,15 +238,20 @@ function Buffs.IsOn(itemID)
     return false
 end
 
--- Whether a food buff is on: any Fishing buff that isn't known to come from one of the
--- other items
-local function FedNow()
+-- The buff that says a fishing meal is on, or nil: the learned buff of a fishing food, or a
+-- Fishing buff called Well Fed that no item has claimed (a meal eaten by hand). Until 1.2.41
+-- every Fishing buff that wasn't another item's counted, so any buff that merely mentions
+-- Fishing kept the key from eating while the live panel said "next press".
+local function FedBy()
     for _, buff in ipairs(Auras()) do
         local owner = OwnerOf(buff.spellID)
-        local info = owner and Describe(owner)
-        if not owner or (info and info.food) then return true end
+        if owner then
+            local info = Describe(owner)
+            if info and info.food then return buff end
+        elseif buff.name and buff.name:lower():find("well fed", 1, true) then
+            return buff
+        end
     end
-    return false
 end
 
 local function OnCooldown(itemID)
@@ -268,16 +273,31 @@ function Buffs.Waiting()
     return GetTime() < waitUntil
 end
 
+-- true, or false and why not
 local function Ready(itemID)
-    if not Util.Owns(itemID) or OnCooldown(itemID) then return false end
-    if (skipUntil[itemID] or 0) > GetTime() then return false end
+    if not Util.Owns(itemID) then return false, "none in the bags" end
+    if OnCooldown(itemID) then return false, "on cooldown" end
+    if (skipUntil[itemID] or 0) > GetTime() then return false, "left alone for a minute after failed uses" end
     if (tries[itemID] or 0) >= MAX_TRIES then
         tries[itemID] = 0
         skipUntil[itemID] = GetTime() + RETRY_SECONDS
         Util.Print((Util.ItemInfo(itemID) or "That item") .. " couldn't be used. Leaving it for a minute.")
-        return false
+        return false, "left alone for a minute after failed uses"
     end
     return true
+end
+
+local function ItemName(itemID)
+    return Util.ItemInfo(itemID) or ("item " .. tostring(itemID))
+end
+
+-- The log gets one line each time the key's reason about food changes, so a player's report
+-- says why a meal was or wasn't eaten (until 1.2.41 it said nothing about food at all).
+local foodNote
+local function NoteFood(text)
+    if text == foodNote then return end
+    foodNote = text
+    if text then ns.Log("Food: " .. text) end
 end
 
 -- The food the key would eat: the best in the bags, or the chosen one; nil when food is off
@@ -291,21 +311,34 @@ function Buffs.Food()
     end
 end
 
-local function FoodChoice()
-    local settings = ns.settings
-    if settings.foodMode == "auto" then
-        return Buffs.BestFood()
-    elseif settings.foodMode == "specific" and settings.foodItem and Util.ItemCount(settings.foodItem) > 0 then
-        return settings.foodItem
-    end
+-- Whether the character is fed for the key's purpose: the food's own buff, or another fishing
+-- meal. Returns the name of what counts, or nil. The live panel asks this too, so the panel
+-- and the key can't disagree.
+function Buffs.Fed(food)
+    if food and Buffs.IsOn(food) then return ItemName(food) end
+    local buff = FedBy()
+    return buff and buff.name or nil
 end
 
 -- The item this key press should use instead of casting, or nil
 function Buffs.ToUse()
     if Buffs.Waiting() then return nil end
-    local food = FoodChoice()
-    if food and not FedNow() and not Buffs.IsOn(food) and Ready(food) then
-        return food
+    local food = Buffs.Food()
+    if not food then
+        local mode = ns.settings.foodMode
+        NoteFood((mode == "auto" or mode == "specific") and "none in the bags" or nil)
+    else
+        local fed = Buffs.Fed(food)
+        if fed then
+            NoteFood("fed (" .. fed .. "), not eating " .. ItemName(food))
+        else
+            local ready, why = Ready(food)
+            if ready then
+                NoteFood("eating " .. ItemName(food))
+                return food
+            end
+            NoteFood(ItemName(food) .. " not eaten: " .. why)
+        end
     end
     for _, itemID in ipairs(ns.settings.extraItems or {}) do
         if not Buffs.IsOn(itemID) and Ready(itemID) then

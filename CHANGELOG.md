@@ -3,6 +3,15 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.41
+
+- **Fixed: the fishing key sometimes didn't eat when your food had run out.** Any other buff
+  that mentions Fishing counted as "fed" for the key, while the live panel said the next press
+  would eat. Now only a fishing meal counts: your food's own buff, or a Well Fed from another
+  fishing food. The panel and the key now use the same check, so they can't disagree again.
+- Keepnet's log (kept in its saved data) now says why the key ate or didn't: fed, none in the bags, or left
+  alone after a failed use.
+
 ## 1.2.40
 
 - **Fixed: the live panel could not be moved or sized while the interface was hidden with

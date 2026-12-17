@@ -100,6 +100,32 @@ function T.run(ns)
     Buffs.SetFood(5476)
     eq(Stub.press(KEY), "cast", "specific food, still fed: casts")
     Stub.reel(nil)
+
+    -- 1.2.41: a buff that mentions Fishing but is no meal (no item of ours, not Well Fed) must
+    -- not stop the key eating. Before, any such buff counted as "fed" for the key while the
+    -- panel said "next press", and the key never ate while it was on.
+    Stub.addAura(9901, "Angler's Calm", 3600, "Calm waters make fishing a pleasure.")
+    Stub.advance(15 * 60)
+    ns.LogClear()
+    KeepnetPanel:GetScript("OnUpdate")(KeepnetPanel, 1.5)
+    check(KeepnetPanel.kit.foodText:GetText():find("next press", 1, true), "the panel says the next press eats")
+    eq(Stub.press(KEY), "use:5476", "the meal ran out, another Fishing buff is on: the key still eats")
+    Stub.advance(11)
+    check(ns.LogText():find("Food: eating Fillet of Frenzy", 1, true), "the meal is written to the log")
+    eq(Stub.press(KEY), "cast", "fed again: casts")
+    Stub.reel(nil)
+    check(ns.LogText():find("Food: fed", 1, true), "why the key didn't eat is written to the log")
+
+    -- An unlearned Well Fed (another fishing food eaten by hand) still counts as fed
+    ns.db.buffOf[5476] = nil
+    Stub.removeAura(5005)
+    Stub.addAura(5099, "Well Fed", 900, "Fishing skill increased by 7.")
+    Stub.advance(2)
+    eq(Stub.press(KEY), "cast", "Well Fed from another fishing food: no second meal")
+    Stub.reel(nil)
+    Stub.removeAura(5099)
+    Stub.removeAura(9901)
+    ns.db.buffOf[5476] = 5005
     ns.settings.foodMode = "off"
 
     -- ------------------------------------------------------------------ other items

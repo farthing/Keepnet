@@ -196,7 +196,7 @@ local function RefreshKit()
         kit.foodText:SetText("Food: |cff" .. ns.Tone("none") .. "none in your bags|r")
     elseif Buffs.Waiting() then
         kit.foodText:SetText("Food: " .. ItemName(food) .. "  |cff" .. ns.Tone("some") .. "eating|r")
-    elseif Buffs.IsOn(food) then
+    elseif Buffs.Fed(food) then
         kit.foodText:SetText("Food: " .. ItemName(food) .. "  |cff" .. ns.Tone("ok") .. "fed|r")
     else
         kit.foodText:SetText("Food: " .. ItemName(food) .. "  |cff9d9d9dnext press|r")
