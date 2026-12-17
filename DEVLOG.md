@@ -78,7 +78,14 @@ owner's 18:01 session that day still ran 1.2.40 (no /reload after the install).
 points (-150 to +50); the owner, after trying it: "the height numbers seem arbitrary. need
 explanation." Now `bobberMarkHeight` in heights of the mark itself (62 points in its own scale,
 ring and arrow), -4 to +1 in quarters, shown as "normal" / "0.5 lower" / "1 higher", with a
-tooltip saying what a mark is and why it floats; `bobberMarkRise` is cleared at login.** The owner: "the lure mark feels like it is now waaayyy to high above
+tooltip saying what a mark is and why it floats; `bobberMarkRise` is cleared at login.
+Then the owner: "1.75 lower and the mark was right on the bobber. let's call that 0 ... only
+allow about the same up", and "make the height value manually entertable". Now
+`bobberMarkLift`, 0 to 2 (0 = the old -1.75, 2 = about the old default), slider plus a typed
+box (any value, comma or point). The plate's height goes in the saved log whenever it changes
+("Bobber mark: nameplate N high (nameplateSize S)"): the owner's nameplateSize is 3, so 0 may
+sit low on default-size plates. If so, the 0 should follow the plate's height; read the log
+lines first.** The owner: "the lure mark feels like it is now waaayyy to high above
 the lure, i had an addon called leur or something installed and used for a while and that
 changed it" (Lueur 2.2.1, still in AddOns: enabled on Halroy-Emberbraid and Scort-Anglegrind,
 disabled on the other four).

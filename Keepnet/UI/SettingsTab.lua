@@ -436,24 +436,51 @@ local function Build(frame)
     riseLabel:SetPoint("TOPLEFT", right + 196, ry - 104)
     -- In heights of the mark itself (the owner: "the height numbers seem arbitrary"), so the
     -- words say how far it moves next to its own size
-    local markRise
-    markRise = W.Slider(frame, 90, -4, 1, 0.25, function(value)
-        markRise.value:SetText(Mark.HeightWords(value))
-        settings.bobberMarkHeight = value
+    -- (and a box to type it in, the owner: "make the height value manually entertable"; it takes
+    -- the place of the slider's own words, as the row has no room for both)
+    local markRise, liftBox
+    local function ShowLift(value)
+        if liftBox and not (liftBox.HasFocus and liftBox:HasFocus()) then
+            liftBox:SetText(Mark.HeightWords(value) == "0" and "0" or Mark.HeightWords(value):gsub(" up$", ""))
+        end
+    end
+    markRise = W.Slider(frame, 70, 0, Mark.MOST_LIFT, 0.25, function(value)
+        settings.bobberMarkLift = value
+        ShowLift(value)
         Changed()
     end)
     markRise:SetPoint("TOPLEFT", right + 238, ry - 104)
-    markRise:SetScript("OnEnter", function(self)
+    markRise.value:Hide()
+    -- Any number from 0 to 2, not only quarters; a comma counts as the point ("1,5")
+    local function TakeLift(text)
+        local number = tonumber((tostring(text or ""):gsub(",", ".")))
+        if number then
+            number = math.max(0, math.min(Mark.MOST_LIFT, math.floor(number * 100 + 0.5) / 100))
+            settings.bobberMarkLift = number
+            markRise:Set(number)
+            Changed()
+        end
+        if liftBox then liftBox:ClearFocus() end
+        ShowLift(settings.bobberMarkLift or 0)
+    end
+    liftBox = W.EditBox(frame, 40, TakeLift)
+    liftBox:SetPoint("LEFT", markRise, "RIGHT", 6, 0)
+    liftBox:SetMaxLetters(4)
+    liftBox:SetScript("OnEditFocusLost", function(self) ShowLift(settings.bobberMarkLift or 0) end)
+    local function LiftTip(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText("How high the mark hangs over the bobber", 1, 1, 1)
-        GameTooltip:AddLine("Counted in marks: \"1 lower\" moves it down by its own height, \"0.5 lower\" by half. "
-            .. "It hangs from the top of the bobber's nameplate, so a larger nameplate size in the game's options "
-            .. "(or one another addon set) lifts it: lower it until it sits just above the bobber. It moves as "
-            .. "you drag, so cast and adjust.", 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine("0 puts it right on the bobber. Counted in marks: \"1 up\" lifts it by its own height, "
+            .. "\"0.5 up\" by half, up to 2. It hangs from the bobber's nameplate, so the game's nameplate size "
+            .. "can move it too. It moves as you drag, so cast and adjust. Or type a number in the box "
+            .. "and press Enter.", 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
-    end)
-    markRise:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    ns.SettingsBobber = { check = bobber, size = markSize, rise = markRise, ring = ringSwatch, arrow = arrowSwatch,
+    end
+    for _, control in ipairs({ markRise, liftBox }) do
+        control:SetScript("OnEnter", LiftTip)
+        control:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+    ns.SettingsBobber = { check = bobber, size = markSize, rise = markRise, liftBox = liftBox, ring = ringSwatch, arrow = arrowSwatch,
         palette = palette, stops = stops, pulse = pulse } -- (for the tests)
 
     -- ------------------------------------------------------------------ new versions
@@ -539,8 +566,8 @@ local function Build(frame)
         local markPercent = math.floor((settings.bobberMarkSize or 1) * 100 + 0.5)
         markSize:Set(markPercent)
         markSize.value:SetText(("%d%%"):format(markPercent))
-        markRise:Set(settings.bobberMarkHeight or 0)
-        markRise.value:SetText(Mark.HeightWords(settings.bobberMarkHeight))
+        markRise:Set(settings.bobberMarkLift or 0)
+        ShowLift(settings.bobberMarkLift or 0)
         local colours = Mark.Colours()
         ringSwatch.color:SetColorTexture(colours.ring[1], colours.ring[2], colours.ring[3], 1)
         arrowSwatch.color:SetColorTexture(colours.arrow[1], colours.arrow[2], colours.arrow[3], 1)

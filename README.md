@@ -252,9 +252,9 @@ needed. `sounds-local\` is never committed.
 - An item that can't be used (or a lure that won't go on) is tried twice, then the key casts
   anyway.
 
-- **The bobber mark floats too high (or too low)?** Settings tab, Bobber mark, **Height**. It
-  counts in marks: "1 lower" moves the mark down by its own height, "0.5 lower" by half, up to
-  4 lower or 1 higher. It moves as you drag, so cast and adjust. The mark hangs from the top of the
+- **The bobber mark too high or too low?** Settings tab, Bobber mark, **Height**. 0 puts it
+  right on the bobber; it counts up in marks: 1 lifts the mark by its own height, 0.5 by half,
+  up to 2. Drag the slider or type a number in the box beside it; cast and adjust. The mark hangs from the top of the
   bobber's nameplate, and the game's nameplate size (Larger Nameplates, or an addon that
   changed it) moves that top. `/kn bobber` with the line out prints the nameplate's height.
 
