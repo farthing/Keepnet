@@ -28,6 +28,14 @@ local RISE = 6                -- above the nameplate's top (20 until 1.2.6, to c
 local BOB, BOB_SECONDS = 4, 1.4
 local CHECK_SECONDS = 0.25    -- how often to look again while the line is out
 
+-- The height setting in words: "normal", "0.5 lower", "1.25 higher" (in marks)
+function BobberMark.HeightWords(value)
+    value = tonumber(value) or 0
+    if value == 0 then return "normal" end
+    local amount = ("%.2f"):format(math.abs(value)):gsub("0+$", ""):gsub("%.$", "")
+    return amount .. (value < 0 and " lower" or " higher")
+end
+
 -- { name, the least it must be, what to set } (see SoftTarget.lua)
 -- SoftTargetInteract 3: the interact target is picked for mouse and keyboard as well as gamepad.
 -- Arc 2 and range 30: the bobber counts wherever it lands within cast range.
@@ -315,7 +323,9 @@ local function Refresh()
     local plate = BobberMark.IsBobberTarget() and BobberMark.Plate()
     if not plate then return HideMark() end
     -- (the player's height setting moves it up or down from there, 1.2.41)
-    local rise = RISE + ((ns.settings and tonumber(ns.settings.bobberMarkRise)) or 0)
+    -- (in heights of the mark itself, so "1 lower" is one mark lower at any size: the offset is
+    -- in the mark's own scale)
+    local rise = RISE + ((ns.settings and tonumber(ns.settings.bobberMarkHeight)) or 0) * (SIZE + 18)
     if plate ~= pinned or rise ~= pinnedRise then
         mark:ClearAllPoints()
         -- The game may refuse an anchor to a plate it keeps to itself
@@ -401,7 +411,7 @@ function BobberMark.Report()
         local okHeight, height = pcall(found.GetHeight, found)
         Add(("  its height: %s, the game's nameplateSize %s and nameplateStyle %s, the mark's height setting %s"):format(
             okHeight and Say(height) or "unknown", Say(Util.GetCVar("nameplateSize")), Say(Util.GetCVar("nameplateStyle")),
-            Say(ns.settings and ns.settings.bobberMarkRise)))
+            Say(ns.settings and ns.settings.bobberMarkHeight)))
         local okShown, shown = pcall(found.IsVisible, found)
         Add(("  visible: %s"):format(okShown and Say(shown) or "unknown"))
     end

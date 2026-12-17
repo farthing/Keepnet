@@ -434,16 +434,22 @@ local function Build(frame)
     -- far above the bobber on one setup and right on it on another. Below 0 lowers it.
     local riseLabel = W.Text(frame, "GameFontHighlightSmall", "Height")
     riseLabel:SetPoint("TOPLEFT", right + 196, ry - 104)
+    -- In heights of the mark itself (the owner: "the height numbers seem arbitrary"), so the
+    -- words say how far it moves next to its own size
     local markRise
-    markRise = W.Slider(frame, 90, -150, 50, 5, function(value)
-        markRise.value:SetText(("%+d"):format(value))
-        settings.bobberMarkRise = value
+    markRise = W.Slider(frame, 90, -4, 1, 0.25, function(value)
+        markRise.value:SetText(Mark.HeightWords(value))
+        settings.bobberMarkHeight = value
         Changed()
     end)
     markRise:SetPoint("TOPLEFT", right + 238, ry - 104)
     markRise:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:SetText("How high the mark hangs over the bobber. Lower it if it floats too high.", 1, 1, 1, 1, true)
+        GameTooltip:SetText("How high the mark hangs over the bobber", 1, 1, 1)
+        GameTooltip:AddLine("Counted in marks: \"1 lower\" moves it down by its own height, \"0.5 lower\" by half. "
+            .. "It hangs from the top of the bobber's nameplate, so a larger nameplate size in the game's options "
+            .. "(or one another addon set) lifts it: lower it until it sits just above the bobber. It moves as "
+            .. "you drag, so cast and adjust.", 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
     end)
     markRise:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -533,8 +539,8 @@ local function Build(frame)
         local markPercent = math.floor((settings.bobberMarkSize or 1) * 100 + 0.5)
         markSize:Set(markPercent)
         markSize.value:SetText(("%d%%"):format(markPercent))
-        markRise:Set(settings.bobberMarkRise or 0)
-        markRise.value:SetText(("%+d"):format(settings.bobberMarkRise or 0))
+        markRise:Set(settings.bobberMarkHeight or 0)
+        markRise.value:SetText(Mark.HeightWords(settings.bobberMarkHeight))
         local colours = Mark.Colours()
         ringSwatch.color:SetColorTexture(colours.ring[1], colours.ring[2], colours.ring[3], 1)
         arrowSwatch.color:SetColorTexture(colours.arrow[1], colours.arrow[2], colours.arrow[3], 1)
