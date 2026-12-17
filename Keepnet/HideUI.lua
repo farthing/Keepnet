@@ -13,9 +13,10 @@
 --            the kept frames are told to ignore that (SetIgnoreParentAlpha); so is the live
 --            panel, which stays inside the interface in this case. Keeping chosen
 --            frames while the rest fades is what DynamicCam offers its users (see CREDITS.md;
---            its code was not read for this). Two costs: what is see-through still takes the
---            mouse, and a piece of another addon that already ignores its parent's alpha
---            stays on screen.
+--            its code was not read for this). What is see-through still takes the mouse.
+--            Two leaks are closed (1.2.41): the minimap draws its marks over its own alpha,
+--            so it is hidden outright (MinimapOff); and another addon's frame that ignores
+--            its parent's alpha is found and made see-through itself (Hush).
 --   "parts"  Only the ticked parts go (action bars, unit frames, buffs, minimap, chat, quest
 --            tracker), plus anything the player has picked with the mouse. The parts are made
 --            see-through, not removed: the game forbids removing many of them in combat. A part
@@ -98,6 +99,10 @@ local rootFaded = false   --   the root made see-through, the kept frames except
 local rootAlpha           -- the alpha the root had
 local kept = {}           -- frame -> whether it ignored its parent's alpha before we asked
 local faded = {}          -- frame -> the alpha it had, for "parts"
+local minimapOff = {}     -- the minimap's frames hidden outright (see MinimapOff)
+local hushed = {}         -- frame -> the alpha it had: other addons' frames that ignore the
+                          -- see-through root (see Hush)
+local ticks = 0           -- looks taken on the reapply ticker, for the slower search in Hush
 local reapply
 local ShowAgain
 
@@ -173,7 +178,89 @@ function HideUI.Root()
     return nil
 end
 
+-- The minimap draws its marks (quest and gathering pins, other addons' icons on it) over its own
+-- alpha: made see-through, the map goes and its marks stay on screen (the owner, 1.2.41: "i am
+-- now noticing icons from the minimap being visible. without the map ... i don't want the map,
+-- and i don't want the marks"). So when it is to go, it is hidden outright as well, which the
+-- game allows out of combat; it comes back with the interface. Only what was showing is hidden,
+-- so a minimap another addon or the player had hidden stays as it was.
+local function MinimapOff()
+    if InCombatLockdown() then return end
+    for _, name in ipairs({ "MinimapCluster", "Minimap" }) do
+        local frame = _G[name]
+        if frame and frame.IsShown and frame:IsShown() and pcall(frame.Hide, frame) then
+            minimapOff[frame] = true
+        end
+    end
+end
+
+local function MinimapOn()
+    for frame in pairs(minimapOff) do
+        if pcall(frame.Show, frame) then minimapOff[frame] = nil end
+    end
+end
+
+-- Keepnet's own frames: named "Keepnet...", or marked (an unnamed one, such as the click catcher
+-- of a list opened from the live panel)
+local function Own(frame)
+    if frame.keepnetOwn then return true end
+    local name = frame.GetName and frame:GetName()
+    return type(name) == "string" and name:find("^Keepnet") ~= nil
+end
+
+-- A frame another addon told to ignore its parent's alpha stays on screen over a see-through
+-- parent: a bar, an icon, a timer left floating over the game, the very thing Keepnet was made
+-- not to leave behind (the owner, 1.2.41: "every other addon has something that showed ... i
+-- do NOT want to be that"). Such frames under what is to go are found and made see-through
+-- themselves, and put back with the interface. What the player keeps, and Keepnet's own, are
+-- left alone, with everything under them. The search runs at the hide and every few seconds
+-- after (a window opened later); it goes a few levels deep, which is where addons put such
+-- frames, and stops at a few thousand.
+local HUSH_DEPTH, HUSH_MOST, HUSH_EVERY = 8, 6000, 10
+local function Hush(roots)
+    local seen = 0
+    local function Walk(frame, depth)
+        if depth > HUSH_DEPTH or seen > HUSH_MOST or not frame.GetChildren then return end
+        for _, child in ipairs({ frame:GetChildren() }) do
+            seen = seen + 1
+            if kept[child] == nil and not Own(child) then
+                if hushed[child] == nil and child.IsIgnoringParentAlpha and child:IsIgnoringParentAlpha() then
+                    hushed[child] = child:GetAlpha() or 1
+                end
+                if hushed[child] ~= nil and child:GetAlpha() ~= 0 then child:SetAlpha(0) end
+                Walk(child, depth + 1)
+            end
+        end
+    end
+    for _, root in ipairs(roots) do
+        if hushed[root] ~= nil and root:GetAlpha() ~= 0 then root:SetAlpha(0) end
+        Walk(root, 1)
+    end
+end
+
+local function Unhush()
+    for frame, alpha in pairs(hushed) do
+        pcall(frame.SetAlpha, frame, alpha)
+    end
+    hushed = {}
+    ticks = 0
+end
+
+-- Every look on the ticker puts back the hushed alpha; every HUSH_EVERY-th also searches again
+local function HushNow(roots)
+    ticks = ticks + 1
+    if ticks == 1 or ticks % HUSH_EVERY == 0 then
+        Hush(roots)
+    else
+        for frame in pairs(hushed) do
+            if frame:GetAlpha() ~= 0 then frame:SetAlpha(0) end
+        end
+    end
+end
+
 local function Fade()
+    if ns.settings.hideParts.minimap then MinimapOff() end
+    HushNow(HideUI.Targets())
     for _, frame in ipairs(HideUI.Targets()) do
         if faded[frame] == nil then
             faded[frame] = frame:GetAlpha() or 1
@@ -200,6 +287,8 @@ local function Keep()
         end
     end
     if UIParent:GetAlpha() ~= 0 then UIParent:SetAlpha(0) end
+    if not ns.settings.keepParts.minimap then MinimapOff() end
+    HushNow({ UIParent })
 end
 
 local function Unkeep()
@@ -278,6 +367,8 @@ function HideUI.Show()
         reapply = nil
     end
     Unfade()
+    MinimapOn()
+    Unhush()
     if rootFaded then
         UIParent:SetAlpha(rootAlpha or 1)
         Unkeep()

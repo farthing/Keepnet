@@ -256,6 +256,16 @@ function Methods:SetAlpha(alpha) self.__alpha = alpha end
 function Methods:GetAlpha() return self.__alpha or 1 end
 function Methods:SetIgnoreParentAlpha(on) self.__ignoreAlpha = on and true or false end
 function Methods:IsIgnoringParentAlpha() return self.__ignoreAlpha or false end
+-- The frames made with this one as their parent (not its texts and pictures), in the order made
+function Methods:GetChildren()
+    local children = {}
+    for _, frame in ipairs(Stub.frames) do
+        if frame.__parent == self and frame.__kind ~= "FontString" and frame.__kind ~= "Texture" then
+            children[#children + 1] = frame
+        end
+    end
+    return unpack(children)
+end
 -- Every event at once (the bite probe); the stand-in only notes it
 function Methods:RegisterAllEvents() self.allEvents = true end
 function Methods:UnregisterAllEvents() self.allEvents = false end

@@ -1099,6 +1099,7 @@ function W.Menu(width)
     -- A menu is opened by hand, so it shows even while the interface's root is see-through
     -- (the live panel's lists while everything else is hidden, 1.2.40)
     if catcher.SetIgnoreParentAlpha then catcher:SetIgnoreParentAlpha(true) end
+    catcher.keepnetOwn = true -- (so hiding the interface leaves it be: HideUI.lua, Hush)
     catcher:Hide()
 
     local menu = CreateFrame("Frame", nil, catcher, "BackdropTemplate")
