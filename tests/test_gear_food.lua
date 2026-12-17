@@ -151,6 +151,15 @@ function T.run(ns)
     local cue = Stub.sounds[#Stub.sounds]
     eq(cue and cue.kit, 8960, "11 s: a sound says the wait is over")
     check(KeepnetPanel.buffs:GetText():find("press the fishing key", 1, true), "and the panel says to press")
+    -- (1.2.42) and big text in the middle of the screen, where hiding the interface can't reach
+    local shout = ns.LivePanel.ShoutFrame()
+    check(shout and shout:IsShown(), "big text on screen too")
+    check(shout.text:GetText():find("Fed", 1, true), "saying fed")
+    eq(shout:GetParent(), WorldFrame, "hung from the world frame, so it shows with the interface hidden")
+    Stub.advance(2.7)
+    check(shout:GetAlpha() < 1 and shout:IsShown(), "fading at the end")
+    Stub.advance(0.5)
+    check(not shout:IsShown(), "gone after 3 s")
     eq(Stub.press(KEY), "lure", "11 s from the start of the meal: the lure goes on")
     eq(Stub.used[#Stub.used], 6529, "the chosen lure")
     eq(#Stub.sounds, soundsBefore + 1, "one sound, once")
@@ -170,6 +179,7 @@ function T.run(ns)
     eq(Stub.press(KEY), "use:5476", "another meal")
     Stub.advance(11.5)
     eq(#Stub.sounds, quietBefore, "cue off: no sound when the wait is over")
+    check(not ns.LivePanel.ShoutFrame():IsShown(), "and no big text")
     ns.settings.mealCue = true
     Stub.sounds = {} -- (the rare-catch checks below count from none)
     ns.settings.foodMode = "off"

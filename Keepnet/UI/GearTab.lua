@@ -129,7 +129,7 @@ local function Build(frame)
     Note(frame, "Eaten through the fishing key when the food buff is missing. The key then waits "
         .. "11 seconds, as casting would interrupt the meal.", left, y - 128)
     -- (1.2.41: the next step needs another press, so the end of the wait is announced)
-    local mealCue = W.Check(frame, "Sound and panel line when the wait is over", function(checked)
+    local mealCue = W.Check(frame, "Sound and big text when the wait is over", function(checked)
         settings.mealCue = checked
         Changed()
     end)

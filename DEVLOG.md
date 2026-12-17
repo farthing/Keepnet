@@ -4,6 +4,13 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.42: big "Fed!" text (UNSEEN in the game).** The owner: "we also need a big
+text alarm on screen, alongside the sound, when you are fed". `LivePanel.Shout(text, seconds)`:
+a frame under WorldFrame at UIParent's effective scale (so hiding never reaches it), 40 px
+thick outline in the accent colour, 200 up from the middle, 3 s, fading the last 0.6 s.
+`MealDone` (Buffs.lua) calls it with the panel line and the sound, under the same `mealCue`.
+
+
 **2026-12-17, 1.2.42: chat lines fade (UNSEEN in the game).** The owner: "stay a few seconds
 after ui comes back, 5s ... each message fades 30s after arriving, make them stack with R or
 shift R, or whatever someone has bound to those functions, work". Chat.lua: `SHOW_SECONDS` 30,

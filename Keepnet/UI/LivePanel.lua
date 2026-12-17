@@ -1262,6 +1262,46 @@ function LivePanel.Frame()
     return panel
 end
 
+-- A big line in the middle of the screen for a few seconds, fading at the end (the owner,
+-- 1.2.42: "we also need a big text alarm on screen, alongside the sound, when you are fed").
+-- The game's own place for such lines (the raid warning frame) goes with its interface, so this
+-- one hangs from the world frame, at the interface's scale: it shows whether the interface is
+-- hidden or not, and the hiding (HideUI.lua) never reaches it.
+local SHOUT_SIZE, SHOUT_FADE = 40, 0.6
+local shout, shoutTicker
+function LivePanel.Shout(text, seconds)
+    if not shout then
+        shout = CreateFrame("Frame", nil, WorldFrame)
+        shout:SetSize(900, 70)
+        shout:SetPoint("CENTER", WorldFrame, "CENTER", 0, 200)
+        shout:SetFrameStrata("FULLSCREEN_DIALOG")
+        shout.text = shout:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+        shout.text:SetPoint("CENTER")
+        local file = shout.text:GetFont()
+        shout.text:SetFont(file or STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF", SHOUT_SIZE, "THICKOUTLINE")
+        shout:Hide()
+    end
+    local world = WorldFrame:GetEffectiveScale() or 1
+    shout:SetScale((UIParent:GetEffectiveScale() or 1) / (world ~= 0 and world or 1))
+    shout.text:SetText(text)
+    shout.text:SetTextColor(unpack(W.COLORS.accent))
+    shout:SetAlpha(1)
+    shout:Show()
+    if shoutTicker then shoutTicker:Cancel() end
+    local total, start = seconds or 3, GetTime()
+    shoutTicker = C_Timer.NewTicker(0.05, function()
+        local left = total - (GetTime() - start)
+        if left <= 0 then
+            shout:Hide()
+            shoutTicker:Cancel()
+            shoutTicker = nil
+        elseif left < SHOUT_FADE then
+            shout:SetAlpha(left / SHOUT_FADE)
+        end
+    end)
+end
+LivePanel.ShoutFrame = function() return shout end -- (for the tests)
+
 -- Shows a line on the panel for a few seconds
 function LivePanel.Notice(text, seconds, highlight)
     notice.text, notice.expires, notice.highlight = text, GetTime() + (seconds or NOTICE_SECONDS), highlight or false

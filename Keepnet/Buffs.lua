@@ -281,7 +281,10 @@ local function MealDone()
     ns.Log("Food: the wait is over, the key works again")
     if ns.settings.mealCue == false then return end
     if ns.Alerts then ns.Alerts.Play(CUE_SOUND) end
-    if ns.LivePanel then ns.LivePanel.Notice("Fed: press the fishing key", 5, true) end
+    if ns.LivePanel then
+        ns.LivePanel.Notice("Fed: press the fishing key", 5, true)
+        ns.LivePanel.Shout("Fed! Press the fishing key", 3)
+    end
 end
 local tries, skipUntil = {}, {}
 

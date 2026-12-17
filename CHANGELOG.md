@@ -25,6 +25,9 @@ its file on CurseForge (`tools\release.py --upload`).
   reply key: it shows again while you write. In
   dungeons and boss fights the game hides message text from addons: such a message only says
   that it came.
+- **New: big text in the middle of the screen when you're fed** ("Fed! Press the fishing
+  key"), with the sound, for 3 seconds. It shows with the interface hidden too. The Tackle tab's
+  "Sound and big text when the wait is over" switches both.
 - **Changed: the window's tabs are sorted by what you do.** Nothing was taken away; settings
   moved to where you would look for them:
   - **Tackle** (was Gear & food): gear, fishing skill, food, other buff items, and now the
