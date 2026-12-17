@@ -187,8 +187,11 @@ same game settings. Keepnet warns in chat if either is enabled.
 ### What one key press does
 
 The first of these that is needed, one per press: eat fishing food, use an item from the "other
-items" list, apply the lure, cast. With the line out the key reels in. While you are eating
-(about ten seconds) the key does nothing, because casting would interrupt the meal.
+items" list, apply the lure, cast. With the line out the key reels in. After a meal starts the
+key does nothing for 11 seconds, because casting would interrupt it; the live panel counts the
+seconds down, and when they are up a sound plays and the panel says "Fed: press the fishing
+key" (switch that off on the Gear & food tab). The game lets one press start only one action,
+so the lure and the cast that follow each need their own press.
 
 ### Hiding the interface
 
@@ -248,6 +251,11 @@ needed. `sounds-local\` is never committed.
   or by the time since it last used the item.
 - An item that can't be used (or a lure that won't go on) is tried twice, then the key casts
   anyway.
+
+- **The bobber mark floats too high (or too low)?** Settings tab, Bobber mark, **Height**: below
+  0 lowers it, and it moves as you drag, so cast and adjust. The mark hangs from the top of the
+  bobber's nameplate, and the game's nameplate size (Larger Nameplates, or an addon that
+  changed it) moves that top. `/kn bobber` with the line out prints the nameplate's height.
 
 - The splash is an ordinary sound effect. Game settings can't separate it from spells, creatures
   or other anglers' bobbers, so those are loud too, and the splash volume moves them as well.
