@@ -14,6 +14,9 @@ its file on CurseForge (`tools\release.py --upload`).
 - **New: the bobber mark's height** (Settings tab, Bobber mark, "Height"). The mark hangs from
   the top of the bobber's nameplate, and that top moves with the game's nameplate size, so on
   some setups it floats far above the bobber. Below 0 lowers it; the change shows at once.
+- **Changed: after eating, the fishing key waits a full 11 seconds** from the start of the
+  meal, even once the buff shows at 10. The next press then puts the lure on (if the pole
+  needs one), and the press after that casts. The live panel counts the seconds down.
 
 ## 1.2.40
 

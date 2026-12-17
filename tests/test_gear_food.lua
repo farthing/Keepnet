@@ -72,7 +72,12 @@ function T.run(ns)
     Stub.advance(5)
     eq(Stub.press(KEY), "nothing", "still eating")
     Stub.advance(5.5)
-    eq(Buffs.Waiting(), false, "fed: the key works again")
+    -- 1.2.41: the buff is on at 10 s, but the key waits 11 s from the start of the meal
+    eq(#Buffs.Active(), 1, "10.5 s: the buff is on")
+    eq(Buffs.Waiting(), true, "10.5 s: the key still waits (11 s from the start of the meal)")
+    eq(Stub.press(KEY), "nothing", "a press at 10.5 s does nothing")
+    Stub.advance(0.6)
+    eq(Buffs.Waiting(), false, "11 s: the key works again")
     KeepnetPanel:GetScript("OnUpdate")(KeepnetPanel, 1.5)
     check(KeepnetPanel.kit.foodText:GetText():find("fed", 1, true), "the live panel shows fed")
     eq(ns.db.buffOf[4594], 5004, "the food's buff was learned")
@@ -126,6 +131,31 @@ function T.run(ns)
     Stub.removeAura(5099)
     Stub.removeAura(9901)
     ns.db.buffOf[5476] = 5005
+
+    -- 1.2.41, the owner: "time from starting to eat, allow for 11s. then apply lure". Meal, then
+    -- 11 s of nothing from the press that started it, then the lure, then the cast.
+    Stub.removeAura(5005)
+    Stub.bags[6529] = 3
+    Stub.enchantUntil = nil
+    ns.settings.lureMode = "specific"
+    Lures.SetSpecific(6529)
+    Stub.advance(2)
+    eq(Stub.press(KEY), "use:5476", "meal and lure both due: the meal comes first")
+    Stub.advance(4)
+    KeepnetPanel:GetScript("OnUpdate")(KeepnetPanel, 1.5)
+    eq(Buffs.WaitLeft(), 7, "4 s in: 7 s left to wait")
+    Stub.advance(6.5)
+    eq(Stub.press(KEY), "nothing", "10.5 s in, fed: the key still waits")
+    Stub.advance(0.6)
+    eq(Stub.press(KEY), "lure", "11 s from the start of the meal: the lure goes on")
+    eq(Stub.used[#Stub.used], 6529, "the chosen lure")
+    eq(Stub.press(KEY), "cast", "then the cast")
+    Stub.reel(nil)
+    Stub.advance(2)
+    ns.settings.lureMode = "off"
+    Stub.enchantUntil = nil
+    Stub.bags[6529] = nil
+    Stub.fire("BAG_UPDATE_DELAYED")
     ns.settings.foodMode = "off"
 
     -- ------------------------------------------------------------------ other items

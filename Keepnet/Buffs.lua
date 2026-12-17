@@ -11,7 +11,8 @@
 -- that the time since the item was last used. So an item is never used over and over.
 --
 -- Eating takes about ten seconds and casting interrupts it, so after food the key does nothing
--- until the buff is on.
+-- for 11 seconds from the start of the meal; the next press then puts on the lure (if one is
+-- due) or casts.
 --
 -- The fishing food list and reading a buff's tooltip for its Fishing bonus come from
 -- FishyWashy by veiset; the item list for this client was checked against Forever Fishing's
@@ -33,7 +34,10 @@ local KNOWN_FOOD = {
     [6316] = 3,   -- Loch Frenzy Delight
 }
 
-local EAT_SECONDS = 11      -- eating for 10 seconds gives the buff
+local EAT_SECONDS = 11      -- eating for 10 seconds gives the buff; the key waits 11 from the
+                            -- press that started the meal, even once the buff shows (1.2.41,
+                            -- the owner: "time from starting to eat, allow for 11s. then apply
+                            -- lure"). Until then the wait ended the moment the buff appeared.
 local LEARN_SECONDS = 30    -- how long after a use a new buff is taken to be that item's
 local USE_SECONDS = 2       -- a use that worked is confirmed by the game within this time
 local MAX_TRIES = 2         -- uses that didn't work before the item is left alone for a while
@@ -273,6 +277,11 @@ function Buffs.Waiting()
     return GetTime() < waitUntil
 end
 
+-- Whole seconds the key still waits for the meal (0 when it doesn't)
+function Buffs.WaitLeft()
+    return math.max(0, math.ceil(waitUntil - GetTime()))
+end
+
 -- true, or false and why not
 local function Ready(itemID)
     if not Util.Owns(itemID) then return false, "none in the bags" end
@@ -370,7 +379,8 @@ local function OnUseConfirmed()
     ns.char.usedAt = ns.char.usedAt or {}
     ns.char.usedAt[pending.id] = time()
     if pending.food then
-        waitUntil = GetTime() + EAT_SECONDS
+        -- (from the press that started the meal, not from the game's answer)
+        waitUntil = pending.at + EAT_SECONDS
     end
 end
 
@@ -381,7 +391,6 @@ local function Learn()
             ns.db.buffOf = ns.db.buffOf or {}
             ns.db.buffOf[pending.id] = buff.spellID
             pending = nil
-            waitUntil = 0
             ns.Fire("BUFFS")
             return
         end

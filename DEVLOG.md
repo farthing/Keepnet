@@ -27,6 +27,15 @@ space": when the food buff is gone. Not confirmed.)
 - **To see in the game:** with the food buff gone, the first press eats, the panel's "next
   press" and the key agree, and the saved log (KeepnetDB, after a logout) has the "Food:" lines.
 
+**Also in 1.2.41: the meal wait is a fixed 11 s from the start (UNSEEN in the game).** The
+owner: "food timer to get the buff is also 10 seconds", then "can we time, time from starting
+to eat, allow for 11s. then apply lure?" Before, the wait ended the moment `Learn` saw the new
+buff (about 10 s, measured from the game's answer). Now `waitUntil = pending.at + 11` (the
+press that started the meal) and `Learn` no longer clears it. The key's order is unchanged
+(food, other items, lure, cast), so the first press after the wait puts the lure on when one
+is due. The panel's line reads "Eating: the key waits N s" (`Buffs.WaitLeft`). Note: the
+owner's 18:01 session that day still ran 1.2.40 (no /reload after the install).
+
 **Also in 1.2.41: a height for the bobber mark (`bobberMarkRise`, -150 to +50, default 0,
 UNSEEN in the game).** The owner: "the lure mark feels like it is now waaayyy to high above
 the lure, i had an addon called leur or something installed and used for a while and that

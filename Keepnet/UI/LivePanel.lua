@@ -725,7 +725,7 @@ local function BuffLine()
         return notice.text
     end
     if Buffs.Waiting() then
-        return "|cff" .. ns.Tone("some") .. "Eating: the key waits until you're fed|r"
+        return "|cff" .. ns.Tone("some") .. ("Eating: the key waits %d s|r"):format(Buffs.WaitLeft())
     end
     local parts = {}
     for _, buff in ipairs(Buffs.Active()) do
