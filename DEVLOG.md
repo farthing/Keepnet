@@ -4,6 +4,11 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17: 1.2.42 IS ON CURSEFORGE** (with 1.2.41's changes; see PUBLISHING.md "1.2.42").
+`chat-window` merged into `main`; work on `main` from here. Next upload `release.py --since
+1.2.42`. Pictures owed (old tab names, no chat picture).
+
+
 **2026-12-17, 1.2.41: the mark's 0 moved up half a mark.** The owner, after a session at 0:
 "my previous -1.75 was way too low, i reloaded, my setting now should be considered 0" (their
 saved `bobberMarkLift` was 0.5). ZERO is now -1.25 marks under the plate's top (the plate is 76

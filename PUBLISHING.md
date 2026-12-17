@@ -865,6 +865,39 @@ update curse".
 - Description and media not touched (a fix; the "New in 1.2.39" note stays). The pictures
   owed after 1.2.39 are still owed.
 
+## 1.2.42 (2026-12-17)
+
+The owner: "push to curse", then while it went up: "mention this fix" (the bobber mark's new
+0) and "mention this work and fixes".
+
+- **Keepnet 1.2.42 uploaded** as the twenty-fourth file (`dist/Keepnet-1.2.42.zip`, 55 files,
+  445 KB, no development mark): release, 1.60.1 only, Auctionator optional, values copied
+  from 1.2.40, published automatically once approved, display name "Keepnet 1.2.42". "Uploading,
+  just now", one copy in the list; 1.2.40 read "Approved". 1.2.41 never went up on its own.
+  **Next: `release.py --since 1.2.42`.** `chat-window` was merged into `main` first.
+- Its changelog (`dist/changelog-1.2.42-site.html`, not tracked) covers 1.2.41 and 1.2.42 in
+  five sections: chat while hidden, tabs sorted, food (the fix, the 11 s wait, the cue with
+  big text), bobber mark height (new, and the fix of its 0), nothing left on screen while
+  hidden.
+- The form as before: `HTMLInputElement.prototype.click` patched, a real click on Choose
+  File, the zip into the kept file input, the changelog by Tiptap `setContent`, the display
+  name through the value setter + `input`, Add File by its ref (went through first time).
+- **Description** (wording mine in the owner's voice, NOT read by the owner before it went
+  up): "New in 1.2.39" replaced by "New in 1.2.42: your chat, while the chat is hidden"; a
+  "Chat while it is hidden" point after the hiding point under "Out of your way"; and the
+  1.2.41 changes that had waited locally (the meal's wait and cue, now with big text; Tackle
+  tab; Screen tab for the mark with its height; the "Mark too high or too low?" point; the
+  last-catches faintness on the Screen tab). `getHTML`, replacements, `setContent(html,
+  true)`, focus at the end, space, Backspace, Save: "Changes saved successfully". 16 pictures
+  kept. `media/curseforge-description.html` has the same changes.
+- **What went up unseen in the game:** the 30 s fade and the 5 s stay of the chat, the reply
+  keys answering a faded whisper, and the moved 0 of the mark (the owner's own spot, from
+  their saved 0.5, not yet looked at after the change). The "Fed!" text ran once in the log
+  (19:55:22, no error) but the owner has not said how it looks.
+- **Media owed:** the pictures' alt texts and the Settings, Alerts and Appearance pictures
+  show the old tabs; nothing shows the chat. Retake: Tackle, Sound, Screen, Look, Chat, and
+  fishing with chat shown.
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
