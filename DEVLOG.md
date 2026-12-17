@@ -4,6 +4,16 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.42: the game's reply keys answer in Keepnet's chat (UNSEEN in the game).**
+The owner: "we have clicking a message to answer it. can we incorporate the default game SHIFT
++ R response to it?" While `Chat.Listening()` and `chatReply`, the keys of REPLY and REPLY2
+(`GetBindingKey`) are overridden (ChatBox.lua `UpdateReplyKeys`, owner `replyOwner`, buttons
+KeepnetChatREPLY/REPLY2) to open the answer box: REPLY the newest incoming whisper, REPLY2 the
+newest one sent (else the newest either way; `Chat.ReplyLine`). Let go when listening stops,
+or at combat end if lockdown came first. Also asked in the same breath: "and a delay before
+fading out" - meaning unclear, asked the owner.
+
+
 **2026-12-17, 1.2.42: the chat placeholder could not be dragged.** The owner: "when selecting
 show placeholder, i cannot drag that window anywere", then "on the second click (enable,
 disable, enable) it worked". The rows are Buttons (a click answers) and took the mouse, so only

@@ -174,6 +174,22 @@ function Chat.Recent(count)
     return list
 end
 
+-- The line the game's reply keys answer: "REPLY" the newest whisper to you, "REPLY2" (re-whisper)
+-- the newest one you sent, or else the newest whisper either way. nil when there is none.
+function Chat.ReplyLine(command)
+    local function Newest(way)
+        for i = #lines, 1, -1 do
+            local line = lines[i]
+            local key = line.channel and line.channel.key
+            if (key == "whisper" or key == "bnet") and (not way or line.way == way) and Chat.Answerable(line) then
+                return line
+            end
+        end
+    end
+    if command == "REPLY2" then return Newest("out") or Newest() end
+    return Newest("in") or Newest()
+end
+
 function Chat.Count()
     return #lines
 end

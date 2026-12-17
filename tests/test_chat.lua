@@ -15,6 +15,8 @@ function T.run(ns)
     local Chat, ChatBox, HideUI = ns.Chat, ns.ChatBox, ns.HideUI
     Stub.login()
     local settings = ns.settings
+    -- The player's keys for the game's Reply and Re-whisper
+    Stub.gameBindings = { REPLY = { "R" }, REPLY2 = { "SHIFT-R" } }
     settings.lureMode = "off"
     settings.gear = false
     Stub.equip(Stub.POLE)
@@ -182,11 +184,32 @@ function T.run(ns)
     eq(window:GetParent(), WorldFrame, "under the world frame while the game's switch hides the interface")
     check(Says(window, "hi all"), "with the line")
     check(not (Strip() and Strip():IsShown()), "and not the strip")
+    -- The game's reply keys answer here while the chat is hidden (1.2.42)
+    Stub.press("R")
+    check(not window.box:IsShown(), "no whisper yet: the reply key opens nothing")
+    Say("CHAT_MSG_WHISPER", "got any eels?", "Bea-Realm")
+    Stub.press("R")
+    check(window.box:IsShown(), "the game's Reply key opens the answer box here")
+    eq(window.answering and window.answering.name, "Bea-Realm", "for the newest whisper")
+    window.box:GetScript("OnEscapePressed")(window.box)
+    Stub.press("SHIFT-R")
+    eq(window.answering and window.answering.name, "Bea-Realm", "Re-whisper: nobody whispered yet, so the newest whisper")
+    window.box:SetText("yes")
+    window.box:GetScript("OnEnterPressed")(window.box)
+    Say("CHAT_MSG_WHISPER_INFORM", "yes", "Bea-Realm")
+    Say("CHAT_MSG_WHISPER", "hello", "Cal-Realm")
+    Stub.press("SHIFT-R")
+    eq(window.answering and window.answering.name, "Bea-Realm", "Re-whisper: the one last whispered")
+    window.box:GetScript("OnEscapePressed")(window.box)
+    Stub.press("R")
+    eq(window.answering and window.answering.name, "Cal-Realm", "Reply: the newest whisper to you")
+    window.box:GetScript("OnEscapePressed")(window.box)
     window.close:GetScript("OnClick")(window.close)
     eq(Chat.Count(), 0, "its x clears the lines")
     check(not window:IsShown(), "and so closes it until the next")
     HideUI.Show()
     eq(window:GetParent(), UIParent, "back in the interface when that comes back")
+    eq(Stub.press("R"), "unbound", "the reply keys are the game's own again")
 
     -- Everything hidden but something kept: the window stays in the see-through root
     settings.keepParts = { minimap = true }

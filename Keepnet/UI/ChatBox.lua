@@ -27,6 +27,7 @@ local ANSWER_TITLE = 14      -- the line above it
 local preview = false        -- the Chat tab's placeholder switch (not saved: off after a reload)
 local home                   -- where the window hangs now: UIParent or WorldFrame
 local window, strip
+local UpdateReplyKeys      -- (below, with the game's reply keys)
 
 -- ---------------------------------------------------------------------------------------------
 -- What is shown
@@ -274,6 +275,7 @@ end
 -- ---------------------------------------------------------------------------------------------
 function ChatBox.Refresh()
     if not ns.db then return end
+    UpdateReplyKeys()
     -- The window
     if Wanted("window") then
         if not window then CreateWindow() end
@@ -299,6 +301,52 @@ function ChatBox.Refresh()
         strip:Hide()
     end
 end
+
+-- ---------------------------------------------------------------------------------------------
+-- The game's reply keys (the owner, 1.2.42: "can we incorporate the default game SHIFT + R
+-- response to it?"). With the chat hidden, the game's reply would open its own box out of
+-- sight, still taking every key typed. So while the lines are shown here, the keys bound to
+-- the game's "Reply" and "Re-whisper" open the answer box here instead, for the newest whisper
+-- to you or from you. Bindings can't change in combat, and combat brings the chat back, which
+-- lets the keys go; if it comes too late for that, they go when combat ends.
+-- ---------------------------------------------------------------------------------------------
+local REPLY_COMMANDS = { "REPLY", "REPLY2" }
+local replyOwner = CreateFrame("Frame")
+local replyBound = false
+
+local function ReplyWith(command)
+    local holder = (window and window:IsShown() and window) or (strip and strip:IsShown() and strip)
+    local line = holder and Chat.ReplyLine(command)
+    if line then
+        Answer(holder, line)
+    elseif ns.LivePanel and ns.LivePanel.Notice then
+        ns.LivePanel.Notice("No whisper to answer", 3)
+    end
+end
+
+for _, command in ipairs(REPLY_COMMANDS) do
+    local button = CreateFrame("Button", "KeepnetChat" .. command, UIParent)
+    button:Hide()
+    button:SetScript("OnClick", function() ReplyWith(command) end)
+end
+
+function UpdateReplyKeys()
+    local want = ns.db and ns.settings.chatReply ~= false and Chat.Listening() and true or false
+    if want == replyBound or InCombatLockdown() then return end
+    ClearOverrideBindings(replyOwner)
+    if want and GetBindingKey then
+        for _, command in ipairs(REPLY_COMMANDS) do
+            for _, key in ipairs({ GetBindingKey(command) }) do
+                if type(key) == "string" and key ~= "" then
+                    SetOverrideBindingClick(replyOwner, false, key, "KeepnetChat" .. command)
+                end
+            end
+        end
+    end
+    replyBound = want
+end
+replyOwner:RegisterEvent("PLAYER_REGEN_ENABLED")
+replyOwner:SetScript("OnEvent", function() UpdateReplyKeys() end)
 
 -- The Chat tab's placeholder switch
 function ChatBox.SetPreview(on)

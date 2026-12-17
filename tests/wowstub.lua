@@ -964,6 +964,10 @@ function SetOverrideBinding(owner, _, key, command)
     Stub.bindings[owner] = Stub.bindings[owner] or {}
     Stub.bindings[owner][key] = { command = command }
 end
+-- The keys the player has bound to a game command ("REPLY" ...): Stub.gameBindings
+function GetBindingKey(command)
+    return unpack((Stub.gameBindings or {})[command] or {})
+end
 function ClearOverrideBindings(owner)
     if Protected("ClearOverrideBindings") then return end
     Stub.bindings[owner] = nil

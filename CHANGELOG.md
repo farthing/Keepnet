@@ -14,7 +14,10 @@ its file on CurseForge (`tools\release.py --upload`).
   "Messages shown" sets how many (1 to 10).
 - **Answer without bringing the chat back:** click a message and a small box opens. Enter
   sends it the way the message came (to the person, or into the guild, party or raid); Escape
-  closes. It can be switched off.
+  closes. It can be switched off. **The game's reply keys** (Reply, and Re-whisper) open the
+  same box while the chat is hidden: Reply for the newest whisper to you, Re-whisper for the
+  one you sent last. You can also drag the window, or the strip with the live panel, by its
+  messages.
 - "Show a placeholder to place it" shows three made-up messages, so you can put it where you
   want before anyone writes.
 - It starts empty each time the chat is hidden and clears when the chat comes back. In

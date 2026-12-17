@@ -47,11 +47,13 @@ local function Build(frame)
         .. "messages wrap. In dungeons and boss fights the game hides the text from addons: such a "
         .. "message only says that it came.", left, y - 52)
 
-    local reply = W.Check(frame, "Click a message to answer it", function(checked)
+    local reply = W.Check(frame, "Click a message, or use the reply key, to answer", function(checked)
         settings.chatReply = checked
         Changed()
     end)
     reply:SetPoint("TOPLEFT", left, y - 120)
+    W.Tip(reply, "A click on a message opens a box under it to answer. The game's own Reply and Re-whisper "
+        .. "keys (in its key bindings) open that box too while the chat is hidden, for the newest whisper.")
     Note(frame, "A small box opens under the messages: Enter sends, Escape closes.", left + 26, y - 142, 334)
 
     local countLabel = W.Text(frame, "GameFontHighlightSmall", "Messages shown")
