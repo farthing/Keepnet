@@ -5,6 +5,13 @@ its file on CurseForge (`tools\release.py --upload`).
 
 ## 1.2.41
 
+- **Fixed: hiding the interface left things on screen when you keep something** (bags or
+  chat ticked to stay). The minimap's marks (quest, gathering and other addons' pins) stayed
+  floating where the map was, and so could any piece of another addon made to show through
+  see-through windows. Now the minimap is hidden outright, and such pieces are found and
+  hidden too, until the interface comes back. "Only the parts I tick" hides the minimap the
+  same way.
+
 - **Fixed: the fishing key sometimes didn't eat when your food had run out.** Any other buff
   that mentions Fishing counted as "fed" for the key, while the live panel said the next press
   would eat. Now only a fishing meal counts: your food's own buff, or a Well Fed from another

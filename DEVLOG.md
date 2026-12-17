@@ -4,6 +4,20 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.41: leftovers on screen while hidden (UNSEEN in the game).** The owner (hide
+mode "all", bags kept, so the root is faded, not SetUIVisibility): "i am now noticing icons
+from the minimap being visible. without the map ... i don't want the map, and i don't want the
+marks", and: "this was pobably one of the single biggest reasons I started keepnet. every other
+addon has something that showed ... i do NOT want to be that." Not from a recent change: the
+two known leaks of the faded root. Fixed in HideUI.lua: `MinimapOff` hides MinimapCluster and
+Minimap outright (out of combat; only what was shown; back in Show) in faded "all" unless the
+minimap is kept, and in "parts" when it is ticked; `Hush` walks UIParent (or the parts'
+frames) 8 deep / 6000 frames at the hide and every 10th tick, and sets alpha 0 on frames that
+ignore their parent's alpha, except kept ones and Keepnet's own (named Keepnet..., or
+`keepnetOwn`, like the list click catcher in Widgets.lua), with their subtrees. If a hitch
+shows at cast with a big UI suite, the walk is the suspect.
+
+
 **PLANNED, NOT BUILT (2026-12-17): a chat window for when the chat is hidden. Waits until the
 owner has tested 1.2.41 ("let me test you changes first").** The owner: "are we able to add
 some sort of popup window. if someone hides all chat. but maybe wants whispers/blizzard
