@@ -4,6 +4,38 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**PLANNED, NOT BUILT (2026-12-17): a chat window for when the chat is hidden. Waits until the
+owner has tested 1.2.41 ("let me test you changes first").** The owner: "are we able to add
+some sort of popup window. if someone hides all chat. but maybe wants whispers/blizzard
+whispers/guild chat to pop up without having the full chat window open", then his design:
+"have it above the live window attached, or a seperate window that can be moved, with
+placeholder window toggle in settigs. and only showing what someone ticks in appearance."
+- **His design:** (1) a choice: attached above the live panel, or its own movable window;
+  (2) a Settings toggle that shows a placeholder window, to place and size it without waiting
+  for a message; (3) the channels it shows are ticked on the Appearance tab (whispers,
+  Battle.net whispers, guild; more may be wanted).
+- **Not decided:** reply from the window (Keepnet's own edit box) or click to bring chat back;
+  how long lines stay; whether it shows only while chat is hidden (my assumption: yes, and in
+  the keep mode only when chat isn't one of the kept parts).
+- **Research (background agent, 2026-12-17, read in Blizzard's `forever` branch of
+  Gethe/wow-ui-source; NOT run in the game):** CHAT_MSG_WHISPER, CHAT_MSG_BN_WHISPER,
+  CHAT_MSG_GUILD and the `_INFORM` events share one layout: 1 text, 2 playerName, 12 guid,
+  13 bnSenderID (all four may be secret: `SecretInChatMessagingLockdown`), the rest never
+  secret. Class colour as Blizzard does it: `GetPlayerInfoByGUID(guid)` second return,
+  `RAID_CLASS_COLORS[class]`, `Ambiguate(name, "guild"/"none")`. A Battle.net name is a
+  protected `|K...|k` string: `SetText` shows it, it can't be read. Replies:
+  `C_ChatInfo.SendChatMessage(text, "WHISPER", nil, name)`, `C_BattleNet.SendWhisper(id, text)`;
+  `ChatFrameUtil.SetLastTellTarget` keeps the game's reply key working. The game's own edit
+  boxes live under the hidden interface, so a reply box must be Keepnet's own (under WorldFrame
+  like the live panel) and must let go of the keyboard on Escape. In lockdown (instances,
+  encounters; `C_ChatInfo.InChatMessagingLockdown` in pcall, a secret answer = locked) show
+  "Whisper from ... (text hidden by the game)". Chattynator checks `issecretvalue` before every
+  comparison; Mastercraft (installed) instead shows the real chat for 30 s after a whisper,
+  which only works because it fades the interface. Keepnet already hears whispers in
+  `HideUI.lua` (~369-386) and posts "Whisper from X" on the panel.
+- A mock-up page of three styles (cards, small chat box, a line on the panel) was opened
+  before the owner's design arrived; his design supersedes it.
+
 **2026-12-17: 1.2.41, the key eats when the meal has run out. Tested offline only, UNSEEN in
 the game by me; dev copy installed; NOT uploaded to CurseForge (waits for the owner).** The
 owner: "keepnet, is not always eating food when there is space." (My reading of "when there is
