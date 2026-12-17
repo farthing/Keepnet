@@ -318,7 +318,7 @@ function T.run(ns)
     settings.buyAttractors = false
     Stub.money = 100000
 
-    -- The Gear & food tab: the switch, the number, a tick box a lure, the Attractor's own
+    -- The Tackle tab: the switch, the number, a tick box a lure, the Attractor's own
     settings.buyLures, settings.buyLureItems = true, { [CRAWLERS] = true }
     ns.UI.Show("gear")
     ns.UI.Refresh()
@@ -326,7 +326,7 @@ function T.run(ns)
     for _, frame in ipairs(Stub.frames) do
         if frame.buyLure then tab = frame end
     end
-    check(tab ~= nil, "the Gear & food tab has the lure buying on it")
+    check(tab ~= nil, "the Tackle tab has the lure buying on it")
     eq(tab.buyLures:GetChecked(), true, "the switch shows it is on")
     eq(tab.buyLureCount:GetText(), "20", "the number to keep shows")
     eq(tab.buyLure.value, CRAWLERS, "the list shows the lure that is chosen")

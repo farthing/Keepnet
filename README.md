@@ -12,7 +12,7 @@ files only: it has not been tried there yet. What differs there is in the change
   in and reels in when it's out. One press does one thing.
 - **Lures.** Off, Auto (the strongest lure in your bags that your skill allows) or Specific (one
   lure you choose). With no lure on the pole, the next press applies it and the press after casts.
-- **Lures bought automatically, your way.** Turn it on in the Gear & food tab and Keepnet buys
+- **Lures bought automatically, your way.** Turn it on in the Tackle tab and Keepnet buys
   your lure whenever you open a vendor that sells it. You set what it buys and how:
   - *What:* choose one of the five basic lures from a list (Shiny Bauble, Nightcrawlers,
     Aquadynamic Fish Lens, Bright Baubles, Flesh Eating Worm). A tick box of its own also
@@ -66,7 +66,7 @@ files only: it has not been tried there yet. What differs there is in the change
   trunks; you tick which kinds), or at least the item quality you chose, or worth at least the
   gold you chose. Green, blue, purple and worth-gold catches each have their own sound: one of the game's,
   one of your own files, or one another addon shares through LibSharedMedia.
-- **Looks.** Chosen in the Appearance tab, each with the colours it comes in:
+- **Looks.** Chosen in the Look tab, each with the colours it comes in:
   - **Keepnet** (the default): Keepnet's own flat look, in seven colours. One of them,
     Matrix, writes everything in green on black; Glass has it too.
   - **Keepnet rounded**: the same with round corners.
@@ -95,7 +95,7 @@ files only: it has not been tried there yet. What differs there is in the change
   the live panel shows a bar running down with the seconds the line has left, and under it
   what your last three casts brought up, a line a cast, the newest on top: the catch ("x2"
   when there was more than one), and an empty hook too. The newest is fully visible, the one before it at 75% and the
-  one before that at 50%; each of the three is yours to set on the Appearance tab, and a place
+  one before that at 50%; each of the three is yours to set on the Screen tab, and a place
   set to nothing drops out of the list. The strip can also be shown always, or never.
 - **Fishing sound.** While the pole is equipped: sound effects loud so the splash is easy to
   hear; music, ambience and dialog off; sound keeps playing with the game in the background.
@@ -160,7 +160,7 @@ files only: it has not been tried there yet. What differs there is in the change
 | `/kn panel` | hide or show the live panel (also: a right click on the minimap button) |
 | `/kn reset` | put the live panel back in the middle, at the size it started with |
 | `/kn minimap` | hide or show the minimap button |
-| `/kn ui` | hide the game's interface, or bring it back (once turned on in Appearance) |
+| `/kn ui` | hide the game's interface, or bring it back (once turned on in the Screen tab) |
 | `/kn sound` | music, ambience or dialog switched on at volume 0: back to the game's default volume |
 
 Disable FishyWashy and Forever Fishing while you use it: they bind the same key and change the
@@ -190,12 +190,12 @@ The first of these that is needed, one per press: eat fishing food, use an item 
 items" list, apply the lure, cast. With the line out the key reels in. After a meal starts the
 key does nothing for 11 seconds, because casting would interrupt it; the live panel counts the
 seconds down, and when they are up a sound plays and the panel says "Fed: press the fishing
-key" (switch that off on the Gear & food tab). The game lets one press start only one action,
+key" (switch that off on the Tackle tab). The game lets one press start only one action,
 so the lure and the cast that follow each need their own press.
 
 ### Hiding the interface
 
-Turn it on in `/kn`, Appearance tab. By default it hides when you cast, or when the gear key
+Turn it on in `/kn`, Screen tab. By default it hides when you cast, or when the gear key
 puts your pole on, and comes back when you move; untick that to use only the panel's Hide UI button or `/kn ui`.
 
 **Everything except the live panel** uses the game's own switch for the whole interface, the
@@ -229,7 +229,7 @@ pick those as well, or use "everything".
    `.mp3` files in it. It sits beside Keepnet, not inside it, so updating the addon never
    deletes your files.
 2. Restart the game: it only sees new files at start-up.
-3. In `/kn`, Alerts tab, type each file's name and press Add. It then appears in the sound
+3. In `/kn`, Sound tab, type each file's name and press Add. It then appears in the sound
    lists, with a Test button.
 
 If you install from this project with `tools\install.ps1`, put the files in `sounds-local\`
@@ -252,7 +252,7 @@ needed. `sounds-local\` is never committed.
 - An item that can't be used (or a lure that won't go on) is tried twice, then the key casts
   anyway.
 
-- **The bobber mark too high or too low?** Settings tab, Bobber mark, **Height**. 0 puts it
+- **The bobber mark too high or too low?** Screen tab, Bobber mark, **Height**. 0 puts it
   right on the bobber; it counts up in marks: 1 lifts the mark by its own height, 0.5 by half,
   up to 2. Drag the slider or type a number in the box beside it; cast and adjust. The mark hangs from the top of the
   bobber's nameplate, and the game's nameplate size (Larger Nameplates, or an addon that
@@ -306,7 +306,7 @@ Keepnet\            the addon (this folder is copied into the game)
   OneKey.lua          the one key
   Updates.lua         hearing from other players' copies that a newer Keepnet is out
   Minimap.lua         the minimap button, and Keepnet's entry in the minimap's addon menu
-  UI\                 live panel, window, the seven tabs; Widgets.lua (the flat building blocks
+  UI\                 live panel, window, the nine tabs; Widgets.lua (the flat building blocks
                       and the themes), Native.lua (the same blocks from the game's own
                       templates), Adopt.lua (handing them to an interface suite)
   Media\              the font, and the pictures tools\make_art.py draws: Keepnet's icon

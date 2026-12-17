@@ -57,8 +57,8 @@ function T.run(ns)
     looksChanged()
     check(math.abs(W.COLORS.accent[2] - 0.9) < 0.001, "and followed when the player changes it in the suite")
 
-    -- The window and everything in it
-    ns.UI.Show("settings")
+    -- The window and everything in it (the Screen tab: the most tick boxes and drop-downs since 1.2.42)
+    ns.UI.Show("screen")
     eq(handed.Shell, 1, "the window gets the suite's window look")
     eq(handed.CloseButton, 1, "and its close button")
     check((handed.Tab or 0) >= 7, "every tab is handed over")

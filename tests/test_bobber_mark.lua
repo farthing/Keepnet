@@ -358,11 +358,11 @@ function T.run(ns)
     s.bobberPalette = "normal"
     ns.Fire("SETTINGS")
 
-    -- The Settings tab offers it all (the live panel's options went to Appearance)
-    ns.UI.Show("settings")
+    -- The Screen tab offers it all (the Settings tab until 1.2.42)
+    ns.UI.Show("screen")
     ns.UI.Refresh()
     local controls = ns.SettingsBobber
-    check(controls ~= nil, "the Settings tab has the bobber mark")
+    check(controls ~= nil, "the Screen tab has the bobber mark")
     eq(controls.check:GetChecked(), true, "switched on")
     eq(controls.size.value:GetText(), "100%", "at its own size")
     eq(controls.pulse:GetChecked(), true, "the pulse is on")

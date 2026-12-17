@@ -102,12 +102,26 @@ local function Create()
             -- Side by side, each as wide as its name
             x = button:Place(window, previous and x or ns.Retro.PAGE_SIDE + 2)
         else
+            -- (as wide as they all fit: 100 with seven, less since the Chat tab made eight)
+            local step = math.min(104, math.floor((UI.WIDTH - 2 * UI.LEFT + 4) / #order))
+            button:SetWidth(step - 4)
             button:SetPoint("TOPLEFT", x, -34)
-            x = x + 104
+            x = x + step
         end
         tab.button = button
         previous = button
     end
+end
+
+-- The tabs in their order, and a tab's own frame once it is built (for the tests: what is on a
+-- tab has to fit inside the window)
+function UI.TabKeys()
+    local keys = {}
+    for i, key in ipairs(order) do keys[i] = key end
+    return keys
+end
+function UI.TabFrame(key)
+    return tabs[key] and tabs[key].frame
 end
 
 -- The window takes the size chosen for it on the Appearance tab

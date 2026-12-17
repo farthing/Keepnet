@@ -32,7 +32,7 @@ local function PokeEveryTab(ns)
             end
         end
     end
-    for _, tab in ipairs({ "session", "history", "zones", "gear", "alerts", "appearance", "settings" }) do
+    for _, tab in ipairs({ "session", "history", "zones", "gear", "alerts", "screen", "appearance", "chat", "settings" }) do
         ns.UI.Show(tab)
         ns.UI.Refresh()
         Poke()
@@ -122,7 +122,7 @@ function T.run(ns)
     for _, frame in ipairs(Stub.frames) do
         if frame.retroTab then tabs[#tabs + 1] = frame end
     end
-    eq(#tabs, 7, "seven tabs")
+    eq(#tabs, 9, "nine tabs (Chat and Screen since 1.2.42)")
     eq(tabs[1].selected, true, "the first is in front")
     eq(tabs[1].__height, 24, "and stands taller")
     eq(tabs[2].__height, 20, "than the others")

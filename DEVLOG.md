@@ -9,6 +9,32 @@ Newest state first. Read this before working on the addon.
 saved `bobberMarkLift` was 0.5). ZERO is now -1.25 marks under the plate's top (the plate is 76
 high at the owner's nameplateSize 3, log); the setting is `bobberMarkUp` (0 to 2), and
 `bobberMarkLift` is cleared at login, so the owner starts at their own spot.
+**2026-12-17, 1.2.42: big "Fed!" text (UNSEEN in the game).** The owner: "we also need a big
+text alarm on screen, alongside the sound, when you are fed". `LivePanel.Shout(text, seconds)`:
+a frame under WorldFrame at UIParent's effective scale (so hiding never reaches it), 40 px
+thick outline in the accent colour, 200 up from the middle, 3 s, fading the last 0.6 s.
+`MealDone` (Buffs.lua) calls it with the panel line and the sound, under the same `mealCue`.
+
+
+**2026-12-17, 1.2.42: chat lines fade (UNSEEN in the game).** The owner: "stay a few seconds
+after ui comes back, 5s ... each message fades 30s after arriving, make them stack with R or
+shift R, or whatever someone has bound to those functions, work". Chat.lua: `SHOW_SECONDS` 30,
+`STAY_SECONDS` 5, `FADE_OUT` 1.5; `Chat.Alpha`, `Chat.Shown` (only lines still showing),
+`Chat.Revive` (an answered line shows again), `Chat.Staying`/`Showing`; HIDEUI false keeps the
+lines 5 s, a new hide clears them. ChatBox: rows take the alpha, a 0.1 s ticker fades them and
+drops faded ones (only while something shows); a holder that is answering stays shown; the
+reply keys open the box in the chosen place even when everything has faded.
+
+
+**2026-12-17, 1.2.42: the reply keys SEEN WORKING in the game** (log 19:45:33: "key SHIFT-R
+down, the game runs: CLICK KeepnetChatREPLY2", "the REPLY2 key pressed, answering"). The
+first build's buttons sat under UIParent and took only LeftButtonUp: the key reached them and
+nothing happened (fixed a539572: no parent, AnyUp+AnyDown, acting once). The owner's "Spell is
+not ready" at 19:41 was the old build still loaded. The owner's bindings are the defaults (R
+Reply, Shift+R Re-whisper). Mastercraft (another fishing addon) is installed but its fishing
+helper is off account-wide (`MastercraftDB.settings.fishing = false`). The per-press key watch
+used for the diagnosis was taken out again; the log keeps keys taken (with what they run),
+given back, and each press.
 
 
 **2026-12-17, 1.2.41: the Hush search left the interface invisible for good.** The owner (on
@@ -20,6 +46,23 @@ fading; Keep/Fade run through `Guarded` (first error logged "Hide UI: an error w
 hiding"); each frame of the walk checked with IsForbidden and handled in its own pcall;
 Unfade/MinimapOn/Unhush guarded in Show. Way out for a player stuck like that: restart the
 game (the root's alpha is not saved). Read the log line on the owner's next logout.
+**2026-12-17, 1.2.42: the game's reply keys answer in Keepnet's chat (UNSEEN in the game).**
+The owner: "we have clicking a message to answer it. can we incorporate the default game SHIFT
++ R response to it?" While `Chat.Listening()` and `chatReply`, the keys of REPLY and REPLY2
+(`GetBindingKey`) are overridden (ChatBox.lua `UpdateReplyKeys`, owner `replyOwner`, buttons
+KeepnetChatREPLY/REPLY2) to open the answer box: REPLY the newest incoming whisper, REPLY2 the
+newest one sent (else the newest either way; `Chat.ReplyLine`). Let go when listening stops,
+or at combat end if lockdown came first. Also asked in the same breath: "and a delay before
+fading out" - meaning unclear, asked the owner.
+
+
+**2026-12-17, 1.2.42: the chat placeholder could not be dragged.** The owner: "when selecting
+show placeholder, i cannot drag that window anywere", then "on the second click (enable,
+disable, enable) it worked". The rows are Buttons (a click answers) and took the mouse, so only
+the window's title row dragged it, and the strip (above the live panel) not at all. Now every
+row, and the strip, pass a drag on (`PassDrag`): to the window, or for the strip to the live
+panel. Whether that explains "the second time worked" (grabbed by the title then?) is NOT
+confirmed: if a first enable after a /reload still won't drag, look for something else.
 
 
 **2026-12-17, 1.2.41: leftovers on screen while hidden (UNSEEN in the game).** The owner (hide
@@ -37,6 +80,51 @@ shows at cast with a big UI suite, the walk is the suspect.
 
 
 **PLANNED, NOT BUILT (2026-12-17): a chat window for when the chat is hidden. Waits until the
+**2026-12-17, 1.2.42 (branch `chat-window`, NOT merged, NOT installed): the tabs regrouped by
+what the player does.** The owner: "re-optimize settings, appearence, alerts tabs. make what
+goes where better"; agreed on a side-by-side page. Keys stay (`gear`, `alerts`, `appearance`,
+`settings`; new `screen`), titles change: Tackle, Sound, Screen (new, UI\ScreenTab.lua), Look,
+Chat, Settings. Moves: lure choice Settings→Tackle (right column, above vendor buying); fishing
+sound + volumes Settings→Sound (own-sound rows 9→5, the rest named in one line); hide UI +
+live panel Appearance→Screen; bobber mark Settings→Screen (Height on its own row: slider,
+typed box, "marks up", a note); minimap button Settings→Look; Tackle's skill line lost its
+heading, the Other items note moved onto its heading's line (full text in the + tooltip).
+Nine tabs, 80 wide. New tests\test_layout.lua: nothing on any tab past the window's bottom
+or right edge (it found the old Settings tab's New versions note running past the bottom).
+All UNSEEN in the game. The listing's screenshots (alerts, appearance, settings) now show
+the old tabs: retake them before 1.2.42 goes up (blur the version).
+
+
+**2026-12-17: 1.2.42 on branch `chat-window`, the chat window. Tested offline only
+(`test_chat.lua`), UNSEEN in the game; NOT merged into main, NOT installed (the owner was
+testing 1.2.41: "let me test you changes first"), NOT uploaded.** The owner picked from a
+mock-up page: "I like both B and C, but also the optional. Only with C, don't cut them off,
+text wrap?", then "maybe make a whole new tab/scection for chat?"
+- **What it is.** `Chat.lua` hears the ticked channels (`chatShow`) only while
+  `HideUI.ChatHidden()` and the pole is on; lines start empty each hide, clear when the chat
+  comes back, the pole comes off, or the x is clicked. Nothing of the text goes to the log.
+  `UI\ChatBox.lua` shows them: `chatPlace` "panel" (C, default: a strip that is the live
+  panel's child, anchored to its top, as wide as it) or "window" (B, `KeepnetChat`, left-drag
+  moves, right-drag sizes `chatScale`, place in `chatPos`; under WorldFrame while the root is
+  hidden, in UIParent ignoring its alpha while the root is see-through, like the live panel).
+  `chatLines` 1-10 (default 4). Rows are buttons; with `chatReply` a click opens Keepnet's own
+  edit box under the lines: Enter sends (whisper: `C_ChatInfo.SendChatMessage(text, "WHISPER",
+  nil, name)` with realm; Battle.net: `C_BattleNet.SendWhisper(bnID, text)`; channels:
+  their chat type), Escape closes; afterwards `ChatFrameUtil.SetLastTellTarget`. A refused
+  send adds a grey line. Secret text or sender: "someone whispers: (text hidden by the game)",
+  not answerable. The old "Whisper from X" panel line stays for when the window doesn't show
+  that kind.
+- **`UI\ChatTab.lua`**, between Appearance and Settings: where, the answering tick, messages
+  shown, "Show a placeholder to place it" (not saved; three made-up lines), "Put the window
+  back", and eight channel ticks. Tab buttons are now as wide as eight fit (91 instead of 100).
+- **Not known until seen in the game:** whether the edit box takes the keyboard with the
+  interface hidden by the game's switch; whether `SendChatMessage` from it is allowed there;
+  how a Battle.net name shows; the strip's look above the panel in each look; the wrap height
+  (`GetStringHeight` with a set width).
+- **To merge:** after the owner's word on 1.2.41, `git checkout main && git merge chat-window`
+  (main may have moved: the version line and CHANGELOG/DEVLOG heads will conflict).
+
+**(The plan, as it was written before building.) PLANNED, NOT BUILT (2026-12-17): a chat window for when the chat is hidden. Waits until the
 owner has tested 1.2.41 ("let me test you changes first").** The owner: "are we able to add
 some sort of popup window. if someone hides all chat. but maybe wants whispers/blizzard
 whispers/guild chat to pop up without having the full chat window open", then his design:

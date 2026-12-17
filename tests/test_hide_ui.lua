@@ -64,9 +64,12 @@ function T.run(ns)
     Stub.closeLoot()
     Stub.keepLootOpen = false
 
-    -- What can't be seen is told on the panel
+    -- What can't be seen is told on the panel (a whisper only with the chat window off: it
+    -- shows whispers itself since 1.2.42, see test_chat.lua)
+    ns.settings.chatPlace = "off"
     Stub.fire("CHAT_MSG_WHISPER", "hello", "Bob-Realm")
     check(PanelSays("Whisper from Bob"), "a whisper shows on the panel")
+    ns.settings.chatPlace = "panel"
     Stub.fire("UI_ERROR_MESSAGE", 50, "Inventory is full.")
     check(PanelSays("Inventory is full."), "the game's error line shows on the panel")
 

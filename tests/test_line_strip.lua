@@ -252,8 +252,8 @@ function T.run(ns)
     Stub.reel({ { id = EEL, count = 1 } })
     check(not strip:IsShown(), "not for a catch either")
 
-    -- The Appearance tab has the three choices and a slider for each of the three places
-    ns.UI.Show("appearance")
+    -- The Screen tab (Appearance until 1.2.42) has the three choices and a slider for each of the three places
+    ns.UI.Show("screen")
     ns.UI.Refresh()
     local sliders = ns.UI.recentSliders
     check(sliders ~= nil and #sliders == 3, "three sliders, one for each place")

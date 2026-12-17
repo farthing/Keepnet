@@ -1,8 +1,18 @@
--- Keepnet: the "Gear & food" tab: fishing gear worn while the pole is on, lures bought from
--- vendors, fishing food, and other items the fishing key uses when their buff is missing.
+-- Keepnet: the Tackle tab ("Gear & food" until 1.2.42): everything the keys use. Fishing gear
+-- worn while the pole is on and the fishing skill it makes, fishing food, the lure (which one,
+-- and buying it from vendors: on two tabs until 1.2.42, now side by side), and other items the
+-- fishing key uses when their buff is missing.
 local _, ns = ...
 local Util, Gear, Buffs, Skill, W, UI = ns.Util, ns.Gear, ns.Buffs, ns.Skill, ns.Widgets, ns.UI
-local Vendor = ns.Vendor
+local Vendor, Lures = ns.Vendor, ns.Lures
+
+local LURE_MODES = {
+    { value = "auto", text = "Auto: the best lure in my bags" },
+    { value = "specific", text = "Specific: the lure I choose" },
+    { value = "off", text = "Off: no lures" },
+}
+
+local MAX_LURE_BUTTONS = 8
 
 local FOOD_MODES = {
     { value = "off", text = "Off: no food" },
@@ -28,6 +38,17 @@ local function Note(frame, text, x, y, width)
     note:SetWidth(width or 360)
     note:SetJustifyH("LEFT")
     return note
+end
+
+local function ItemTooltip(owner, itemID, extra)
+    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+    if GameTooltip.SetItemByID then
+        GameTooltip:SetItemByID(itemID)
+    else
+        GameTooltip:SetHyperlink("item:" .. itemID)
+    end
+    if extra then GameTooltip:AddLine(extra, 0.6, 0.6, 0.6, true) end
+    GameTooltip:Show()
 end
 
 -- Takes the item on the cursor, if there is one
@@ -70,30 +91,140 @@ local function Build(frame)
     gearList:SetWidth(360)
     gearList:SetJustifyH("LEFT")
 
-    -- ------------------------------------------------------------------ skill and buffs
-    y = y - 166
-    Heading(frame, "Fishing skill now", left, y)
+    -- The fishing skill now, and the buffs that raise it (its own block, "Fishing skill now",
+    -- until 1.2.42: it is what the gear above and the food below add up to)
     local status = W.Text(frame, "GameFontHighlightSmall")
-    status:SetPoint("TOPLEFT", left, y - 22)
+    status:SetPoint("TOPLEFT", left, y - 150)
     status:SetWidth(360)
     status:SetJustifyH("LEFT")
+
+    -- ----------------------------------------------------------------------------- food
+    -- (In the right column until 1.2.42, when the lures came here from the Settings tab)
+    y = y - 196
+    Heading(frame, "Fishing food", left, y)
+    local mode = W.Dropdown(frame, 270, function() return FOOD_MODES end, function(value)
+        settings.foodMode = value
+        Changed()
+        UI.Refresh()
+    end)
+    mode:SetPoint("TOPLEFT", left, y - 20)
+
+    -- The chosen food: drop one on it, or click one of the foods found in the bags
+    local function TakeFood()
+        local itemID = CursorItem()
+        if itemID then Buffs.SetFood(itemID) end
+    end
+    local foodSlot = W.ItemButton(frame, 36)
+    foodSlot:SetPoint("TOPLEFT", left, y - 50)
+    foodSlot.hint = "Drop another food here to change it."
+    foodSlot:SetScript("OnClick", TakeFood) -- works on the empty slot too
+    foodSlot:SetScript("OnReceiveDrag", TakeFood)
+    local foodLabel = W.Text(frame, "GameFontHighlightSmall")
+    foodLabel:SetPoint("TOPLEFT", foodSlot, "TOPRIGHT", 8, -2)
+    local foodBagLabel = W.Text(frame, "GameFontDisableSmall")
+    foodBagLabel:SetPoint("TOPLEFT", left, y - 98)
+    local foodButtons = ItemRow(frame, left + 78, y - 92, 28, function(itemID)
+        Buffs.SetFood(itemID)
+    end, "Click to choose this food.")
+    Note(frame, "Eaten through the fishing key when the food buff is missing. The key then waits "
+        .. "11 seconds, as casting would interrupt the meal.", left, y - 128)
+    -- (1.2.41: the next step needs another press, so the end of the wait is announced)
+    local mealCue = W.Check(frame, "Sound and big text when the wait is over", function(checked)
+        settings.mealCue = checked
+        Changed()
+    end)
+    mealCue:SetPoint("TOPLEFT", left, y - 160)
+    frame.mealCue = mealCue
+
+    -- ---------------------------------------------------------------------------- lures
+    -- (On the Settings tab until 1.2.42)
+    local ry = UI.TOP - 2
+    Heading(frame, "Lures", right, ry)
+    local lureMode = W.Dropdown(frame, 250, function() return LURE_MODES end, function(value)
+        settings.lureMode = value
+        Changed()
+        UI.Refresh()
+    end)
+    lureMode:SetPoint("TOPLEFT", right, ry - 20)
+
+    -- The chosen lure: drop an item on it, or click one of the lures found in the bags
+    local lureSlot = CreateFrame("Button", nil, frame, "BackdropTemplate")
+    lureSlot:SetSize(36, 36)
+    lureSlot:SetPoint("TOPLEFT", right, ry - 50)
+    W.Skin(lureSlot, W.COLORS.button, nil, "slot")
+    lureSlot.icon = lureSlot:CreateTexture(nil, "ARTWORK")
+    lureSlot.icon:SetPoint("TOPLEFT", 2, -2)
+    lureSlot.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+    local function TakeCursorLure()
+        local kind, itemID = GetCursorInfo()
+        if kind == "item" and itemID then
+            ClearCursor()
+            Lures.SetSpecific(itemID)
+        end
+    end
+    lureSlot:SetScript("OnReceiveDrag", TakeCursorLure)
+    lureSlot:SetScript("OnClick", TakeCursorLure)
+    lureSlot:SetScript("OnEnter", function(self)
+        if settings.lureItem then
+            ItemTooltip(self, settings.lureItem, "Drop another item here to change it.")
+        else
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText("Drop a lure here, or click one from your bags below.", 1, 1, 1, 1, true)
+            GameTooltip:Show()
+        end
+    end)
+    lureSlot:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    local lureLabelText = W.Text(frame, "GameFontHighlightSmall")
+    lureLabelText:SetPoint("TOPLEFT", lureSlot, "TOPRIGHT", 8, -2)
+    local lureBagLabel = W.Text(frame, "GameFontDisableSmall", "In your bags:")
+    lureBagLabel:SetPoint("TOPLEFT", lureSlot, "BOTTOMLEFT", 0, -8)
+
+    local lureButtons = {}
+    for i = 1, MAX_LURE_BUTTONS do
+        local button = CreateFrame("Button", nil, frame, "BackdropTemplate")
+        button:SetSize(28, 28)
+        button:SetPoint("TOPLEFT", lureSlot, "BOTTOMLEFT", 74 + (i - 1) * 32, -2)
+        W.Skin(button, W.COLORS.button, nil, "slot")
+        button.icon = button:CreateTexture(nil, "ARTWORK")
+        button.icon:SetPoint("TOPLEFT", 2, -2)
+        button.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+        button.count = W.Text(button, "NumberFontNormalSmall")
+        button.count:SetPoint("BOTTOMRIGHT", -1, 1)
+        button:SetScript("OnClick", function(self)
+            if self.lure then Lures.SetSpecific(self.lure.id) end
+        end)
+        button:SetScript("OnEnter", function(self)
+            if not self.lure then return end
+            ItemTooltip(self, self.lure.id, self.lure.usable and ("Fishing +%d. Click to choose it."):format(self.lure.bonus)
+                or (self.lure.worn and "Its cooldown is still running." or "Your fishing skill is too low for this lure."))
+        end)
+        button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        lureButtons[i] = button
+    end
+
+    local fallback = W.Check(frame, "If it runs out or needs more skill, use my best lure", function(checked)
+        settings.lureFallback = checked
+        Changed()
+    end)
+    fallback:SetPoint("TOPLEFT", lureSlot, "BOTTOMLEFT", 0, -36)
 
     -- --------------------------------------------------------------- lures from vendors
     -- Bought when a vendor's window opens (Vendor.lua): one of the five basic lures, chosen
     -- from a list, kept at a number in the bags; and, as a choice of its own, every
     -- Aquadynamic Fish Attractor the vendor has
-    y = y - 82
-    Heading(frame, "Lures from vendors", left, y)
+    -- (In the left column until 1.2.42: now under the lure it buys)
+    ry = ry - 146
+    Heading(frame, "Lures from vendors", right, ry)
     local buy = W.Check(frame, "Buy a lure for me when a vendor sells it", function(checked)
         settings.buyLures = checked
         Changed()
         UI.Refresh()
     end)
-    buy:SetPoint("TOPLEFT", left, y - 22)
+    buy:SetPoint("TOPLEFT", right, ry - 22)
     -- Which lure: one of the five
     local NO_LURE = "Choose a lure"
     local lureLabel = W.Text(frame, "GameFontHighlightSmall", "Lure")
-    lureLabel:SetPoint("TOPLEFT", left + 22, y - 49)
+    lureLabel:SetPoint("TOPLEFT", right + 22, ry - 49)
     local lure = W.Dropdown(frame, 200, function()
         local options = {}
         for _, entry in ipairs(Vendor.LURES) do
@@ -105,10 +236,10 @@ local function Build(frame)
         Changed()
         UI.Refresh()
     end)
-    lure:SetPoint("TOPLEFT", left + 60, y - 45)
+    lure:SetPoint("TOPLEFT", right + 60, ry - 45)
     -- How many: the bags are kept at this number
     local countBefore = W.Text(frame, "GameFontHighlightSmall", "Keep")
-    countBefore:SetPoint("TOPLEFT", left + 22, y - 75)
+    countBefore:SetPoint("TOPLEFT", right + 22, ry - 71)
     local count = W.EditBox(frame, 44, nil, function(text)
         local number = tonumber(text)
         if number then
@@ -123,7 +254,7 @@ local function Build(frame)
     -- Gold that is never spent on lures: with this much or less nothing is bought, and with
     -- more, buying stops before the money would go under it
     local floorLabel = W.Text(frame, "GameFontHighlightSmall", "Never spend my last")
-    floorLabel:SetPoint("TOPLEFT", left + 22, y - 99)
+    floorLabel:SetPoint("TOPLEFT", right + 22, ry - 95)
     local floor = W.EditBox(frame, 56, nil, function(text)
         local number = tonumber(text)
         if number then
@@ -166,68 +297,34 @@ local function Build(frame)
         settings.buyAttractors = checked
         Changed()
     end)
-    attractors:SetPoint("TOPLEFT", left, y - 122)
+    attractors:SetPoint("TOPLEFT", right, ry - 117)
     frame.buyLures, frame.buyLureCount, frame.buyLure, frame.buyAttractors = buy, count, lure, attractors
 
-    -- ----------------------------------------------------------------------------- food
-    local ry = UI.TOP - 2
-    Heading(frame, "Fishing food", right, ry)
-    local mode = W.Dropdown(frame, 270, function() return FOOD_MODES end, function(value)
-        settings.foodMode = value
-        Changed()
-        UI.Refresh()
-    end)
-    mode:SetPoint("TOPLEFT", right, ry - 20)
-
-    -- The chosen food: drop one on it, or click one of the foods found in the bags
-    local function TakeFood()
-        local itemID = CursorItem()
-        if itemID then Buffs.SetFood(itemID) end
-    end
-    local foodSlot = W.ItemButton(frame, 36)
-    foodSlot:SetPoint("TOPLEFT", right, ry - 50)
-    foodSlot.hint = "Drop another food here to change it."
-    foodSlot:SetScript("OnClick", TakeFood) -- works on the empty slot too
-    foodSlot:SetScript("OnReceiveDrag", TakeFood)
-    local foodLabel = W.Text(frame, "GameFontHighlightSmall")
-    foodLabel:SetPoint("TOPLEFT", foodSlot, "TOPRIGHT", 8, -2)
-    local foodBagLabel = W.Text(frame, "GameFontDisableSmall")
-    foodBagLabel:SetPoint("TOPLEFT", right, ry - 98)
-    local foodButtons = ItemRow(frame, right + 78, ry - 92, 28, function(itemID)
-        Buffs.SetFood(itemID)
-    end, "Click to choose this food.")
-    Note(frame, "Eaten through the fishing key when the food buff is missing. The key then waits "
-        .. "11 seconds, as casting would interrupt the meal.", right, ry - 128)
-    -- (1.2.41: the next step needs another press, so the end of the wait is announced)
-    local mealCue = W.Check(frame, "Sound and panel line when the wait is over", function(checked)
-        settings.mealCue = checked
-        Changed()
-    end)
-    mealCue:SetPoint("TOPLEFT", right, ry - 156)
-    frame.mealCue = mealCue
-
     -- ---------------------------------------------------------------------- other items
-    ry = ry - 186
-    Heading(frame, "Other items", right, ry)
-    Note(frame, "Anything else that raises Fishing for a while: a coin, a toy, a trinket. The fishing "
-        .. "key uses each item on this list when its buff is missing.", right, ry - 20)
+    -- (Its note sits on the heading's line since 1.2.42, to make room for the lures above)
+    ry = ry - 142
+    local otherHeading = Heading(frame, "Other items", right, ry)
+    local otherNote = W.Text(frame, "GameFontDisableSmall", "coins, toys, trinkets the key uses")
+    otherNote:SetPoint("LEFT", otherHeading, "RIGHT", 10, 0)
+    local otherTip = "Anything else that raises Fishing for a while: a coin, a toy, a trinket. The fishing "
+        .. "key uses each item on this list when its buff is missing."
     local chosenLabel = W.Text(frame, "GameFontDisableSmall", "On the list:")
-    chosenLabel:SetPoint("TOPLEFT", right, ry - 62)
-    local chosenButtons = ItemRow(frame, right + 78, ry - 56, 28, function(itemID)
+    chosenLabel:SetPoint("TOPLEFT", right, ry - 28)
+    local chosenButtons = ItemRow(frame, right + 78, ry - 22, 28, function(itemID)
         Buffs.RemoveExtra(itemID)
     end, "Click to take it off the list.")
     local add = W.Button(frame, "+", 28, 28, function()
         local itemID = CursorItem()
         if itemID then Buffs.AddExtra(itemID) end
     end)
-    add.tooltip = "Drop any item here to put it on the list."
+    add.tooltip = "Drop any item here to put it on the list. " .. otherTip
     add:SetScript("OnReceiveDrag", function()
         local itemID = CursorItem()
         if itemID then Buffs.AddExtra(itemID) end
     end)
     local foundLabel = W.Text(frame, "GameFontDisableSmall")
-    foundLabel:SetPoint("TOPLEFT", right, ry - 98)
-    local foundButtons = ItemRow(frame, right + 78, ry - 92, 28, function(itemID)
+    foundLabel:SetPoint("TOPLEFT", right, ry - 62)
+    local foundButtons = ItemRow(frame, right + 78, ry - 56, 28, function(itemID)
         Buffs.AddExtra(itemID)
     end, "Click to put it on the list.")
 
@@ -247,7 +344,8 @@ local function Build(frame)
         if #lines == 0 then
             lines[1] = "|cff9d9d9dNo fishing gear in your bags that beats what you're wearing.|r"
         end
-        gearList:SetText(table.concat(lines, "\n", 1, math.min(#lines, 5)))
+        -- (four lines at most: the skill comes under them, 1.2.42)
+        gearList:SetText(table.concat(lines, "\n", 1, math.min(#lines, 4)))
 
         -- Skill and buffs
         local parts = {}
@@ -259,11 +357,61 @@ local function Build(frame)
         else
             parts[#parts + 1] = "|cff9d9d9dFishing skill unknown.|r"
         end
+local buffs = {}
         for _, buff in ipairs(Buffs.Active()) do
-            parts[#parts + 1] = ("%s%s%s"):format(buff.name, buff.bonus and ("  +" .. buff.bonus) or "",
+            buffs[#buffs + 1] = ("%s%s%s"):format(buff.name, buff.bonus and ("  +" .. buff.bonus) or "",
                 buff.left and ("  |cff9d9d9d" .. Util.MinutesSeconds(buff.left) .. " left|r") or "")
         end
-        status:SetText(table.concat(parts, "\n", 1, math.min(#parts, 5)))
+        -- (three lines at most, the food block comes under it: with more than two buffs they
+        -- share the two lines, 1.2.42)
+        if #buffs <= 2 then
+            for _, text in ipairs(buffs) do parts[#parts + 1] = text end
+        else
+            local half = math.ceil(#buffs / 2)
+            parts[#parts + 1] = table.concat(buffs, "    ", 1, half)
+            parts[#parts + 1] = table.concat(buffs, "    ", half + 1, #buffs)
+        end
+        status:SetText(table.concat(parts, "\n"))
+
+        -- Lures
+        for _, option in ipairs(LURE_MODES) do
+            if option.value == settings.lureMode then lureMode:Set(option.value, option.text) end
+        end
+        local specific = settings.lureMode == "specific"
+        if settings.lureItem then
+            lureSlot.icon:SetTexture(Util.ItemIcon(settings.lureItem))
+            local name = Util.ItemInfo(settings.lureItem) or ("item " .. settings.lureItem)
+            local have = Util.ItemCount(settings.lureItem)
+            lureLabelText:SetText(("%s\n|cff%s%d in your bags|r"):format(name, have > 0 and "9d9d9d" or ns.Tone("none"), have))
+        else
+            lureSlot.icon:SetTexture(nil)
+            lureLabelText:SetText("No lure chosen\n|cff9d9d9dDrop one here or click one below|r")
+        end
+        local alpha = specific and 1 or 0.45
+        lureSlot:SetAlpha(alpha)
+        lureLabelText:SetAlpha(alpha)
+        fallback:SetAlpha(alpha)
+        fallback:SetChecked(settings.lureFallback and true or false)
+
+        local lures = Lures.InBags()
+        for i, button in ipairs(lureButtons) do
+            local lure = lures[i]
+            button.lure = lure
+            if lure then
+                button.icon:SetTexture(Util.ItemIcon(lure.id))
+                button.icon:SetDesaturated(not lure.usable)
+                button.count:SetText(lure.count)
+                if lure.id == settings.lureItem then
+                    button:SetBackdropBorderColor(unpack(W.COLORS.accent))
+                else
+                    button:SetBackdropBorderColor(unpack(W.COLORS.border))
+                end
+                button:Show()
+            else
+                button:Hide()
+            end
+        end
+        lureBagLabel:SetText(#lures > 0 and "You have:" or "No lures on you.")
 
         -- Lures from vendors
         local buying = settings.buyLures and true or false
@@ -345,6 +493,6 @@ local function Build(frame)
     end
 end
 
-UI.AddTab("gear", "Gear & food", Build)
+UI.AddTab("gear", "Tackle", Build)
 ns.On("GEAR", UI.Refresh)
 ns.On("BUFFS", UI.Refresh)

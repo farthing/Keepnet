@@ -41,7 +41,9 @@ ALLOWED_GLOBALS = {
     "KeepnetGameFontNormal", "KeepnetGameFontHighlight", "KeepnetGameFontDisable",
     "KeepnetGameFontNormalLarge",
     "KeepnetWindowTab1", "KeepnetWindowTab2", "KeepnetWindowTab3", "KeepnetWindowTab4",
-    "KeepnetWindowTab5", "KeepnetWindowTab6", "KeepnetWindowTab7",
+    "KeepnetWindowTab5", "KeepnetWindowTab6", "KeepnetWindowTab7", "KeepnetWindowTab8",
+    "KeepnetWindowTab9",
+    "KeepnetChat", "KeepnetChatREPLY", "KeepnetChatREPLY2",
 }
 
 # Globals the tests themselves create and remove (stand-ins for other addons)

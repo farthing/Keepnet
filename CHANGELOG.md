@@ -3,6 +3,45 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.42
+
+- **New: chat while the game's chat is hidden** (a new Chat tab). When Keepnet hides the
+  interface while you fish, the channels you tick still show: whispers, Battle.net whispers
+  and guild by default; officer, party, raid, instance and say/yell as well if you want them.
+  Your own whispers back show too.
+- Pick where: **above the live panel**, fixed to it, or **in a window of its own** that you
+  drag with the left button and size with the right. Long messages wrap; nothing is cut off.
+  "Messages shown" sets how many (1 to 10).
+- **Answer without bringing the chat back:** click a message and a small box opens. Enter
+  sends it the way the message came (to the person, or into the guild, party or raid); Escape
+  closes. It can be switched off. **The game's reply keys** (Reply, and Re-whisper) open the
+  same box while the chat is hidden: Reply for the newest whisper to you, Re-whisper for the
+  one you sent last. You can also drag the window, or the strip with the live panel, by its
+  messages.
+- "Show a placeholder to place it" shows three made-up messages, so you can put it where you
+  want before anyone writes.
+- Each message fades away 30 seconds after it came, and they all stay 5 seconds after the
+  chat comes back before they go. A whisper that has faded can still be answered with the
+  reply key: it shows again while you write. In
+  dungeons and boss fights the game hides message text from addons: such a message only says
+  that it came.
+- **Fixed: the bobber mark at height 0 sat below the bobber.** 0 is now half a mark higher,
+  right on the bobber, and the heights above it move up with it (still 0 to 2).
+- **New: big text in the middle of the screen when you're fed** ("Fed! Press the fishing
+  key"), with the sound, for 3 seconds. It shows with the interface hidden too. The Tackle tab's
+  "Sound and big text when the wait is over" switches both.
+- **Changed: the window's tabs are sorted by what you do.** Nothing was taken away; settings
+  moved to where you would look for them:
+  - **Tackle** (was Gear & food): gear, fishing skill, food, other buff items, and now the
+    lure too: which one to use sits right above buying it from vendors.
+  - **Sound** (was Alerts): rare catches and their sounds, your own sound files, and now the
+    fishing sound and its two volumes (from Settings).
+  - **Screen** (new): what is on screen while you fish: hiding the game's interface and the
+    live panel's choices (both from Appearance), and the bobber mark (from Settings), whose
+    Height now has a row of its own with a line saying what the number means.
+  - **Look** (was Appearance): only how Keepnet looks, plus the minimap button.
+  - **Settings**: the keys, gold prices, sessions and new versions.
+
 ## 1.2.41
 
 - **Fixed: hiding the interface left things on screen when you keep something** (bags or
