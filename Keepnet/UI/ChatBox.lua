@@ -345,6 +345,7 @@ for _, command in ipairs(REPLY_COMMANDS) do
     end)
 end
 
+local WatchKeys -- (below)
 function UpdateReplyKeys()
     local want = ns.db and ns.settings.chatReply ~= false and Chat.Listening() and true or false
     if want == replyBound or InCombatLockdown() then return end
@@ -357,18 +358,47 @@ function UpdateReplyKeys()
             for _, key in ipairs({ GetBindingKey(command) }) do
                 if type(key) == "string" and key ~= "" then
                     SetOverrideBindingClick(replyOwner, false, key, "KeepnetChat" .. command)
-                    taken[#taken + 1] = command .. " " .. key
+                    -- (and what the game says the key runs now: another addon's binding with
+                    -- priority would show here, 1.2.42 diagnosis)
+                    local now = GetBindingAction and select(2, pcall(GetBindingAction, key, true))
+                    taken[#taken + 1] = ("%s %s (runs %s)"):format(command, key, tostring(now))
                 end
             end
         end
     end
     if want then
+        WatchKeys()
         ns.Log("Chat: reply keys taken:", #taken > 0 and table.concat(taken, ", ") or "none bound in the game")
     else
         ns.Log("Chat: reply keys given back")
     end
     replyBound = want
 end
+-- (1.2.42 diagnosis: the owner's Shift+R still said "Spell is not ready" and never reached the
+-- buttons above. While the keys are taken, a press of one of their letters is logged with the
+-- modifiers held and what the game runs for it. The live panel already listens to the keyboard
+-- while the interface is hidden, passing every key on; this only reads.)
+local hooked
+function WatchKeys()
+    local panel = ns.LivePanel and ns.LivePanel.Frame()
+    if hooked or not panel or not panel.HookScript then return end
+    hooked = true
+    panel:HookScript("OnKeyDown", function(_, key)
+        if not replyBound or type(key) ~= "string" or Util.Hidden(key) then return end
+        local watched = false
+        for _, command in ipairs(REPLY_COMMANDS) do
+            for _, bound in ipairs({ GetBindingKey and GetBindingKey(command) }) do
+                if type(bound) == "string" and (bound == key or bound:match("%-(.+)$") == key) then watched = true end
+            end
+        end
+        if not watched then return end
+        local prefix = (IsAltKeyDown and IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown and IsControlKeyDown() and "CTRL-" or "")
+            .. (IsShiftKeyDown and IsShiftKeyDown() and "SHIFT-" or "")
+        local ok, action = pcall(GetBindingAction, prefix .. key, true)
+        ns.Log(("Chat: key %s%s down, the game runs: %s"):format(prefix, key, ok and tostring(action) or "?"))
+    end)
+end
+
 replyOwner:RegisterEvent("PLAYER_REGEN_ENABLED")
 replyOwner:SetScript("OnEvent", function() UpdateReplyKeys() end)
 
