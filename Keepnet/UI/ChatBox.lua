@@ -325,10 +325,24 @@ local function ReplyWith(command)
     end
 end
 
+-- Like the fishing key's button (OneKey.lua): no parent, so the key works while the interface
+-- is hidden, and both key down and key up are taken, as the game sends one or the other by a
+-- player setting; it acts once a press. (1.2.42: first made under the interface and taking
+-- only the up, the key reached it and did nothing: the log showed the keys taken, no press.)
 for _, command in ipairs(REPLY_COMMANDS) do
-    local button = CreateFrame("Button", "KeepnetChat" .. command, UIParent)
-    button:Hide()
-    button:SetScript("OnClick", function() ReplyWith(command) end)
+    local button = CreateFrame("Button", "KeepnetChat" .. command)
+    button:RegisterForClicks("AnyUp", "AnyDown")
+    local acted = false
+    button:SetScript("OnClick", function(_, _, down)
+        if down then
+            acted = true
+            ReplyWith(command)
+        elseif acted then
+            acted = false
+        else
+            ReplyWith(command)
+        end
+    end)
 end
 
 function UpdateReplyKeys()
