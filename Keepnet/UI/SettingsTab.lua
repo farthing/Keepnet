@@ -445,7 +445,7 @@ local function Build(frame)
         end
     end
     markRise = W.Slider(frame, 70, 0, Mark.MOST_LIFT, 0.25, function(value)
-        settings.bobberMarkLift = value
+        settings.bobberMarkUp = value
         ShowLift(value)
         Changed()
     end)
@@ -456,17 +456,17 @@ local function Build(frame)
         local number = tonumber((tostring(text or ""):gsub(",", ".")))
         if number then
             number = math.max(0, math.min(Mark.MOST_LIFT, math.floor(number * 100 + 0.5) / 100))
-            settings.bobberMarkLift = number
+            settings.bobberMarkUp = number
             markRise:Set(number)
             Changed()
         end
         if liftBox then liftBox:ClearFocus() end
-        ShowLift(settings.bobberMarkLift or 0)
+        ShowLift(settings.bobberMarkUp or 0)
     end
     liftBox = W.EditBox(frame, 40, TakeLift)
     liftBox:SetPoint("LEFT", markRise, "RIGHT", 6, 0)
     liftBox:SetMaxLetters(4)
-    liftBox:SetScript("OnEditFocusLost", function(self) ShowLift(settings.bobberMarkLift or 0) end)
+    liftBox:SetScript("OnEditFocusLost", function(self) ShowLift(settings.bobberMarkUp or 0) end)
     local function LiftTip(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText("How high the mark hangs over the bobber", 1, 1, 1)
@@ -566,8 +566,8 @@ local function Build(frame)
         local markPercent = math.floor((settings.bobberMarkSize or 1) * 100 + 0.5)
         markSize:Set(markPercent)
         markSize.value:SetText(("%d%%"):format(markPercent))
-        markRise:Set(settings.bobberMarkLift or 0)
-        ShowLift(settings.bobberMarkLift or 0)
+        markRise:Set(settings.bobberMarkUp or 0)
+        ShowLift(settings.bobberMarkUp or 0)
         local colours = Mark.Colours()
         ringSwatch.color:SetColorTexture(colours.ring[1], colours.ring[2], colours.ring[3], 1)
         arrowSwatch.color:SetColorTexture(colours.arrow[1], colours.arrow[2], colours.arrow[3], 1)

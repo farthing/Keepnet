@@ -32,7 +32,9 @@ local CHECK_SECONDS = 0.25    -- how often to look again while the line is out
 -- the bobber's nameplate (the owner, with -4 to 1 to try: "1.75 lower and the mark was right on
 -- the bobber. let's call that 0 ... and then let's only allow about the same up")
 BobberMark.MOST_LIFT = 2
-local ZERO = -1.75
+-- (-1.75 at first; the owner, after a session: "my previous -1.75 was way too low", and their
+-- 0.5 from there became the 0)
+local ZERO = -1.25
 
 -- The height setting in words: "0", "0.5 up", "1.25 up" (in marks)
 function BobberMark.HeightWords(value)
@@ -332,7 +334,7 @@ local function Refresh()
     -- (the player's height setting moves it up or down from there, 1.2.41)
     -- (in heights of the mark itself, so "1 lower" is one mark lower at any size: the offset is
     -- in the mark's own scale)
-    local lift = math.max(0, math.min(BobberMark.MOST_LIFT, (ns.settings and tonumber(ns.settings.bobberMarkLift)) or 0))
+    local lift = math.max(0, math.min(BobberMark.MOST_LIFT, (ns.settings and tonumber(ns.settings.bobberMarkUp)) or 0))
     local rise = RISE + (ZERO + lift) * (SIZE + 18)
     if plate ~= pinned or rise ~= pinnedRise then
         -- The plate's height decides how high its top is, so the saved log keeps it whenever it
@@ -430,7 +432,7 @@ function BobberMark.Report()
         local okHeight, height = pcall(found.GetHeight, found)
         Add(("  its height: %s, the game's nameplateSize %s and nameplateStyle %s, the mark's height setting %s"):format(
             okHeight and Say(height) or "unknown", Say(Util.GetCVar("nameplateSize")), Say(Util.GetCVar("nameplateStyle")),
-            Say(ns.settings and ns.settings.bobberMarkLift)))
+            Say(ns.settings and ns.settings.bobberMarkUp)))
         local okShown, shown = pcall(found.IsVisible, found)
         Add(("  visible: %s"):format(okShown and Say(shown) or "unknown"))
     end

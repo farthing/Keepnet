@@ -4,6 +4,13 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.41: the mark's 0 moved up half a mark.** The owner, after a session at 0:
+"my previous -1.75 was way too low, i reloaded, my setting now should be considered 0" (their
+saved `bobberMarkLift` was 0.5). ZERO is now -1.25 marks under the plate's top (the plate is 76
+high at the owner's nameplateSize 3, log); the setting is `bobberMarkUp` (0 to 2), and
+`bobberMarkLift` is cleared at login, so the owner starts at their own spot.
+
+
 **2026-12-17, 1.2.41: the Hush search left the interface invisible for good.** The owner (on
 the c8ecf13 dev copy, faded "all"): "switching to and from fishing and gear. does not hide or
 bring back the ui. it's just gone", and /run could not be typed. Cause (likely, the error text
