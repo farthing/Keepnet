@@ -199,25 +199,47 @@ end
 -- left alone, with everything under them. The search runs at the hide and every few seconds
 -- after (a window opened later); it goes a few levels deep, which is where addons put such
 -- frames, and stops at a few thousand.
+-- Every frame is handled on its own and guarded: the game keeps some frames to itself
+-- ("forbidden": any question to one is an error), and an error here once left the interface
+-- see-through with Keepnet not knowing it was hidden, so nothing brought it back (the owner,
+-- 1.2.41: "switching to and from fishing and gear. does not hide or bring back the ui. it's
+-- just gone").
 local HUSH_DEPTH, HUSH_MOST, HUSH_EVERY = 8, 6000, 10
+
+local function Usable(frame)
+    if type(frame) ~= "table" then return false end
+    if frame.IsForbidden then
+        local ok, forbidden = pcall(frame.IsForbidden, frame)
+        if not ok or forbidden then return false end
+    end
+    return true
+end
+
+local function HushOne(child)
+    if hushed[child] == nil and child.IsIgnoringParentAlpha and child:IsIgnoringParentAlpha() then
+        hushed[child] = child:GetAlpha() or 1
+    end
+    if hushed[child] ~= nil and child:GetAlpha() ~= 0 then child:SetAlpha(0) end
+end
+
 local function Hush(roots)
     local seen = 0
     local function Walk(frame, depth)
         if depth > HUSH_DEPTH or seen > HUSH_MOST or not frame.GetChildren then return end
-        for _, child in ipairs({ frame:GetChildren() }) do
+        local ok, children = pcall(function() return { frame:GetChildren() } end)
+        if not ok then return end
+        for _, child in ipairs(children) do
             seen = seen + 1
-            if kept[child] == nil and not Own(child) then
-                if hushed[child] == nil and child.IsIgnoringParentAlpha and child:IsIgnoringParentAlpha() then
-                    hushed[child] = child:GetAlpha() or 1
-                end
-                if hushed[child] ~= nil and child:GetAlpha() ~= 0 then child:SetAlpha(0) end
-                Walk(child, depth + 1)
+            if Usable(child) and kept[child] == nil and not Own(child) then
+                if pcall(HushOne, child) then Walk(child, depth + 1) end
             end
         end
     end
     for _, root in ipairs(roots) do
-        if hushed[root] ~= nil and root:GetAlpha() ~= 0 then root:SetAlpha(0) end
-        Walk(root, 1)
+        if Usable(root) then
+            pcall(HushOne, root)
+            Walk(root, 1)
+        end
     end
 end
 
@@ -236,7 +258,7 @@ local function HushNow(roots)
         Hush(roots)
     else
         for frame in pairs(hushed) do
-            if frame:GetAlpha() ~= 0 then frame:SetAlpha(0) end
+            pcall(HushOne, frame)
         end
     end
 end
@@ -254,7 +276,7 @@ end
 
 local function Unfade()
     for frame, alpha in pairs(faded) do
-        frame:SetAlpha(alpha)
+        pcall(frame.SetAlpha, frame, alpha)
     end
     faded = {}
 end
@@ -280,6 +302,20 @@ local function Unkeep()
     end
     kept = {}
 end
+
+-- Keep and Fade run guarded: an error in one (another addon's odd frame) must never leave the
+-- interface half hidden with nothing to bring it back. The first error is logged.
+local warned = false
+local function Guarded(fn)
+    return function()
+        local ok, err = pcall(fn)
+        if not ok and not warned then
+            warned = true
+            ns.Log("Hide UI: an error while hiding (the interface still comes back):", tostring(err))
+        end
+    end
+end
+local SafeKeep, SafeFade = Guarded(Keep), Guarded(Fade)
 
 -- ---------------------------------------------------------------------------------------------
 -- Hiding and bringing back
@@ -308,11 +344,13 @@ function HideUI.Hide()
             -- under the world frame, with the root still shown, it could not be dragged.
             if ns.LivePanel then ns.LivePanel.Stay(true) end
             rootAlpha = UIParent:GetAlpha() or 1
-            Keep()
+            -- (hidden as far as Show is concerned before anything is faded, so that it always
+            -- brings everything back)
             rootFaded = true
             hiddenAll = true
-            reapply = C_Timer.NewTicker(REAPPLY_SECONDS, Keep)
             active = true
+            SafeKeep()
+            reapply = C_Timer.NewTicker(REAPPLY_SECONDS, SafeKeep)
             ns.Fire("HIDEUI", true)
             return true
         end
@@ -334,8 +372,9 @@ function HideUI.Hide()
             pcall(SetInWorldUIVisibility, true)
         end
     else
-        Fade()
-        reapply = C_Timer.NewTicker(REAPPLY_SECONDS, Fade)
+        active = true
+        SafeFade()
+        reapply = C_Timer.NewTicker(REAPPLY_SECONDS, SafeFade)
     end
     active = true
     ns.Fire("HIDEUI", true)
@@ -350,8 +389,8 @@ function HideUI.Show()
         reapply = nil
     end
     Unfade()
-    MinimapOn()
-    Unhush()
+    pcall(MinimapOn)
+    pcall(Unhush)
     if rootFaded then
         UIParent:SetAlpha(rootAlpha or 1)
         Unkeep()

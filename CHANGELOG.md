@@ -11,6 +11,8 @@ its file on CurseForge (`tools\release.py --upload`).
   see-through windows. Now the minimap is hidden outright, and such pieces are found and
   hidden too, until the interface comes back. "Only the parts I tick" hides the minimap the
   same way.
+  (A first version of this, in a development copy only, could leave the interface invisible
+  with nothing bringing it back; hiding now always comes undone.)
 
 - **Fixed: the fishing key sometimes didn't eat when your food had run out.** Any other buff
   that mentions Fishing counted as "fed" for the key, while the live panel said the next press

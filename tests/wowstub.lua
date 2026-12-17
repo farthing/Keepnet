@@ -256,6 +256,8 @@ function Methods:SetAlpha(alpha) self.__alpha = alpha end
 function Methods:GetAlpha() return self.__alpha or 1 end
 function Methods:SetIgnoreParentAlpha(on) self.__ignoreAlpha = on and true or false end
 function Methods:IsIgnoringParentAlpha() return self.__ignoreAlpha or false end
+-- Whether the game keeps the frame to itself (none of the stand-in's are)
+function Methods:IsForbidden() return false end
 -- The frames made with this one as their parent (not its texts and pictures), in the order made
 function Methods:GetChildren()
     local children = {}
