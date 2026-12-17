@@ -42,10 +42,10 @@ local function Build(frame)
         UI.Refresh()
     end)
     place:SetPoint("TOPLEFT", left, y - 22)
-    Note(frame, "Shows the channels ticked on the right while Keepnet has the chat hidden (Appearance "
-        .. "tab), and only then. It starts empty each time and clears when the chat comes back. Long "
-        .. "messages wrap. In dungeons and boss fights the game hides the text from addons: such a "
-        .. "message only says that it came.", left, y - 52)
+    Note(frame, "Shows the channels ticked on the right while Keepnet hides the chat (Screen tab). "
+        .. "Each message fades after 30 seconds, and they stay 5 seconds after the chat comes back. "
+        .. "In dungeons and boss fights the game hides the text from addons: such a message only says "
+        .. "that it came.", left, y - 52)
 
     local reply = W.Check(frame, "Click a message, or use the reply key, to answer", function(checked)
         settings.chatReply = checked

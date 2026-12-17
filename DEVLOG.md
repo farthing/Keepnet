@@ -4,6 +4,16 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.42: chat lines fade (UNSEEN in the game).** The owner: "stay a few seconds
+after ui comes back, 5s ... each message fades 30s after arriving, make them stack with R or
+shift R, or whatever someone has bound to those functions, work". Chat.lua: `SHOW_SECONDS` 30,
+`STAY_SECONDS` 5, `FADE_OUT` 1.5; `Chat.Alpha`, `Chat.Shown` (only lines still showing),
+`Chat.Revive` (an answered line shows again), `Chat.Staying`/`Showing`; HIDEUI false keeps the
+lines 5 s, a new hide clears them. ChatBox: rows take the alpha, a 0.1 s ticker fades them and
+drops faded ones (only while something shows); a holder that is answering stays shown; the
+reply keys open the box in the chosen place even when everything has faded.
+
+
 **2026-12-17, 1.2.42: the reply keys SEEN WORKING in the game** (log 19:45:33: "key SHIFT-R
 down, the game runs: CLICK KeepnetChatREPLY2", "the REPLY2 key pressed, answering"). The
 first build's buttons sat under UIParent and took only LeftButtonUp: the key reached them and

@@ -24,6 +24,12 @@ local Chat = {}
 ns.Chat = Chat
 
 local MOST = 50 -- lines kept
+-- How long a line shows, and how long it stays once the game's chat is back (the owner, 1.2.42:
+-- "each message fades 30s after arriving", "stay a few seconds after ui comes back, 5s"); the
+-- last FADE_OUT seconds of either it fades away
+local SHOW_SECONDS, STAY_SECONDS, FADE_OUT = 30, 5, 1.5
+Chat.SHOW_SECONDS, Chat.STAY_SECONDS = SHOW_SECONDS, STAY_SECONDS
+local stayUntil -- while the lines stay after the chat came back: until when
 
 -- The channels on the Chat tab: each one's events, its short tag in a line and how an answer
 -- is sent. "in" and "out" are a whisper to or from the player.
@@ -72,6 +78,16 @@ end
 
 function Chat.Listening()
     return Chat.Enabled() and ns.fishing and ns.HideUI and ns.HideUI.ChatHidden() or false
+end
+
+-- The few seconds the lines stay after the game's chat came back
+function Chat.Staying()
+    return stayUntil ~= nil and GetTime() < stayUntil
+end
+
+-- Whether lines are shown at all now: while hidden, and for those few seconds after
+function Chat.Showing()
+    return Chat.Listening() or Chat.Staying()
 end
 
 -- Whether a channel's lines are shown now (HideUI asks, to leave out its own whisper notice)
@@ -165,6 +181,31 @@ local function Add(line)
     lines[#lines + 1] = line
     while #lines > MOST do table.remove(lines, 1) end
     ns.Fire("CHAT")
+end
+
+-- How visible a line is now, 1 to 0: it fades in its last FADE_OUT seconds, and with all the
+-- others at the end of the stay after the chat came back
+function Chat.Alpha(line, now)
+    if line.sample then return 1 end
+    now = now or GetTime()
+    local alpha = math.min(1, math.max(0, (SHOW_SECONDS - (now - (line.at or now))) / FADE_OUT))
+    if stayUntil then alpha = math.min(alpha, math.max(0, (stayUntil - now) / FADE_OUT)) end
+    return alpha
+end
+
+-- The newest lines that still show, oldest first; at most `count`
+function Chat.Shown(count)
+    local now, list = GetTime(), {}
+    for i = #lines, 1, -1 do
+        if #list >= (count or MOST) then break end
+        if Chat.Alpha(lines[i], now) > 0 then table.insert(list, 1, lines[i]) end
+    end
+    return list
+end
+
+-- A line answered after it faded shows again, for as long as a new one
+function Chat.Revive(line)
+    if not line.sample then line.at = GetTime() end
 end
 
 -- The newest lines, oldest first; at most `count`
@@ -284,13 +325,29 @@ events:SetScript("OnEvent", function(_, event, text, sender, ...)
     Add(line)
 end)
 
--- The lines go when the chat comes back (the game's own chat has them) or the pole comes off
+-- When the chat comes back the lines stay STAY_SECONDS more, then go (the game's own chat has
+-- them); a new hide starts empty; the pole coming off takes them at once
+local function EndStay()
+    stayUntil = nil
+    Chat.Clear()
+end
 ns.On("HIDEUI", function(hidden)
-    if not hidden then Chat.Clear() end
+    if hidden then
+        EndStay()
+    elseif #lines > 0 and Chat.Enabled() then
+        local until_ = GetTime() + STAY_SECONDS
+        stayUntil = until_
+        C_Timer.After(STAY_SECONDS, function()
+            if stayUntil == until_ then EndStay() end
+        end)
+        ns.Fire("CHAT")
+    else
+        EndStay()
+    end
 end)
 ns.On("MODE", function(on)
-    if not on then Chat.Clear() end
+    if not on then EndStay() end
 end)
 ns.On("SETTINGS", function()
-    if not Chat.Listening() then Chat.Clear() end
+    if not Chat.Showing() then EndStay() end
 end)

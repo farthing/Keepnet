@@ -167,9 +167,40 @@ function T.run(ns)
     check(not strip.box:IsShown(), "answering off: no box")
     settings.chatReply = true
 
-    -- Chat back: the lines go, the strip with them
+    -- Each line fades 30 s after it came (1.2.42): the older ones go first
+    Stub.advance(20)
+    Say("CHAT_MSG_GUILD", "still here?", "Ann-Realm")
+    local before = #Shown(strip)
+    Stub.advance(10.5)
+    check(Says(strip, "still here?"), "a line 10 s old still shows")
+    check(not Says(strip, "need one more"), "one over 30 s old has faded away")
+    check(#Shown(strip) < before, "and the others move up")
+    local young = Says(strip, "still here?")
+    Stub.advance(19)
+    check(young:GetAlpha() < 1 and young:GetAlpha() > 0, "near its 30 s a line fades out")
+    Stub.advance(1)
+    check(not strip:IsShown(), "every line faded: the strip goes")
+    check(Chat.Count() > 0, "the lines are still kept (for the reply keys)")
+    -- The reply key answers a whisper that has faded, and shows it again
+    Stub.gameBindings = { REPLY = { "R" }, REPLY2 = { "SHIFT-R" } }
+    Say("CHAT_MSG_WHISPER", "old news", "Dee-Realm")
+    Stub.advance(31)
+    check(not strip:IsShown(), "the whisper has faded")
+    Stub.press("R")
+    check(strip:IsShown(), "the Reply key brings the strip back")
+    eq(strip.answering and strip.answering.name, "Dee-Realm", "answering the faded whisper")
+    check(Says(strip, "old news"), "which shows again")
+    strip.box:GetScript("OnEscapePressed")(strip.box)
+    Say("CHAT_MSG_GUILD", "back again", "Ann-Realm")
+
+    -- Chat back: the lines stay 5 s more (1.2.42), fading at the end, then go
     HideUI.Show()
-    eq(Chat.Count(), 0, "the chat is back: the lines are dropped")
+    check(strip:IsShown(), "the chat is back: the lines stay a few seconds")
+    check(Says(strip, "back again"), "the newest with them")
+    Stub.advance(4)
+    check(Says(strip, "back again"):GetAlpha() < 1, "fading towards the end")
+    Stub.advance(1.1)
+    eq(Chat.Count(), 0, "after 5 s the lines are dropped")
     check(not strip:IsShown(), "and the strip is gone")
 
     -- --------------------------------------------------------- a window of its own

@@ -20,7 +20,9 @@ its file on CurseForge (`tools\release.py --upload`).
   messages.
 - "Show a placeholder to place it" shows three made-up messages, so you can put it where you
   want before anyone writes.
-- It starts empty each time the chat is hidden and clears when the chat comes back. In
+- Each message fades away 30 seconds after it came, and they all stay 5 seconds after the
+  chat comes back before they go. A whisper that has faded can still be answered with the
+  reply key: it shows again while you write. In
   dungeons and boss fights the game hides message text from addons: such a message only says
   that it came.
 - **Changed: the window's tabs are sorted by what you do.** Nothing was taken away; settings

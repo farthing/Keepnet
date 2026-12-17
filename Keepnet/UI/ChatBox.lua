@@ -28,19 +28,24 @@ local preview = false        -- the Chat tab's placeholder switch (not saved: of
 local home                   -- where the window hangs now: UIParent or WorldFrame
 local window, strip
 local UpdateReplyKeys      -- (below, with the game's reply keys)
+local StartFading          -- (below, with the fading)
 
 -- ---------------------------------------------------------------------------------------------
 -- What is shown
 -- ---------------------------------------------------------------------------------------------
 local function Lines()
     if preview then return Chat.Sample() end
-    return Chat.Recent(math.max(1, math.min(10, tonumber(ns.settings.chatLines) or 4)))
+    return Chat.Shown(math.max(1, math.min(10, tonumber(ns.settings.chatLines) or 4)))
 end
 
+-- Shown while there is a line still showing (they fade 30 s after they came, and stay a few
+-- seconds after the chat is back), or while an answer is being written
 local function Wanted(place)
     if not ns.db or ns.settings.chatPlace ~= place then return false end
     if preview then return true end
-    return Chat.Listening() and Chat.Count() > 0
+    local holder = place == "window" and window or strip
+    if holder and holder.answering then return true end
+    return Chat.Showing() and #Chat.Shown(1) > 0
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -48,6 +53,7 @@ end
 -- box sits under the last row.
 -- ---------------------------------------------------------------------------------------------
 local function Answer(holder, line)
+    Chat.Revive(line)
     holder.answering = line
     holder.answerTitle:SetText(Chat.AnswerTitle(line))
     holder.box:SetText("")
@@ -144,6 +150,7 @@ local function Fill(holder, top, width)
         row:SetSize(width, height)
         row:ClearAllPoints()
         row:SetPoint("TOPLEFT", PAD, -y)
+        row:SetAlpha(Chat.Alpha(line))
         row:Show()
         y = y + height + GAP
     end
@@ -283,6 +290,7 @@ function ChatBox.Refresh()
         local used = Fill(window, TITLE, WIDTH - 2 * PAD)
         window:SetHeight(TITLE + used + PAD - GAP)
         window:Show()
+        StartFading()
     elseif window then
         if window.answering then StopAnswering(window) end
         window:Hide()
@@ -296,6 +304,7 @@ function ChatBox.Refresh()
         local used = Fill(strip, PAD - 2, width)
         strip:SetHeight(PAD - 2 + used + PAD - GAP)
         strip:Show()
+        StartFading()
     elseif strip then
         if strip.answering then StopAnswering(strip) end
         strip:Hide()
@@ -314,8 +323,20 @@ local REPLY_COMMANDS = { "REPLY", "REPLY2" }
 local replyOwner = CreateFrame("Frame")
 local replyBound = false
 
+-- (into the window or the strip, whichever is chosen: shown or not, as the whisper may have
+-- faded already; answering it shows it again)
 local function ReplyWith(command)
-    local holder = (window and window:IsShown() and window) or (strip and strip:IsShown() and strip)
+    local holder
+    if ns.settings.chatPlace == "window" then
+        if not window then CreateWindow() end
+        holder = window
+    elseif ns.settings.chatPlace == "panel" then
+        local panel = ns.LivePanel and ns.LivePanel.Frame()
+        if panel and panel:IsShown() then
+            if not strip then CreateStrip(panel) end
+            holder = strip
+        end
+    end
     local line = holder and Chat.ReplyLine(command)
     ns.Log(("Chat: the %s key pressed, %s"):format(command, line and "answering" or "no whisper to answer"))
     if line then
@@ -374,6 +395,33 @@ function UpdateReplyKeys()
 end
 replyOwner:RegisterEvent("PLAYER_REGEN_ENABLED")
 replyOwner:SetScript("OnEvent", function() UpdateReplyKeys() end)
+
+-- The fading: ten times a second while lines show, each row takes its line's alpha, and a line
+-- that has faded out is taken off (the rest move up)
+local fader
+local function FadeStep()
+    local any, gone = false, false
+    for _, holder in ipairs({ window or false, strip or false }) do
+        if holder and holder:IsShown() then
+            any = true
+            for _, row in ipairs(holder.rows) do
+                if row:IsShown() and row.line then
+                    local alpha = Chat.Alpha(row.line)
+                    row:SetAlpha(alpha)
+                    if alpha <= 0 then gone = true end
+                end
+            end
+        end
+    end
+    if gone then ChatBox.Refresh() end
+    if not any and fader then
+        fader:Cancel()
+        fader = nil
+    end
+end
+function StartFading()
+    if not fader and C_Timer and C_Timer.NewTicker then fader = C_Timer.NewTicker(0.1, FadeStep) end
+end
 
 -- The Chat tab's placeholder switch
 function ChatBox.SetPreview(on)
