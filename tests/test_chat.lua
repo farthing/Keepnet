@@ -217,6 +217,36 @@ function T.run(ns)
     row = Shown(window)[1]
     row:GetScript("OnClick")(row)
     check(not window.box:IsShown(), "a made-up line can't be answered")
+    -- A drag that starts on a line moves the window (1.2.42: the lines took the mouse)
+    local moved, dropped
+    local start, stop = window:GetScript("OnDragStart"), window:GetScript("OnDragStop")
+    window:SetScript("OnDragStart", function(self) moved = self; start(self) end)
+    window:SetScript("OnDragStop", function(self) dropped = self; stop(self) end)
+    row:GetScript("OnDragStart")(row)
+    row:GetScript("OnDragStop")(row)
+    eq(moved, window, "dragging a line moves the window")
+    eq(dropped, window, "and lets it go")
+    window:SetScript("OnDragStart", start)
+    window:SetScript("OnDragStop", stop)
+    -- On the strip, a drag moves the live panel it hangs from
+    settings.chatPlace = "panel"
+    ChatBox.Refresh()
+    local _, strip = ChatBox.frames()
+    check(strip and strip:IsShown(), "the placeholder on the strip")
+    local panel = KeepnetPanel
+    local panelStart = panel:GetScript("OnDragStart")
+    local panelMoved
+    panel:SetScript("OnDragStart", function(self) panelMoved = self; panelStart(self) end)
+    strip:GetScript("OnDragStart")(strip)
+    eq(panelMoved, panel, "dragging the strip moves the live panel")
+    panelMoved = nil
+    local stripRow = Shown(strip)[1]
+    stripRow:GetScript("OnDragStart")(stripRow)
+    eq(panelMoved, panel, "and so does dragging a line on it")
+    panel:SetScript("OnDragStart", panelStart)
+    panel:GetScript("OnDragStop")(panel)
+    settings.chatPlace = "window"
+    ChatBox.Refresh()
     -- Size and place are the character's own
     window:GetScript("OnDragStop")(window)
     check(settings.chatPos ~= nil, "a drag keeps its place")

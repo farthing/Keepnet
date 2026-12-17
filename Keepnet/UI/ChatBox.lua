@@ -64,11 +64,36 @@ local function StopAnswering(holder)
     ChatBox.Refresh()
 end
 
+-- A drag that starts anywhere on it moves what it belongs to: the window itself, or, for the
+-- strip, the live panel it hangs from (as the panel's own rows do). The rows take the mouse for
+-- their clicks, so without this only the window's title row could be dragged and the strip not
+-- at all (the owner, 1.2.42: "when selecting show placeholder, i cannot drag that window
+-- anywere").
+local function Mover(holder)
+    if holder == window then return window end
+    return ns.LivePanel and ns.LivePanel.Frame()
+end
+
+local function PassDrag(frame, holder)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", function()
+        local target = Mover(holder)
+        local start = target and target:GetScript("OnDragStart")
+        if start then start(target) end
+    end)
+    frame:SetScript("OnDragStop", function()
+        local target = Mover(holder)
+        local stop = target and target:GetScript("OnDragStop")
+        if stop then stop(target) end
+    end)
+end
+
 local function Row(holder, index)
     local row = holder.rows[index]
     if row then return row end
     row = CreateFrame("Button", nil, holder)
     row:RegisterForClicks("LeftButtonUp")
+    PassDrag(row, holder)
     row.label = W.Text(row, "GameFontHighlightSmall")
     row.label:SetPoint("TOPLEFT", 0, 0)
     row.label:SetJustifyH("LEFT")
@@ -234,6 +259,7 @@ local function CreateStrip(panel)
     strip:SetPoint("BOTTOMLEFT", panel, "TOPLEFT", 0, 4)
     strip:SetPoint("BOTTOMRIGHT", panel, "TOPRIGHT", 0, 4)
     strip:EnableMouse(true)
+    PassDrag(strip, strip)
     strip.close = W.Button(strip, "x", 16, 14, function()
         if preview then ChatBox.SetPreview(false) else Chat.Clear() end
     end)

@@ -4,6 +4,15 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.42: the chat placeholder could not be dragged.** The owner: "when selecting
+show placeholder, i cannot drag that window anywere", then "on the second click (enable,
+disable, enable) it worked". The rows are Buttons (a click answers) and took the mouse, so only
+the window's title row dragged it, and the strip (above the live panel) not at all. Now every
+row, and the strip, pass a drag on (`PassDrag`): to the window, or for the strip to the live
+panel. Whether that explains "the second time worked" (grabbed by the title then?) is NOT
+confirmed: if a first enable after a /reload still won't drag, look for something else.
+
+
 **2026-12-17, 1.2.41: leftovers on screen while hidden (UNSEEN in the game).** The owner (hide
 mode "all", bags kept, so the root is faded, not SetUIVisibility): "i am now noticing icons
 from the minimap being visible. without the map ... i don't want the map, and i don't want the
