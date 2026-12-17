@@ -4,6 +4,11 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-17, 1.2.41: the mark's 0 moved up half a mark.** The owner, after a session at 0:
+"my previous -1.75 was way too low, i reloaded, my setting now should be considered 0" (their
+saved `bobberMarkLift` was 0.5). ZERO is now -1.25 marks under the plate's top (the plate is 76
+high at the owner's nameplateSize 3, log); the setting is `bobberMarkUp` (0 to 2), and
+`bobberMarkLift` is cleared at login, so the owner starts at their own spot.
 **2026-12-17, 1.2.42: big "Fed!" text (UNSEEN in the game).** The owner: "we also need a big
 text alarm on screen, alongside the sound, when you are fed". `LivePanel.Shout(text, seconds)`:
 a frame under WorldFrame at UIParent's effective scale (so hiding never reaches it), 40 px
