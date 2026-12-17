@@ -382,6 +382,13 @@ function T.run(ns)
     controls.liftBox:GetScript("OnEnterPressed")(controls.liftBox)
     eq(s.bobberMarkUp, 2, "a word changes nothing")
     eq(controls.liftBox:GetText(), "2", "and the box goes back to the height")
+    -- The height is kept over a reload; the old settings are not (1.2.41)
+    s.bobberMarkUp = 0.75
+    s.bobberMarkLift = 0.5
+    Stub.reload()
+    eq(ns.settings.bobberMarkUp, 0.75, "the height survives a reload")
+    eq(ns.settings.bobberMarkLift, nil, "the old setting is cleared")
+    s = ns.settings
     s.bobberMarkUp = 0
     check(Is(controls.arrow.color.__color, 0.00, 0.63, 0.24), "the arrow's swatch shows green")
     check(Is(controls.stops[3].__color, 0.90, 0.16, 0.12), "the third colour shown is red")
