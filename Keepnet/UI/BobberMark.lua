@@ -28,12 +28,18 @@ local RISE = 6                -- above the nameplate's top (20 until 1.2.6, to c
 local BOB, BOB_SECONDS = 4, 1.4
 local CHECK_SECONDS = 0.25    -- how often to look again while the line is out
 
--- The height setting in words: "normal", "0.5 lower", "1.25 higher" (in marks)
+-- How far the setting can lift the mark, in marks, and where 0 is: 1.75 marks under the top of
+-- the bobber's nameplate (the owner, with -4 to 1 to try: "1.75 lower and the mark was right on
+-- the bobber. let's call that 0 ... and then let's only allow about the same up")
+BobberMark.MOST_LIFT = 2
+local ZERO = -1.75
+
+-- The height setting in words: "0", "0.5 up", "1.25 up" (in marks)
 function BobberMark.HeightWords(value)
     value = tonumber(value) or 0
-    if value == 0 then return "normal" end
-    local amount = ("%.2f"):format(math.abs(value)):gsub("0+$", ""):gsub("%.$", "")
-    return amount .. (value < 0 and " lower" or " higher")
+    if value <= 0 then return "0" end
+    local amount = ("%.2f"):format(value):gsub("0+$", ""):gsub("%.$", "")
+    return amount .. " up"
 end
 
 -- { name, the least it must be, what to set } (see SoftTarget.lua)
@@ -269,6 +275,7 @@ end
 -- Showing it
 -- ---------------------------------------------------------------------------------------------
 local pinned -- the nameplate the mark hangs from
+local loggedHeight
 local pinnedRise -- and how far above its top
 local ticker
 
@@ -325,8 +332,20 @@ local function Refresh()
     -- (the player's height setting moves it up or down from there, 1.2.41)
     -- (in heights of the mark itself, so "1 lower" is one mark lower at any size: the offset is
     -- in the mark's own scale)
-    local rise = RISE + ((ns.settings and tonumber(ns.settings.bobberMarkHeight)) or 0) * (SIZE + 18)
+    local lift = math.max(0, math.min(BobberMark.MOST_LIFT, (ns.settings and tonumber(ns.settings.bobberMarkLift)) or 0))
+    local rise = RISE + (ZERO + lift) * (SIZE + 18)
     if plate ~= pinned or rise ~= pinnedRise then
+        -- The plate's height decides how high its top is, so the saved log keeps it whenever it
+        -- changes (1.2.41: to see what the game's nameplate size does to the mark's 0)
+        local okHeight, height = pcall(plate.GetHeight, plate)
+        if okHeight and type(height) == "number" and not Util.Hidden(height) then
+            height = math.floor(height + 0.5)
+            if height ~= loggedHeight then
+                loggedHeight = height
+                ns.Log(("Bobber mark: nameplate %d high (nameplateSize %s), lift %s"):format(height,
+                    tostring(Util.GetCVar("nameplateSize")), BobberMark.HeightWords(lift)))
+            end
+        end
         mark:ClearAllPoints()
         -- The game may refuse an anchor to a plate it keeps to itself
         if not pcall(mark.SetPoint, mark, "BOTTOM", plate, "TOP", 0, rise) then return HideMark() end
@@ -411,7 +430,7 @@ function BobberMark.Report()
         local okHeight, height = pcall(found.GetHeight, found)
         Add(("  its height: %s, the game's nameplateSize %s and nameplateStyle %s, the mark's height setting %s"):format(
             okHeight and Say(height) or "unknown", Say(Util.GetCVar("nameplateSize")), Say(Util.GetCVar("nameplateStyle")),
-            Say(ns.settings and ns.settings.bobberMarkHeight)))
+            Say(ns.settings and ns.settings.bobberMarkLift)))
         local okShown, shown = pcall(found.IsVisible, found)
         Add(("  visible: %s"):format(okShown and Say(shown) or "unknown"))
     end

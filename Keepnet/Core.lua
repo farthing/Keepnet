@@ -78,7 +78,7 @@ local DEFAULTS = {
     chatReply = true,     -- a click on a message opens a box to answer it
     chatLines = 4,        -- how many messages show, 1 to 10
     chatScale = 1,        -- the chat window's size, 0.7 to 1.5
-    bobberMarkHeight = 0, -- how much higher it hangs (below 0 lower), in heights of the mark itself, -4 to 1
+    bobberMarkLift = 0,   -- how far over the bobber it hangs, in heights of the mark itself, 0 to 2
     bobberPulse = true,   -- the mark swells gently from 20 s of line, more as the end nears
 }
 
@@ -192,8 +192,9 @@ local function Fill(settings)
     end
     -- Silent mode (1.2.31 and 1.2.32 only) was taken out: its switch is forgotten
     settings.silent = nil
-    -- The mark's height in points (a 1.2.41 dev copy only) became bobberMarkHeight, in marks
-    settings.bobberMarkRise = nil
+    -- The mark's height in points, then in marks from -4 to 1 (1.2.41 dev copies only), became
+    -- bobberMarkLift, from 0 (the owner's -1.75: "right on the bobber") to 2
+    settings.bobberMarkRise, settings.bobberMarkHeight = nil, nil
     -- Other items the key uses when their buff is missing (a coin, a toy ...): item IDs
     settings.extraItems = settings.extraItems or {}
     -- Which of the basic lures are bought from vendors: { [item ID] = true } (Vendor.lua)
