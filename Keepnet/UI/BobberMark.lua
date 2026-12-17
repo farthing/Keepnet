@@ -261,6 +261,7 @@ end
 -- Showing it
 -- ---------------------------------------------------------------------------------------------
 local pinned -- the nameplate the mark hangs from
+local pinnedRise -- and how far above its top
 local ticker
 
 local function Wanted()
@@ -313,11 +314,13 @@ local function Refresh()
     if not Wanted() then return HideMark() end
     local plate = BobberMark.IsBobberTarget() and BobberMark.Plate()
     if not plate then return HideMark() end
-    if plate ~= pinned then
+    -- (the player's height setting moves it up or down from there, 1.2.41)
+    local rise = RISE + ((ns.settings and tonumber(ns.settings.bobberMarkRise)) or 0)
+    if plate ~= pinned or rise ~= pinnedRise then
         mark:ClearAllPoints()
         -- The game may refuse an anchor to a plate it keeps to itself
-        if not pcall(mark.SetPoint, mark, "BOTTOM", plate, "TOP", 0, RISE) then return HideMark() end
-        pinned = plate
+        if not pcall(mark.SetPoint, mark, "BOTTOM", plate, "TOP", 0, rise) then return HideMark() end
+        pinned, pinnedRise = plate, rise
     end
     FadeIcon(plate)
     if not mark:IsShown() then
@@ -393,6 +396,12 @@ function BobberMark.Report()
     if found and found.GetCenter then
         local ok, x, y = pcall(found.GetCenter, found)
         Add(("  where it is: %s"):format(ok and (Say(x) .. ", " .. Say(y)) or ("error: " .. tostring(x))))
+        -- (the mark hangs from the plate's top, so its height is how high the mark floats; the
+        -- game's nameplate size moves it, 1.2.41)
+        local okHeight, height = pcall(found.GetHeight, found)
+        Add(("  its height: %s, the game's nameplateSize %s and nameplateStyle %s, the mark's height setting %s"):format(
+            okHeight and Say(height) or "unknown", Say(Util.GetCVar("nameplateSize")), Say(Util.GetCVar("nameplateStyle")),
+            Say(ns.settings and ns.settings.bobberMarkRise)))
         local okShown, shown = pcall(found.IsVisible, found)
         Add(("  visible: %s"):format(okShown and Say(shown) or "unknown"))
     end

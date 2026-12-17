@@ -421,12 +421,33 @@ local function Build(frame)
     end
     -- (The middle fades through those three as the line's time runs out; this adds a cue
     -- that isn't colour for the last part)
-    local pulse = W.Check(frame, "Pulse as the line runs out (from 20 seconds)", function(checked)
+    -- ("Pulse as the line runs out (from 20 seconds)" until 1.2.41, shortened to make room
+    -- for the height on the same row: one more row would push this tab past the window)
+    local pulse = W.Check(frame, "Pulse near the end (20 s)", function(checked)
         settings.bobberPulse = checked
         Changed()
     end)
     pulse:SetPoint("TOPLEFT", right, ry - 100)
-    ns.SettingsBobber = { check = bobber, size = markSize, ring = ringSwatch, arrow = arrowSwatch,
+
+    -- How high the mark hangs over the bobber (1.2.41). It hangs from the top of the bobber's
+    -- nameplate, and that top moves with the game's nameplate size, so the same mark can sit
+    -- far above the bobber on one setup and right on it on another. Below 0 lowers it.
+    local riseLabel = W.Text(frame, "GameFontHighlightSmall", "Height")
+    riseLabel:SetPoint("TOPLEFT", right + 196, ry - 104)
+    local markRise
+    markRise = W.Slider(frame, 90, -150, 50, 5, function(value)
+        markRise.value:SetText(("%+d"):format(value))
+        settings.bobberMarkRise = value
+        Changed()
+    end)
+    markRise:SetPoint("TOPLEFT", right + 238, ry - 104)
+    markRise:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText("How high the mark hangs over the bobber. Lower it if it floats too high.", 1, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    markRise:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.SettingsBobber = { check = bobber, size = markSize, rise = markRise, ring = ringSwatch, arrow = arrowSwatch,
         palette = palette, stops = stops, pulse = pulse } -- (for the tests)
 
     -- ------------------------------------------------------------------ new versions
@@ -512,6 +533,8 @@ local function Build(frame)
         local markPercent = math.floor((settings.bobberMarkSize or 1) * 100 + 0.5)
         markSize:Set(markPercent)
         markSize.value:SetText(("%d%%"):format(markPercent))
+        markRise:Set(settings.bobberMarkRise or 0)
+        markRise.value:SetText(("%+d"):format(settings.bobberMarkRise or 0))
         local colours = Mark.Colours()
         ringSwatch.color:SetColorTexture(colours.ring[1], colours.ring[2], colours.ring[3], 1)
         arrowSwatch.color:SetColorTexture(colours.arrow[1], colours.arrow[2], colours.arrow[3], 1)

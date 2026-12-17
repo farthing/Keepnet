@@ -11,6 +11,9 @@ its file on CurseForge (`tools\release.py --upload`).
   fishing food. The panel and the key now use the same check, so they can't disagree again.
 - Keepnet's log (kept in its saved data) now says why the key ate or didn't: fed, none in the bags, or left
   alone after a failed use.
+- **New: the bobber mark's height** (Settings tab, Bobber mark, "Height"). The mark hangs from
+  the top of the bobber's nameplate, and that top moves with the game's nameplate size, so on
+  some setups it floats far above the bobber. Below 0 lowers it; the change shows at once.
 
 ## 1.2.40
 

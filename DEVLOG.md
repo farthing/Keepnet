@@ -27,6 +27,27 @@ space": when the food buff is gone. Not confirmed.)
 - **To see in the game:** with the food buff gone, the first press eats, the panel's "next
   press" and the key agree, and the saved log (KeepnetDB, after a logout) has the "Food:" lines.
 
+**Also in 1.2.41: a height for the bobber mark (`bobberMarkRise`, -150 to +50, default 0,
+UNSEEN in the game).** The owner: "the lure mark feels like it is now waaayyy to high above
+the lure, i had an addon called leur or something installed and used for a while and that
+changed it" (Lueur 2.2.1, still in AddOns: enabled on Halroy-Emberbraid and Scort-Anglegrind,
+disabled on the other four).
+- **What was checked.** Lueur writes only soft-target CVars (its `MANAGED_CVARS`: interact,
+  range, arc, only-in-range, icon game object, `nameplateGameObjectMaxDistance`, nameplate
+  interact, icon interact, range-is-hard) and puts the player's own values back at `/lueur off`
+  and logout. None of them sizes a nameplate, and nothing in Lueur resizes plates. What the
+  account DOES have is `nameplateSize "3"` and `nameplateStyle "2"` (account
+  config-cache.wtf). The mark hangs from the plate's TOP, so a larger plate lifts it. Whether
+  that is new, and whether Lueur had anything to do with it, is NOT known; nothing in the WTF
+  folder dates it.
+- **The fix.** A "Height" slider on the pulse row of Settings (the pulse label shortened to
+  "Pulse near the end (20 s)": a row of its own pushed the "New versions" note past the
+  window's 470 px). The mark re-anchors as soon as the value changes. `/kn bobber` now prints
+  the plate's height, `nameplateSize`, `nameplateStyle` and the setting.
+- **To see in the game:** `/kn bobber` with the line out (the plate's height); the slider
+  lowering the mark while fishing; the row's look (slider value text ends near the column's
+  right edge).
+
 **2026-12-16: 1.2.40, the live panel can be dragged again in the keep mode. Tested offline
 only, UNSEEN in the game by me; dev copy installed; UPLOADED to CurseForge the same day on the
 owner's "go ahead and update curse" (see PUBLISHING.md "1.2.40"; next upload `--since
