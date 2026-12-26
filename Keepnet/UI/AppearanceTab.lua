@@ -1,4 +1,4 @@
--- Keepnet: the Look tab ("Appearance" until 1.2.42): how Keepnet itself looks. The look, its
+-- Keepnet: the Appearance tab ("Look" from 1.2.42 to 1.2.44): how Keepnet itself looks. The look, its
 -- colours, the accent colour, how solid the backgrounds are, the sizes and the font, and the
 -- minimap button (from the Settings tab). Hiding the game's interface and the live panel's
 -- choices went to the Screen tab in 1.2.42. Everything changes as it is set; only a look that
@@ -253,4 +253,4 @@ local function Build(frame)
     end
 end
 
-UI.AddTab("appearance", "Look", Build)
+UI.AddTab("appearance", "Appearance", Build)

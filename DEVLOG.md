@@ -4,6 +4,11 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-26, 1.2.45 (dev copy, installed; NOT on CurseForge): the Look tab is "Appearance" again.**
+The owner noticed Keepbag's options say Appearance where Keepnet said Look (my rename in 1.2.42).
+Same word in every addon from now on; the list of looks on that tab stays "Look", as in Keepbag.
+Tab buttons are 80 wide and the name should fit: not yet seen in the game.
+
 **2026-12-17, 1.2.44 (dev copy, installed; NOT on CurseForge): what is left in the loot window
 comes off the count.** Settled by 1.2.43's lines the same night (Azshara session from 18:02):
 48 counted / 40 in the bags, then 51/43, then 53/45. The gap stayed 8 through two catches at

@@ -3,6 +3,10 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.45
+
+- The Look tab is called Appearance again, the name Keepbag's options use for the same thing.
+
 ## 1.2.42
 
 - **New: chat while the game's chat is hidden** (a new Chat tab). When Keepnet hides the

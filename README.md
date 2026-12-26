@@ -66,7 +66,7 @@ files only: it has not been tried there yet. What differs there is in the change
   trunks; you tick which kinds), or at least the item quality you chose, or worth at least the
   gold you chose. Green, blue, purple and worth-gold catches each have their own sound: one of the game's,
   one of your own files, or one another addon shares through LibSharedMedia.
-- **Looks.** Chosen in the Look tab, each with the colours it comes in:
+- **Looks.** Chosen in the Appearance tab, each with the colours it comes in:
   - **Keepnet** (the default): Keepnet's own flat look, in seven colours. One of them,
     Matrix, writes everything in green on black; Glass has it too.
   - **Keepnet rounded**: the same with round corners.
