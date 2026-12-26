@@ -898,6 +898,20 @@ The owner: "push to curse", then while it went up: "mention this fix" (the bobbe
   show the old tabs; nothing shows the chat. Retake: Tackle, Sound, Screen, Look, Chat, and
   fishing with chat shown.
 
+## 1.2.45 (2026-12-26)
+
+The owner: "push updated keepnet to curse".
+
+- **Keepnet 1.2.45 uploaded** as the twenty-fifth file (`dist/Keepnet-1.2.45.zip`, 55 files,
+  446 KB, no development mark): release, 1.60.1 only, values copied from 1.2.42, published
+  automatically once approved, display name "Keepnet 1.2.45". "File uploaded successfully".
+  1.2.43 and 1.2.44 never went up on their own. **Next: `release.py --since 1.2.45`.**
+- Its changelog (`dist/changelog-1.2.45-site.html`, not tracked): what is left in a full-bags
+  loot window comes off the count (1.2.43 and 1.2.44), and the Look tab named Appearance again.
+- The form as before (Add File by its ref, first time). Description and media not touched.
+- **What went up unseen in the game:** the catch left in the window coming off the count, and
+  whether "Appearance" fits its tab button.
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
