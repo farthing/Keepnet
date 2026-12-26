@@ -4,7 +4,7 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**2026-12-26, 1.2.45 (dev copy, installed; NOT on CurseForge): the Look tab is "Appearance" again.**
+**2026-12-26, 1.2.45 (dev copy, installed): the Look tab is "Appearance" again.**
 The owner noticed Keepbag's options say Appearance where Keepnet said Look (my rename in 1.2.42).
 Same word in every addon from now on; the list of looks on that tab stays "Look", as in Keepbag.
 Tab buttons are 80 wide and the name should fit: not yet seen in the game.

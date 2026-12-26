@@ -5,6 +5,8 @@ its file on CurseForge (`tools\release.py --upload`).
 
 ## 1.2.45
 
+- **Fixed: the session counted things that never reached your bags.** When your bags are full and
+  part of a catch stays in the loot window, that part now comes back off the count.
 - The Look tab is called Appearance again, the name Keepbag's options use for the same thing.
 
 ## 1.2.42
