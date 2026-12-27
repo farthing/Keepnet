@@ -284,6 +284,12 @@ when you copy it out.
 Feature suggestions are welcome in the same place: open a new issue at
 <https://github.com/farthing/Keepnet/issues> and choose "Suggest a feature".
 
+## Also by me
+
+- [Keepbag](https://github.com/farthing/Keepbag): all your bags in one window, with bank and guild bank windows you can look into anywhere.
+- [Keepglow](https://github.com/farthing/Keepglow): Bartender4 buttons that light up when they are worth pressing.
+- [KeepBug](https://github.com/farthing/KeepBug): catches the errors of your addons and lists them, ready to copy for a report.
+
 ## Files
 
 ```

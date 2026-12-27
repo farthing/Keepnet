@@ -912,6 +912,9 @@ The owner: "push updated keepnet to curse".
 - **What went up unseen in the game:** the catch left in the window coming off the count, and
   whether "Appearance" fits its tab button.
 
+- **2026-12-27: "Also by me"** on the CurseForge page and in the README now names all the other addons (Keepglow and KeepBug
+  wait for a moderator, so their CurseForge links open only once approved). Saved, and read back after a reload.
+
 ## Updating the listing after a release
 
 One command builds the zip and uploads it as a new file [9][23]:
