@@ -292,6 +292,15 @@ function Gear.Options()
 end
 
 local passes = 0
+local restoring = false -- the player's own gear is on its way back on (Restore), not seen on yet
+local askedAt = -100 -- when fishing gear was last asked for: the server takes a moment to put it on
+local LANDING_SECONDS = 1.5
+
+-- Clothing can't be changed in combat, nor while dead: the game refuses it. What wants to
+-- change it is called again when either is over.
+local function MustWait()
+    return InCombatLockdown() or ns.inCombat or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) or false
+end
 
 -- A slot the player wants left as it is: what Keepnet put there goes back to the bags.
 -- Returns whether any slot was let go.
@@ -307,7 +316,10 @@ local function Release()
                 EquipCall(swap.was, slot)
                 names[#names + 1] = LinkName(swap.was)
             end
-            swaps[slot] = nil
+            -- (still on: the game is at it, or refused; the note stays, for the pole coming off)
+            if not swap.was or GetInventoryItemID("player", slot) ~= ItemID(swap.put) or Util.ItemCount(ItemID(swap.was)) == 0 then
+                swaps[slot] = nil
+            end
             released = true
         end
     end
@@ -337,7 +349,8 @@ end
 -- better than what is worn, or something the player chose.
 function Gear.Equip()
     if not ns.db or not ns.settings.gear or not ns.fishing then return end
-    if InCombatLockdown() or ns.inCombat then return end -- combat end calls this again
+    if MustWait() then return end -- the end of combat, or coming back to life, calls this again
+    restoring = false
     Inherit()
     plan = nil
     local released = Release()
@@ -352,15 +365,18 @@ function Gear.Equip()
     local swaps = ns.char.gearSwap or {}
     local names = {}
     for _, item in ipairs(todo) do
-        if swaps[item.slot] then
+        local swap = swaps[item.slot]
+        if swap and (not item.worn or ItemID(item.worn) == ItemID(swap.put) or ItemID(item.worn) == ItemID(swap.was)) then
             -- Already swapped once (a better item turned up): keep the original to put back
-            swaps[item.slot].put = item.link
+            swap.put = item.link
         else
+            -- (also when the player put something else on there since: that is theirs now)
             swaps[item.slot] = { was = item.worn or false, put = item.link }
         end
         -- Saved before the swap, so it can be undone whatever happens next
         ns.char.gearSwap = swaps
         EquipCall(item.link, item.slot)
+        askedAt = GetTime()
         names[#names + 1] = ("%s (%s)"):format(LinkName(item.link), Gear.BonusText(item.bonus))
     end
     plan = nil
@@ -387,22 +403,48 @@ function Gear.Choose(slot, choice)
     ns.Fire("GEAR")
 end
 
+local RESTORE_TRIES = 5 -- a second apart; after that the next occasion tries again (see below)
+
 -- Puts back what was replaced. A slot the player has since changed by hand is left alone.
-function Gear.Restore()
+-- What was swapped is only forgotten once the player's own piece is seen to be on again: the
+-- game can refuse a change of clothing (the character died in the fight that ended the
+-- fishing), and then the note is all there is to put it back by.
+function Gear.Restore(try)
     if not ns.db then return end
-    if InCombatLockdown() or ns.inCombat then return end -- combat end calls this again
+    if MustWait() then return end -- the end of combat, or coming back to life, calls this again
     Inherit()
-    if not ns.char.gearSwap then return end
+    local swaps = ns.char.gearSwap
+    if not swaps then return end
+    restoring = true
     local names = {}
-    for slot, swap in pairs(ns.char.gearSwap) do
-        local wornID = GetInventoryItemID("player", slot)
-        if swap.was and wornID == ItemID(swap.put) and Util.ItemCount(ItemID(swap.was)) > 0 then
-            EquipCall(swap.was, slot)
+    local function Forget(slot, swap)
+        if swap.was and GetInventoryItemID("player", slot) == ItemID(swap.was) then
             names[#names + 1] = LinkName(swap.was)
         end
+        swaps[slot] = nil
     end
-    ns.char.gearSwap = nil
+    for slot, swap in pairs(swaps) do
+        -- (asked for a moment ago and not on yet: it may still come, so it is looked at again)
+        local landing = swap.was and GetTime() - askedAt < LANDING_SECONDS
+            and GetInventoryItemID("player", slot) == ItemID(swap.was)
+        if swap.was and GetInventoryItemID("player", slot) == ItemID(swap.put) and Util.ItemCount(ItemID(swap.was)) > 0 then
+            EquipCall(swap.was, slot)
+        end
+        -- (two of the same item, one with a fishing enchant, can't be told apart here: asked for once)
+        if not landing and (not swap.was or GetInventoryItemID("player", slot) ~= ItemID(swap.put)
+            or ItemID(swap.was) == ItemID(swap.put) or Util.ItemCount(ItemID(swap.was)) == 0) then
+            Forget(slot, swap)
+        end
+    end
     plan = nil
+    if next(swaps) == nil then
+        ns.char.gearSwap = nil
+        restoring = false
+    elseif (try or 1) < RESTORE_TRIES then
+        C_Timer.After(1, function()
+            if restoring then Gear.Restore((try or 1) + 1) end
+        end)
+    end
     if #names > 0 then
         Util.Print("Your own gear is back on: " .. table.concat(names, ", "))
     end
@@ -424,18 +466,23 @@ ns.On("MODE", function(on)
     end
 end)
 
-ns.On("COMBAT", function(inCombat)
-    if inCombat then return end
-    if ns.fishing then
+-- What had to wait can be done now
+local function CatchUp()
+    -- (fishing gear turned off during the fight goes back with the pole still on)
+    if ns.fishing and ns.settings.gear then
         Gear.Equip()
     else
         Gear.Restore()
     end
+end
+
+ns.On("COMBAT", function(inCombat)
+    if not inCombat then CatchUp() end
 end)
 
 ns.On("SETTINGS", function()
     if ns.settings.gear then
-        if ns.fishing and not ns.char.gearSwap then
+        if ns.fishing and (restoring or not ns.char.gearSwap) then
             passes = 0
             Gear.Equip()
         end
@@ -659,7 +706,13 @@ end)
 local events = CreateFrame("Frame")
 events:RegisterEvent("BAG_UPDATE_DELAYED")
 events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-events:SetScript("OnEvent", function()
+events:RegisterEvent("PLAYER_ALIVE")
+events:RegisterEvent("PLAYER_UNGHOST")
+events:SetScript("OnEvent", function(_, event)
+    if event == "PLAYER_ALIVE" or event == "PLAYER_UNGHOST" then
+        if ns.db then CatchUp() end
+        return
+    end
     plan = nil
     worn.at = -WORN_SECONDS
     if ns.db then ns.Fire("GEAR") end

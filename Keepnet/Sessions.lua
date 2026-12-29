@@ -70,7 +70,8 @@ function Sessions.Current()
 end
 
 function Sessions.IsCurrent(session)
-    return session ~= nil and playing ~= nil and session.id == db.current[playing]
+    -- (the session itself, not only its number: the sample sessions have the same numbers)
+    return session ~= nil and playing ~= nil and session.id == db.current[playing] and Find(session.id) == session
 end
 
 -- Adds the time since the last activity to the fishing time, unless it was a break
@@ -199,11 +200,12 @@ function Sessions.CastEnded(now, result, loot, zone, character)
 end
 
 -- Part of the last catch stayed in the loot window and never reached the bags (full bags, or
--- the game refusing it): taken back off the running session's count, and kept in
--- session.left so the session can still say it came up. The catch itself still counts (a fish
--- was landed). Returns the session, or nil when there is none of this character's to mend.
-function Sessions.LeftBehind(drops, character)
-    local session = Sessions.Current()
+-- the game refusing it): taken back off the count of the session that has the catch (the
+-- running one when none is named), and kept in session.left so the session can still say it
+-- came up. The catch itself still counts (a fish was landed). Returns the session, or nil
+-- when there is none of this character's to mend.
+function Sessions.LeftBehind(drops, character, session)
+    session = session or Sessions.Current()
     if not session or session.char ~= character then return nil end
     local changed = false
     for _, drop in ipairs(drops or {}) do

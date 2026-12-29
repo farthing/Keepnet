@@ -3,6 +3,16 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.46
+
+- **Fixed: your own clothes could stay off after fishing.** When the game refused the swap (you died in
+  the fight that ended the fishing, or the server was slow), Keepnet forgot what you had on. Now it
+  remembers until your own piece is really back on, and tries again.
+- A trunk closed half-emptied because your bags were full, and opened again, is counted once.
+- Fish left in the loot window come off the session that caught them, also when a new one has started.
+- Deleting a session deletes exactly the one you were asked about, also around `/kn demo`.
+- A damaged saved file no longer stops Keepnet: what can't be read starts afresh, your sessions stay.
+
 ## 1.2.45
 
 - **Fixed: the session counted things that never reached your bags.** When your bags are full and

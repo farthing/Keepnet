@@ -405,7 +405,8 @@ function BobberMark.Report()
     local guid
     if UnitGUID then
         local ok, value = pcall(UnitGUID, "softinteract")
-        guid = ok and value or ("error: " .. tostring(value))
+        -- (nothing is the target: nil, which is no error)
+        if ok then guid = value else guid = "error: " .. tostring(value) end
     end
     Add(("soft interact target: %s, is the bobber: %s"):format(Say(guid), tostring(BobberMark.IsBobberTarget())))
     local direct

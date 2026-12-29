@@ -105,8 +105,11 @@ StaticPopupDialogs["KEEPNET_DELETE_SESSION"] = {
     text = "Delete this fishing session?\n%s",
     button1 = YES or "Yes",
     button2 = NO or "No",
-    OnAccept = function(_, sessionId)
-        Sessions.Delete(sessionId)
+    OnAccept = function(_, session)
+        -- (the very session that was asked about: the sample sessions carry the same numbers
+        -- as the player's own, and /kn demo may have changed them over since)
+        if Sessions.Get(session.id) ~= session then return end
+        Sessions.Delete(session.id)
         ns.Fire("SESSION")
     end,
     timeout = 0,
@@ -171,7 +174,7 @@ local function Build(frame)
         local row = list:Selected()
         if not row then return end
         StaticPopup_Show("KEEPNET_DELETE_SESSION",
-            ("%s, %s"):format(row.session.zone, Util.DateTime(row.session.started)), nil, row.session.id)
+            ("%s, %s"):format(row.session.zone, Util.DateTime(row.session.started)), nil, row.session)
     end)
 
     local function UpdateButtons()

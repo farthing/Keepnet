@@ -316,6 +316,13 @@ local function Settle(window, now)
         for id, had in pairs(window.counts) do
             if Util.ItemCount(id) < had and (not window.item or window.item == id) then
                 window.item, window.gone = id, true
+                -- One catch gone is one window's. A catch closed with something left inside
+                -- (full bags) and opened again has two windows that saw the same number.
+                for _, other in ipairs(pending) do
+                    if other ~= window and (other.counts[id] or 0) >= had then
+                        other.counts[id] = other.counts[id] - 1
+                    end
+                end
             end
         end
         -- The session is settled on once, here: by the time the coins arrive the catch may
@@ -365,10 +372,12 @@ end
 local function CheckOpened()
     local now = GetTime()
     local keep = {}
-    for _, window in ipairs(pending) do
+    -- The newest first: when a catch leaves the bags, it is the last window that emptied it
+    for i = #pending, 1, -1 do
+        local window = pending[i]
         -- (dead: the game said late that this window isn't from a catch after all)
         if not window.dead and not Settle(window, now) then
-            keep[#keep + 1] = window
+            table.insert(keep, 1, window)
         end
     end
     pending = keep
@@ -415,7 +424,8 @@ local function OnOtherLoot()
     if window then
         -- The same window again: the game sends both events, sometimes more than once, and
         -- may only now say where the loot is from
-        if window.dead then return end
+        local unsaid = window.unsaid and itemID
+        if window.dead and not unsaid then return end
         if kind == "other" then
             window.dead = true
         elseif itemID and not window.item then
@@ -423,11 +433,17 @@ local function OnOtherLoot()
             if session then
                 window.item, window.session = itemID, session
                 window.counts = { [itemID] = Util.ItemCount(itemID) }
+                if unsaid then -- not taken for a catch until now
+                    for _, earlier in ipairs(pending) do SettleCoins(earlier) end
+                    window.dead = nil
+                    pending[#pending + 1] = window
+                end
             else
                 window.dead = true
             end
         end
-        if not window.dead then ReadWindow(window, false) end
+        window.unsaid = window.unsaid and not itemID
+        if not window.dead then ReadWindow(window, unsaid and true or false) end
         return
     end
     window = {
@@ -453,7 +469,8 @@ local function OnOtherLoot()
             local have = Openable(id) and Util.ItemCount(id) or 0
             if have > 0 then window.counts[id] = have end
         end
-        if not next(window.counts) then window.dead = true end
+        -- (unsaid: it counts after all when the game names a catch later)
+        if not next(window.counts) then window.dead, window.unsaid = true, true end
     end
     -- A window that doesn't count is still remembered while it is on screen, so that the
     -- game sending it again doesn't start it afresh

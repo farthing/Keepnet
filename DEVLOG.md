@@ -4,6 +4,14 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-30, 1.2.46: what fuzzing found. NOT pushed, not uploaded: waits for the owner's word. Dev copy installed, not
+tried in the game.** `tests\fuzz.py [runs] [steps] [first seed]`; each find is in `tests\test_fuzz_finds.lua`. The largest
+changes: `Gear.Restore` keeps its note until the player's own piece is seen on again (that the game refuses clothing to
+the dead is from knowledge of the game, not from its source), and `Mend` in Core.lua drops unreadable saved values at
+login: tried on a copy of the owner's real file (76 sessions), old code against new: no value differs. To try: die with
+fishing gear on after swapping to a weapon, then resurrect; a trunk closed with full bags and opened again. Known and
+left: loot more than 1 s late counts as a miss and a catch (`LOOT_GRACE`).
+
 **2026-12-26, 1.2.45 (ON CURSEFORGE the same day; next upload `--since 1.2.45`): the Look tab is "Appearance" again.**
 The owner noticed Keepbag's options say Appearance where Keepnet said Look (my rename in 1.2.42).
 Same word in every addon from now on; the list of looks on that tab stays "Look", as in Keepbag.

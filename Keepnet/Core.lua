@@ -185,11 +185,24 @@ local function Copy(value)
     return copy
 end
 
--- A setting that isn't there gets its default
+-- Settings with no default, and lists: what each must be when it is there
+local KINDS = { lureItem = "number", foodItem = "number", gearKey = "string", schemes = "table", accentColor = "table",
+    extraItems = "table", buyLureItems = "table", hideParts = "table", hideFrames = "table", keepParts = "table",
+    keepFrames = "table", chatShow = "table", customSounds = "table", rareList = "table", rareSounds = "table" }
+
+-- Forgets what isn't of the kind it must be, so that it starts afresh
+local function Kinds(store, kinds)
+    for key, kind in pairs(kinds) do
+        if store[key] ~= nil and type(store[key]) ~= kind then store[key] = nil end
+    end
+end
+
+-- A setting that isn't there, or isn't of the right kind, gets its default
 local function Fill(settings)
     for key, value in pairs(DEFAULTS) do
-        if settings[key] == nil then settings[key] = value end
+        if type(settings[key]) ~= type(value) then settings[key] = value end
     end
+    Kinds(settings, KINDS)
     -- Silent mode (1.2.31 and 1.2.32 only) was taken out: its switch is forgotten
     settings.silent = nil
     -- The mark's height in points, then in marks from -4 to 1 (1.2.41 dev copies only), became
@@ -469,9 +482,12 @@ ns.On("CAST_START", function()
     ns.Fire("SESSION")
 end)
 
+local lastCaught -- the session the last catch went to: a new one may start before its loot window closes
+
 ns.On("CAST_END", function(result, loot)
     local session = Sessions.CastEnded(time(), result, loot, Core.Zone(), Core.Character())
     if session and result == "catch" then
+        lastCaught = session
         Core.Reprice()
         ns.Fire("CATCH", loot, session)
     end
@@ -480,19 +496,99 @@ end)
 
 -- What a catch brought up and was left in the loot window (full bags) comes off the count
 ns.On("CATCH_LEFT", function(drops)
-    local session = Sessions.LeftBehind(drops, Core.Character())
+    local session = lastCaught
     if session then
-        Core.Reprice()
-        ns.Fire("SESSION")
+        Amend(session, function() Sessions.LeftBehind(drops, session.char, session) end)
     end
 end)
 
 -- ---------------------------------------------------------------------------------------------
 -- Start-up and events
 -- ---------------------------------------------------------------------------------------------
+local function Numbers(list)
+    for key, value in pairs(list or {}) do
+        if type(value) ~= "number" then list[key] = nil end
+    end
+end
+
+-- Saved data of the wrong shape (a file edited by hand, or damaged) must not keep Keepnet from
+-- starting, and must not cost the player the sessions that are still good: only the parts that
+-- can't be read start afresh.
+local function Mend(db)
+    Kinds(db, { settings = "table", sessions = "table", nextId = "number", current = "table", chars = "table", log = "table",
+        panel = "table", panelSize = "table", soundBackup = "table", soundCheck = "table", interactBackup = "table",
+        buffOf = "table", skillLedger = "table", updates = "table", gearSwap = "table" })
+    if db.updates then Kinds(db.updates, { heard = "table" }) end
+    for player, entry in pairs(db.updates and db.updates.heard or {}) do
+        if type(entry) ~= "table" or type(entry.at) ~= "number" then db.updates.heard[player] = nil end
+    end
+    for key, own in pairs(db.chars or {}) do
+        if type(own) ~= "table" then
+            db.chars[key] = nil
+        else
+            Kinds(own, { name = "string", gearChoice = "table", gearSwap = "table", hands = "table", usedAt = "table", kit = "table" })
+            Numbers(own.usedAt)
+            for slot, swap in pairs(own.gearSwap or {}) do
+                if type(swap) ~= "table" then own.gearSwap[slot] = nil end
+            end
+            if own.kit then Kinds(own.kit, { settings = "table", panel = "table", panelSize = "table" }) end
+        end
+    end
+    for key, ledger in pairs(db.skillLedger or {}) do
+        if type(ledger) ~= "table" then
+            db.skillLedger[key] = nil
+        else
+            Kinds(ledger, { rank = "number", catches = "number", misses = "number", lastCatch = "number", points = "table",
+                pointMisses = "table", owed = "table" })
+            ledger.catches = ledger.catches or 0
+            Numbers(ledger.points)
+            Numbers(ledger.pointMisses)
+        end
+    end
+    -- The player's own game settings, waiting to be put back: by name
+    for _, backup in ipairs({ db.soundBackup or {}, db.soundCheck or {}, db.interactBackup or {} }) do
+        for name, value in pairs(backup) do
+            if type(name) ~= "string" or (type(value) ~= "string" and type(value) ~= "number") then backup[name] = nil end
+        end
+    end
+    -- The sessions, in their order, without a gap (a list ends for Lua at its first gap)
+    local places, sessions = {}, {}
+    for place in pairs(db.sessions or {}) do
+        if type(place) == "number" then places[#places + 1] = place end
+    end
+    table.sort(places)
+    for _, place in ipairs(places) do
+        local session = db.sessions[place]
+        if type(session) == "table" and type(session.id) == "number" then
+            sessions[#sessions + 1] = session
+            Kinds(session, { char = "string", zone = "string", items = "table", opened = "table", left = "table", money = "number",
+                value = "number", unpriced = "number", skillUps = "number" })
+            session.zone, session.items = session.zone or "Unknown", session.items or {}
+            for _, name in ipairs({ "started", "ended", "last", "active", "casts", "catches", "misses", "unknown" }) do
+                -- (a time the calendar has no date for is as good as none)
+                local value = session[name]
+                if type(value) ~= "number" or not (value >= 0 and value < 2 ^ 32) then session[name] = 0 end
+            end
+            for _, list in ipairs({ session.items, session.opened or {} }) do
+                for id, item in pairs(list) do
+                    if type(item) ~= "table" or type(item.count) ~= "number" then
+                        list[id] = nil
+                    else
+                        Kinds(item, { name = "string", opened = "number", quality = "number", sell = "number" })
+                        item.id = id
+                    end
+                end
+            end
+            if (db.nextId or 1) <= session.id then db.nextId = session.id + 1 end
+        end
+    end
+    db.sessions = sessions
+end
+
 local function Init()
-    KeepnetDB = KeepnetDB or {}
+    if type(KeepnetDB) ~= "table" then KeepnetDB = {} end
     local db = KeepnetDB
+    Mend(db)
     db.version = db.version or 1
     db.settings = db.settings or {}
     Fill(db.settings)
