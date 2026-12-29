@@ -4,7 +4,7 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
-**2026-12-30, 1.2.46: what fuzzing found. NOT pushed, not uploaded: waits for the owner's word. Dev copy installed, not
+**2026-12-30, 1.2.46: what fuzzing found. ON CURSEFORGE and GitHub the same day (next upload `--since 1.2.46`). Dev copy installed, not
 tried in the game.** `tests\fuzz.py [runs] [steps] [first seed]`; each find is in `tests\test_fuzz_finds.lua`. The largest
 changes: `Gear.Restore` keeps its note until the player's own piece is seen on again (that the game refuses clothing to
 the dead is from knowledge of the game, not from its source), and `Mend` in Core.lua drops unreadable saved values at

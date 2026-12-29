@@ -905,7 +905,7 @@ The owner: "push updated keepnet to curse".
 - **Keepnet 1.2.45 uploaded** as the twenty-fifth file (`dist/Keepnet-1.2.45.zip`, 55 files,
   446 KB, no development mark): release, 1.60.1 only, values copied from 1.2.42, published
   automatically once approved, display name "Keepnet 1.2.45". "File uploaded successfully".
-  1.2.43 and 1.2.44 never went up on their own. **Next: `release.py --since 1.2.45`.**
+  1.2.43 and 1.2.44 never went up on their own. (Next was `--since 1.2.45`.)
 - Its changelog (`dist/changelog-1.2.45-site.html`, not tracked): what is left in a full-bags
   loot window comes off the count (1.2.43 and 1.2.44), and the Look tab named Appearance again.
 - The form as before (Add File by its ref, first time). Description and media not touched.
@@ -914,6 +914,10 @@ The owner: "push updated keepnet to curse".
 
 - **2026-12-27: "Also by me"** on the CurseForge page and in the README now names all the other addons (Keepglow and KeepBug
   wait for a moderator, so their CurseForge links open only once approved). Saved, and read back after a reload.
+- **2026-12-30: Keepnet 1.2.46 uploaded** ("push it all up please"), `dist/Keepnet-1.2.46.zip`, 55 files: release,
+  1.60.1 only, Auctionator optional (copied from 1.2.45), published automatically once approved. "Under Review" at
+  once, one copy in the list. The changelog goes in as a `paste` event with `text/html` on the visible editor (no
+  TinyMCE any more). **Next: `release.py --since 1.2.46`.**
 
 ## Updating the listing after a release
 
