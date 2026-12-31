@@ -33,7 +33,11 @@ files only: it has not been tried there yet. What differs there is in the change
   on the list (a coin, a toy, a trinket) are used through the same key when their buff is
   missing, before the lure and the cast. Off until you turn them on.
 - **Skill bar.** The live panel shows your Fishing skill as a bar with numbers: trained skill,
-  the cap, the bonus on top and, in brackets, the two added up. Under it, the skill points gained in the running session.
+  the cap, the bonus on top and, in brackets, the two added up. Under it, the skill points gained in the running session,
+  and at the right of that line a guess of the catches to your next point ("Next: ~4-6"). Nobody
+  outside Blizzard knows the exact rule and the published tables disagree, so it starts as the
+  range between them; once Keepnet has counted five of your own points near your skill, it uses
+  your own count instead. Its tooltip says which it is.
 - **What is in use.** The live panel names the lure the key applies, how many of it are left
   in your bags and its time left, with an "A" button that turns applying lures off and on
   (lit while they are applied); the food and whether you are fed; and the fishing gear that

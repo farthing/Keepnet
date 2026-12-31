@@ -4,6 +4,13 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-31, 1.2.49: the guess is back, as it was in 1.2.46 (text, tooltip, `Skill.NextPoint`, its tests). Dev copy
+installed; NOT on CurseForge (next upload `--since 1.2.46`).** The owner: "I don't remember if the skill gain prediction
+ever worked, can we put the text and logic back in?" Checked against the owner's ledger: 23 whole points, skill 57 to
+79. The panel would have said "~1" at the start of each; 20 took 1 catch, 3 took 2 (65, 73, 77). That is the easy
+stretch; nothing is measured from 80 up, where the two tables part. At the cap the text is empty by design. The store
+description needs no change after all, and the changelog leaves the going and coming out (neither was uploaded).
+
 **2026-12-31, 1.2.48: the gain line is in the game's own blue. Dev copy installed; not yet seen in the game.** The
 owner: "skill gain text should be the same blue used by the game". Read live from `ChatTypeInfo.SKILL` (`Chat.Hex`), so
 a colour the player changed is followed; 5555ff when it can't be read.

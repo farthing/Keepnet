@@ -11,7 +11,6 @@ its file on CurseForge (`tools\release.py --upload`).
 
 - Skill gains are in the loot list under the live panel: a cast that raises your Fishing skill has
   a line for it under what it brought up, "+1 Fishing skill (189)".
-- The guess of catches to your next point ("Next: ~4-6") is gone from the live panel.
 
 ## 1.2.46
 
