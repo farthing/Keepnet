@@ -106,7 +106,7 @@ end
 local FALLBACK = { WHISPER = "ff80ff", WHISPER_INFORM = "ff80ff", BN_WHISPER = "00faf6", BN_WHISPER_INFORM = "00faf6",
     GUILD = "40ff40", OFFICER = "40c040", PARTY = "aaaaff", PARTY_LEADER = "77c8ff", RAID = "ff7f00",
     RAID_LEADER = "ff4809", RAID_WARNING = "ff4800", INSTANCE_CHAT = "ff7f00", INSTANCE_CHAT_LEADER = "ff4809",
-    SAY = "ffffff", YELL = "ff4040" }
+    SAY = "ffffff", YELL = "ff4040", SKILL = "5555ff" }
 local function Hex(chatType)
     local info = ChatTypeInfo and ChatTypeInfo[chatType]
     if type(info) == "table" and type(info.r) == "number" then
@@ -114,6 +114,7 @@ local function Hex(chatType)
     end
     return FALLBACK[chatType] or "ffffff"
 end
+Chat.Hex = Hex -- (the live panel writes skill gains in the game's own colour for them)
 
 -- The sender's name as the game's chat shows it: no realm when it's the player's own, in the
 -- colour of the class when the game says it. nil when the game hides it.

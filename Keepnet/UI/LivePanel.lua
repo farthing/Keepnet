@@ -484,7 +484,8 @@ end
 
 -- "+1 Fishing skill (189)" as the last line of the newest cast. Points that come one by one
 -- share the line. With no cast listed there is nothing to put it under; the count of the
--- session, under the skill bar, has it all the same.
+-- session, under the skill bar, has it all the same. In the blue the game's chat tells of
+-- skill gains in, or whatever colour the player gave those messages (1.2.48).
 local SKILL_ICON = "Interface\\Icons\\Trade_Fishing"
 local function AddGain(points, rank)
     local entry = recent[1]
@@ -494,7 +495,7 @@ local function AddGain(points, rank)
         entry.lines[#entry.lines + 1] = entry.gain
     end
     entry.gain.points = entry.gain.points + points
-    entry.gain.text = ("|cff%s+%d Fishing skill (%d)|r"):format(ns.Tone("ok"), entry.gain.points, rank)
+    entry.gain.text = ("|cff%s+%d Fishing skill (%d)|r"):format(ns.Chat.Hex("SKILL"), entry.gain.points, rank)
 end
 
 -- The bar and its seconds: as often as the screen is drawn while the strip shows

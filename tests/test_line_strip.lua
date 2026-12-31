@@ -183,6 +183,7 @@ function T.run(ns)
     check(Says(1, "Raw Slitherskin Mackerel") and Says(3, "Big-mouth Clam"), "between its cast's catch and the cast before")
     eq(Visible(2), 100, "as visible as its cast")
     check(strip.rows[2].icon:IsShown(), "with a picture")
+    check(Says(2, "|cff5555ff+1"), "in the game's blue for skill gains")
     eq(strip.__height, 27 + 4 * 15, "a line more")
     eq(Stub.press(KEY), "cast", "a cast")
     Stub.advance(5)
@@ -195,10 +196,15 @@ function T.run(ns)
     check(Says(1, "Stonescale Eel") and Says(2, "+1 Fishing skill (" .. (rank + 1) .. ")"), "but with the catch it came with")
     check(Says(3, "Raw Slitherskin Mackerel") and Says(4, "+1 Fishing skill (" .. rank .. ")"), "the older gain stepped down with its cast")
     eq(Visible(4), 75, "and faded with it")
+    -- The colour is the one the game's chat has for skill messages, also when the player changed it
+    local chatTypes = ChatTypeInfo
+    ChatTypeInfo = { SKILL = { r = 1, g = 0, b = 0.2 } }
     -- No event told of it: found as the next line goes out, it belongs to the cast before
     Stub.skill[1] = rank + 2
     eq(Stub.press(KEY), "cast", "the next cast finds a rise")
     check(Says(1, "Stonescale Eel") and Says(2, "+2 Fishing skill (" .. (rank + 2) .. ")"), "added to the gain of the cast before")
+    check(Says(2, "|cffff0033+2"), "in the colour the chat has now")
+    ChatTypeInfo = chatTypes
     Stub.reel(nil)
     Stub.advance(1.1)
     check(Says(1, "Nothing on the line") and not Says(2, "Fishing skill"), "the next cast has none of its own")

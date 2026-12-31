@@ -3,6 +3,10 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.48
+
+- Skill gains in the loot list are in the blue the game's chat uses for them.
+
 ## 1.2.47
 
 - Skill gains are in the loot list under the live panel: a cast that raises your Fishing skill has

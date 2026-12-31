@@ -4,6 +4,10 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-31, 1.2.48: the gain line is in the game's own blue. Dev copy installed; not yet seen in the game.** The
+owner: "skill gain text should be the same blue used by the game". Read live from `ChatTypeInfo.SKILL` (`Chat.Hex`), so
+a colour the player changed is followed; 5555ff when it can't be read.
+
 **2026-12-31, 1.2.47: skill gains in the loot list, the guess gone. Dev copy installed; NOT on CurseForge (next upload
 still `--since 1.2.46`); not yet seen in the game.** The owner: "remove the next skill gain guess text from the live
 window. but I want to add skill gains to the loot window" (read as the loot list under the live panel). A cast that
