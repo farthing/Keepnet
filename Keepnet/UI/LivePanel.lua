@@ -10,7 +10,8 @@
 -- Under the panel hangs a small strip while a line is out (by default only while Keepnet has
 -- the game's interface hidden, when the game's own cast bar and loot window can't be seen): a
 -- bar that runs down with the seconds the line has left, and under it the last three things
--- the line brought up, the newest on top and the older ones fainter.
+-- the line brought up, the newest on top and the older ones fainter, with the points of
+-- Fishing skill a cast gained listed under what it brought up.
 -- A cog in the corner opens the settings. Each line of the section for what is in use is a
 -- button too: it opens a list of what could be used instead, so the lure, the food and the
 -- fishing gear can be changed without opening the window.
@@ -428,13 +429,18 @@ local STRIP_ROW, STRIP_ROWS = 15, 3
 -- A cast lists up to STRIP_KINDS + 1 kinds, a line each. With more kinds than that it lists
 -- STRIP_KINDS and a last line saying how many it leaves out.
 local STRIP_KINDS = 3
-local STRIP_LINES = STRIP_ROWS * (STRIP_KINDS + 1)
+-- (and one more line for a cast that raised the Fishing skill)
+local STRIP_LINES = STRIP_ROWS * (STRIP_KINDS + 2)
 local STRIP_BAR = 13
 local FADE_SECONDS = 0.4
 local RECENT_KEYS = { "recent1", "recent2", "recent3" }
 -- What the line brought up lately, a cast each, newest first: { lines = { { icon, text }, ... },
 -- from = how visible the cast was when the list last changed, since = when that was }
 local recent = {}
+-- A gain of Fishing skill is listed with the cast that brought it (1.2.47). The game can tell
+-- of it before the loot shows: it is then held until that cast has its place in the list.
+local castOpen = false -- a cast is out, or in with its result still to come
+local heldGain         -- { points, rank }, waiting for that result
 
 local function StripWanted()
     local mode = ns.settings.lineStrip
@@ -474,6 +480,21 @@ local function AddRecent(line)
     for index = #recent, STRIP_ROWS + 1, -1 do
         recent[index] = nil
     end
+end
+
+-- "+1 Fishing skill (189)" as the last line of the newest cast. Points that come one by one
+-- share the line. With no cast listed there is nothing to put it under; the count of the
+-- session, under the skill bar, has it all the same.
+local SKILL_ICON = "Interface\\Icons\\Trade_Fishing"
+local function AddGain(points, rank)
+    local entry = recent[1]
+    if not entry then return end
+    if not entry.gain then
+        entry.gain = { icon = SKILL_ICON, points = 0 }
+        entry.lines[#entry.lines + 1] = entry.gain
+    end
+    entry.gain.points = entry.gain.points + points
+    entry.gain.text = ("|cff%s+%d Fishing skill (%d)|r"):format(ns.Tone("ok"), entry.gain.points, rank)
 end
 
 -- The bar and its seconds: as often as the screen is drawn while the strip shows
@@ -603,17 +624,37 @@ local function CameUpWords(loot)
 end
 
 ns.On("CAST_END", function(result, loot)
+    castOpen = false
     if result == "catch" then
         ns.Log("came up:", CameUpWords(loot or {}))
         AddRecent(CameUp(loot or {}))
     elseif result == "miss" then
         AddRecent({ lines = { { text = "|cff9d9d9dNothing on the line|r" } } })
-    else
+    elseif not heldGain then
         return -- thrown again: nothing came up, the list stays as it is
+    end
+    if heldGain then
+        AddGain(heldGain.points, heldGain.rank)
+        heldGain = nil
     end
     StripRefresh()
 end)
-ns.On("LINE", function() StripRefresh() end)
+ns.On("LINE", function(out)
+    if out then castOpen = true end
+    StripRefresh()
+end)
+-- (A loading screen ends a cast without a result)
+ns.On("WORLD", function() castOpen = ns.Fishing.Line() ~= nil end)
+-- A rise only found as the next line goes out comes before that line's LINE message, so it
+-- goes to the cast before, which brought it
+ns.On("SKILL_UP", function(points, rank)
+    if castOpen then
+        heldGain = { points = (heldGain and heldGain.points or 0) + points, rank = rank }
+    else
+        AddGain(points, rank)
+        StripRefresh()
+    end
+end)
 
 local function CreateStrip()
     local retro = W.retro and ns.Retro
@@ -694,31 +735,6 @@ local function RefreshSkill()
         bonus > 0 and ("  |cff" .. ns.Tone("ok") .. "+%d (%d)|r"):format(bonus, rank + bonus) or ""))
 end
 
--- "Next: ~3-4" at the right of the gains line, and the tooltip that says where it comes from
-local function RefreshNextPoint()
-    local guess = Skill.NextPoint and Skill.NextPoint()
-    if not guess then
-        panel.nextPoint.text:SetText("")
-        panel.nextPoint.tooltip = nil
-        return
-    end
-    local range = guess.low == guess.high and tostring(guess.low) or (guess.low .. "-" .. guess.high)
-    panel.nextPoint.text:SetText("|cff9d9d9dNext: ~" .. range .. "|r")
-    local per
-    if guess.how == "own" then
-        per = ("A point has taken you about %.1f catches around this skill (%d points measured)."):format(
-            guess.perLow, guess.measured)
-    else
-        per = ("A point takes about %s catches at this skill, by the published tables, which don't agree. "
-            .. "Once Keepnet has counted 5 points of yours near this skill, it uses your own count."):format(
-            guess.perLow == guess.perHigh and ("%g"):format(guess.perLow)
-                or (("%g to %g"):format(math.floor(guess.perLow * 10 + 0.5) / 10, math.floor(guess.perHigh * 10 + 0.5) / 10)))
-    end
-    panel.nextPoint.tooltip = ("Catches to the next point of Fishing: about %s.\n%s\n%d caught at this skill so far. "
-        .. "Only the trained skill counts; gear, lures and food don't change it. It's chance, so a point can come sooner or later."):format(
-        range, per, guess.sofar)
-end
-
 -- "Rockscale Cod 12:30   Shiny Silver Coin 28:10", or what the key is waiting for
 local function BuffLine()
     if GetTime() < notice.expires and notice.text then
@@ -763,7 +779,6 @@ local function Refresh()
     end
     panel.misses:SetText(("Empty: %d"):format(session and session.misses or 0))
     panel.gains:SetText(("Skill gains this session: %d"):format(session and session.skillUps or 0))
-    RefreshNextPoint()
     panel.sound.label:SetText(ns.Sound.ModeName())
     RefreshKit()
     RefreshSkill()
@@ -881,14 +896,6 @@ local function Create()
     -- Under the bar: the points of Fishing skill gained in the running session
     panel.gains = W.Text(panel)
     panel.gains:SetPoint("TOPLEFT", 10, -54)
-    -- On the same line, at the right: the guess of catches to the next point (Skill.NextPoint)
-    panel.nextPoint = CreateFrame("Frame", nil, panel)
-    panel.nextPoint:SetPoint("TOPRIGHT", -10, -52)
-    panel.nextPoint:SetSize(110, 14)
-    panel.nextPoint.text = W.Text(panel.nextPoint)
-    panel.nextPoint.text:SetPoint("RIGHT")
-    panel.nextPoint.text:SetJustifyH("RIGHT")
-    W.Tip(panel.nextPoint, "")
 
     panel.casts = W.Text(panel)
     panel.casts:SetPoint("TOPLEFT", 10, -72)
@@ -1371,7 +1378,7 @@ end
 ns.On("MODE", function(on)
     if on then hiddenByPlayer = false end
     -- The pole is put away: what the line brought up lately is done with
-    if not on then recent = {} end
+    if not on then recent, heldGain = {}, nil end
     UpdateShown()
 end)
 ns.On("SESSION", Refresh)

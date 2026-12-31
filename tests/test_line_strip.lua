@@ -171,6 +171,45 @@ function T.run(ns)
     end
     check(#strip.rows >= 12, "there are lines enough for three casts of four kinds")
 
+    -- ---------------------------------------------------- skill gains (1.2.47)
+    -- The game tells of the point before the loot shows: held, then listed under the catch
+    Cast({ { id = EEL, count = 1 } })
+    Cast({ { id = CLAM, count = 1 } })
+    Cast({ { id = MACKEREL, count = 3 } })
+    Stub.skill[1] = Stub.skill[1] + 1
+    local rank = Stub.skill[1]
+    ns.Skill.Check()
+    check(Says(2, "+1 Fishing skill (" .. rank .. ")"), "a point told of after the loot: under the catch that brought it")
+    check(Says(1, "Raw Slitherskin Mackerel") and Says(3, "Big-mouth Clam"), "between its cast's catch and the cast before")
+    eq(Visible(2), 100, "as visible as its cast")
+    check(strip.rows[2].icon:IsShown(), "with a picture")
+    eq(strip.__height, 27 + 4 * 15, "a line more")
+    eq(Stub.press(KEY), "cast", "a cast")
+    Stub.advance(5)
+    Stub.skill[1] = rank + 1
+    Stub.fire("CHAT_MSG_SKILL", "Your skill in Fishing has increased.")
+    check(Says(2, "+1 Fishing skill (" .. rank .. ")"), "told of before the loot: not put with the cast before")
+    Stub.reel({ { id = EEL, count = 1 } })
+    Stub.advance(1.1)
+    Tick()
+    check(Says(1, "Stonescale Eel") and Says(2, "+1 Fishing skill (" .. (rank + 1) .. ")"), "but with the catch it came with")
+    check(Says(3, "Raw Slitherskin Mackerel") and Says(4, "+1 Fishing skill (" .. rank .. ")"), "the older gain stepped down with its cast")
+    eq(Visible(4), 75, "and faded with it")
+    -- No event told of it: found as the next line goes out, it belongs to the cast before
+    Stub.skill[1] = rank + 2
+    eq(Stub.press(KEY), "cast", "the next cast finds a rise")
+    check(Says(1, "Stonescale Eel") and Says(2, "+2 Fishing skill (" .. (rank + 2) .. ")"), "added to the gain of the cast before")
+    Stub.reel(nil)
+    Stub.advance(1.1)
+    check(Says(1, "Nothing on the line") and not Says(2, "Fishing skill"), "the next cast has none of its own")
+    -- Three casts of four kinds and a gain each: every line has room
+    for _ = 1, 3 do
+        Cast({ { id = EEL, count = 1 }, { id = BASS, count = 1 }, { id = MACKEREL, count = 3 }, { id = TANGLE, count = 1 } })
+        Stub.skill[1] = Stub.skill[1] + 1
+        ns.Skill.Check()
+    end
+    check(Says(5, "Fishing skill") and Says(10, "Fishing skill") and Says(15, "Fishing skill"), "the fullest list fits, gains and all")
+
     -- Back to a line a cast for what follows
     Cast({ { id = CLAM, count = 1 } })
     Cast({ { id = MACKEREL, count = 3 } })

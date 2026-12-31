@@ -4,6 +4,16 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-31, 1.2.47: skill gains in the loot list, the guess gone. Dev copy installed; NOT on CurseForge (next upload
+still `--since 1.2.46`); not yet seen in the game.** The owner: "remove the next skill gain guess text from the live
+window. but I want to add skill gains to the loot window" (read as the loot list under the live panel). A cast that
+raises the skill gets a last line, "+1 Fishing skill (189)" in the ok tone with the Trade_Fishing icon. `Skill.Check` fires
+`SKILL_UP(points, rank)`; LivePanel holds it while a cast has no result yet (the game can tell of the point before the
+loot shows), otherwise puts it under the newest cast. The list shows when the strip does (Screen tab; by default only
+with the interface hidden). `Skill.NextPoint` and the tables are out of the code (git has them); the ledger still counts.
+The panel's "Skill gains this session" line stays. Owed at the next upload: the store description still names the guess
+(`media\curseforge-description.html`, the skill bar point), and pictures of the panel may show it.
+
 **2026-12-30, 1.2.46: what fuzzing found. ON CURSEFORGE and GitHub the same day (next upload `--since 1.2.46`). Dev copy installed, not
 tried in the game.** `tests\fuzz.py [runs] [steps] [first seed]`; each find is in `tests\test_fuzz_finds.lua`. The largest
 changes: `Gear.Restore` keeps its note until the player's own piece is seen on again (that the game refuses clothing to

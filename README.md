@@ -33,11 +33,7 @@ files only: it has not been tried there yet. What differs there is in the change
   on the list (a coin, a toy, a trinket) are used through the same key when their buff is
   missing, before the lure and the cast. Off until you turn them on.
 - **Skill bar.** The live panel shows your Fishing skill as a bar with numbers: trained skill,
-  the cap, the bonus on top and, in brackets, the two added up. Under it, the skill points gained in the running session,
-  and at the right of that line a guess of the catches to your next point ("Next: ~4-6"). Nobody
-  outside Blizzard knows the exact rule and the published tables disagree, so it starts as the
-  range between them; once Keepnet has counted five of your own points near your skill, it uses
-  your own count instead. Its tooltip says which it is.
+  the cap, the bonus on top and, in brackets, the two added up. Under it, the skill points gained in the running session.
 - **What is in use.** The live panel names the lure the key applies, how many of it are left
   in your bags and its time left, with an "A" button that turns applying lures off and on
   (lit while they are applied); the food and whether you are fed; and the fishing gear that
@@ -94,7 +90,8 @@ files only: it has not been tried there yet. What differs there is in the change
 - **The line's time and what it brought up.** While the interface is hidden, a strip under
   the live panel shows a bar running down with the seconds the line has left, and under it
   what your last three casts brought up, a line a cast, the newest on top: the catch ("x2"
-  when there was more than one), and an empty hook too. The newest is fully visible, the one before it at 75% and the
+  when there was more than one), and an empty hook too. A cast that raised your Fishing skill
+  says so under its catch ("+1 Fishing skill (189)"). The newest is fully visible, the one before it at 75% and the
   one before that at 50%; each of the three is yours to set on the Screen tab, and a place
   set to nothing drops out of the list. The strip can also be shown always, or never.
 - **Fishing sound.** While the pole is equipped: sound effects loud so the splash is easy to
@@ -386,7 +383,7 @@ and runs:
 - `test_gear_key.lua`: the gear key: pole and clothing on, weapons and clothing back, combat,
   a pole put on by hand, no pole, the two keys kept apart.
 - `test_line_strip.lua`: the strip under the live panel: the line's time running down, the
-  last three things the line brought up and how visible each is, and when it shows.
+  last three things the line brought up and how visible each is, skill gains, and when it shows.
 - `test_vendor.lua`: buying lures from a vendor: the number, the ticked lures, the Attractor's
   own rule, too little money, things not sold for coins.
 - `test_look_sounds.lua`: looks, colours, font, accent, opacity and size; a sound per kind of rare catch;

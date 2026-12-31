@@ -86,40 +86,6 @@ function T.run(ns)
     eq(after.catches, 1, "counting goes on")
     eq(after.whole, true, "still whole")
 
-    -- ------------------------------------------------------------ the guess
-    local Steep, Gentle = Skill.Steep, Skill.Gentle
-    eq(Steep(50), 1, "steep: 1 under 75")
-    eq(Steep(150), 4, "steep: 4 at 150")
-    eq(Steep(300), 10, "steep: 10 at 300")
-    eq(Gentle(150), 3, "gentle: 3 at 150")
-    eq(Gentle(299), 6, "gentle: 6 at 299")
-    -- At 226 with one catch so far: the tables say 5 (gentle) to about 7 (steep) a point
-    local guess = Skill.NextPoint()
-    eq(guess.how, "tables", "no points of yours near 226: the tables")
-    eq(guess.sofar, 1, "one catch at this skill")
-    eq(guess.low, 4, "low end: the gentler table's 5, less the one caught")
-    eq(guess.high, 6, "high end: the steeper table's 7.04, less the one caught")
-    check(guess.low <= guess.high, "low to high")
-    -- Five whole points of the character's own near 226, of 3 catches each: the own count wins
-    for at = 220, 224 do after.points[at] = 3 end
-    guess = Skill.NextPoint()
-    eq(guess.how, "own", "five points of yours near this skill: your own count")
-    eq(guess.measured, 6, "the five, and 225 measured earlier")
-    eq(guess.low, guess.high, "one number")
-    -- The live panel shows it on the gains line
-    local panel = KeepnetPanel
-    panel:GetScript("OnUpdate")(panel, 1.5)
-    check(panel.nextPoint.text:GetText():find("Next: ~", 1, true) ~= nil, "the panel says how many to the next point")
-    check(panel.nextPoint.tooltip:find("points measured", 1, true) ~= nil, "and the tooltip says it is your own count")
-    -- At the cap there is no next point
-    Stub.skill[2] = 226
-    Stub.fire("SKILL_LINES_CHANGED")
-    eq(Skill.NextPoint(), nil, "at the cap: no guess")
-    panel:GetScript("OnUpdate")(panel, 1.5)
-    eq(panel.nextPoint.text:GetText(), "", "and nothing on the panel")
-    Stub.skill[2] = 300
-    Stub.fire("SKILL_LINES_CHANGED")
-
     -- Empty casts are counted with each whole point, to learn whether they count
     eq(Stub.press(KEY), "cast", "a cast that comes in empty")
     Stub.advance(25)

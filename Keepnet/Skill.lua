@@ -102,7 +102,9 @@ end
 local lastRank
 
 -- ---------------------------------------------------------------------------------------------
--- The ledger (1.2.31): how many catches each point of skill took, per character, kept in
+-- The ledger (1.2.31): how many catches each point of skill took, per character. Nothing shows
+-- it since 1.2.47, which took the guess of catches to the next point off the live panel (the
+-- owner's wish); the counting goes on. Kept in
 -- KeepnetDB.skillLedger[character] = {
 --     rank     the skill the counting is at
 --     catches  catches at that skill so far
@@ -192,72 +194,6 @@ function Skill.MissCounted()
     ledger.misses = (ledger.misses or 0) + 1
 end
 
--- ---------------------------------------------------------------------------------------------
--- How many catches a point takes (1.2.31)
--- ---------------------------------------------------------------------------------------------
--- Blizzard never published it and the server decides, so nobody has it for certain. Two
--- families of numbers are in use; at high skill they are about 40 % apart:
---   steep    (skill - 50) / 25 catches, 1 under 75: the per-catch chance 2500 / (skill - 50) %
---            in vmangos (Player.cpp), close to the player-made tables of 2007 (Noressa,
---            Ardeaem) that Warcraft Tavern's Classic guide uses
---   gentle   El's Extreme Anglin' table (patch 2.4, measured by players): 1 to 75: 1,
---            75 to 145: 2, 145 to 190: 3, 190 to 225: 4, 225 to 265: 5, 265 to 300: 6;
---            Blizzard Watch's Classic guide and cmangos (floor(skill / 44)) are about the same
--- Only the trained skill counts: gear, lures and food don't change it (both server codes).
--- So the guess is the range between the two, until the ledger has whole counts of at least
--- OWN_MIN_POINTS points within OWN_SPAN of the skill: then the character's own average.
--- Sources in CREDITS.md.
-local OWN_MIN_POINTS, OWN_SPAN = 5, 25
-
-function Skill.Steep(skill)
-    if skill < 75 then return 1 end
-    return math.max(1, (skill - 50) / 25)
-end
-
-function Skill.Gentle(skill)
-    if skill < 75 then return 1 end
-    if skill < 145 then return 2 end
-    if skill < 190 then return 3 end
-    if skill < 225 then return 4 end
-    if skill < 265 then return 5 end
-    return 6
-end
-
--- Catches a point takes at this skill: low, high, and how it is known ("own" with the number
--- of points measured, or "tables")
-function Skill.PerPoint(skill, character)
-    local ledger = Ledger(character or ns.Core.Character())
-    if ledger then
-        local sum, count = 0, 0
-        for at, catches in pairs(ledger.points) do
-            if math.abs(at - skill) <= OWN_SPAN then
-                sum, count = sum + catches, count + 1
-            end
-        end
-        if count >= OWN_MIN_POINTS then
-            local mean = sum / count
-            return mean, mean, "own", count
-        end
-    end
-    local a, b = Skill.Steep(skill), Skill.Gentle(skill)
-    return math.min(a, b), math.max(a, b), "tables", 0
-end
-
--- The guess for the next point: { low, high, so far, per point low/high, how known, points
--- measured }, or nil when no point can come (Fishing not learned, or at the cap)
-function Skill.NextPoint()
-    local rank, max = Skill.Get()
-    if not rank or not max or rank >= max then return nil end
-    local low, high, how, measured = Skill.PerPoint(rank)
-    local ledger = Ledger(ns.Core.Character())
-    local sofar = (ledger and ledger.rank == rank) and ledger.catches or 0
-    local function Left(value) return math.max(1, math.floor(value - sofar + 0.5)) end
-    return {
-        low = Left(low), high = Left(high), sofar = sofar,
-        perLow = low, perHigh = high, how = how, measured = measured,
-    }
-end
-
 function Skill.Check()
     local rank = Skill.Get()
     if not rank then return end
@@ -265,6 +201,7 @@ function Skill.Check()
     lastRank = rank
     if not before or rank <= before or not ns.db then return end
     Gained(before, rank, time())
+    ns.Fire("SKILL_UP", rank - before, rank) -- (the live panel's loot list shows it)
     if ns.Sessions.SkillGained(rank - before, ns.Core.Character()) then
         ns.Fire("SESSION")
     end
