@@ -36,8 +36,9 @@ files only: it has not been tried there yet. What differs there is in the change
   the cap, the bonus on top and, in brackets, the two added up. Under it, the skill points gained in the running session,
   and at the right of that line a guess of the catches to your next point ("Next: ~4-6"). Nobody
   outside Blizzard knows the exact rule and the published tables disagree, so it starts as the
-  range between them; once Keepnet has counted five of your own points near your skill, it uses
-  your own count instead. Its tooltip says which it is.
+  range between them, then uses the average of your own points near your skill (from five on).
+  Once it has counted 12 of your points in a row, it follows how they rise: each catch fills
+  part of a bar, and what is left over counts towards the next point. Its tooltip says which it is.
 - **What is in use.** The live panel names the lure the key applies, how many of it are left
   in your bags and its time left, with an "A" button that turns applying lures off and on
   (lit while they are applied); the food and whether you are fed; and the fishing gear that
@@ -388,6 +389,7 @@ and runs:
   a pole put on by hand, no pole, the two keys kept apart.
 - `test_line_strip.lua`: the strip under the live panel: the line's time running down, the
   last three things the line brought up and how visible each is, skill gains, and when it shows.
+- `test_skill_curve.lua`: the guess of catches to the next point, against 93 points counted in the game.
 - `test_vendor.lua`: buying lures from a vendor: the number, the ticked lures, the Attractor's
   own rule, too little money, things not sold for coins.
 - `test_look_sounds.lua`: looks, colours, font, accent, opacity and size; a sound per kind of rare catch;

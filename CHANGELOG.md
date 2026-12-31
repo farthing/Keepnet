@@ -3,6 +3,13 @@
 What changed for players, newest first. The section for a version becomes the changelog of
 its file on CurseForge (`tools\release.py --upload`).
 
+## 1.2.50
+
+- A better guess of the catches to your next point of Fishing. Points turn out not to be luck: each
+  catch fills part of a bar, and what is left over counts towards the next point. Once Keepnet has
+  counted 12 of your points in a row it works from that. On 70 real points it was right 57 times, where
+  the old guess was right 40 times, and it was never more than one catch off.
+
 ## 1.2.48
 
 - Skill gains in the loot list are in the blue the game's chat uses for them.

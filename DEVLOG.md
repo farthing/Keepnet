@@ -4,6 +4,15 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-31, 1.2.50: a new guess, `Skill.Curve`. Dev copy installed; NOT on CurseForge (next upload `--since
+1.2.46`); the panel's new text not yet seen in the game.** The owner fished to 150 and said "switch it please". Their 93 points (57 to
+149, no gap; in `tests\test_skill_curve.lua`) are not rolls: 117 to 126 took 2 3 2 3 2 3 2 3 2 3. Each point guessed from
+those before it only, 80 to 149: the curve over 30 points 57 of 70 (all misses by one), the old average 40; on 400 made-up
+histories of pure rolls the curve gets 19 on average, 35 at best. The 30 was picked on this same data (12 to 40 points: 51
+to 54). The fixed rule in the entry below is dead: 26 of 45 from 105 up, the need rises faster than it said. The average
+that fills in before 12 points in a row now reaches 10 skill, not 25. To check: the ledger past 150 (are later points
+as regular, and does the bar carry over a cap?).
+
 **2026-12-31, the guess against the owner's ledger (nothing built).** 39 whole points, skill 57 to 95. From 80 on the
 panel's first guess was 1 every time and 9 of 16 points took 2: the average reaches 25 skill back, into the easy
 levels. The owner found it "useless" there, then at 100+ "seems to work" (4 points watched; not in the saved data yet).

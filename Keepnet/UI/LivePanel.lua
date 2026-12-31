@@ -747,7 +747,10 @@ local function RefreshNextPoint()
     local range = guess.low == guess.high and tostring(guess.low) or (guess.low .. "-" .. guess.high)
     panel.nextPoint.text:SetText("|cff9d9d9dNext: ~" .. range .. "|r")
     local per
-    if guess.how == "own" then
+    if guess.how == "curve" then
+        per = ("This point should take %d, going by your last %d points: each catch fills part of a bar, "
+            .. "and what is left over counts towards the next point."):format(guess.perLow, guess.measured)
+    elseif guess.how == "own" then
         per = ("A point has taken you about %.1f catches around this skill (%d points measured)."):format(
             guess.perLow, guess.measured)
     else
@@ -757,7 +760,7 @@ local function RefreshNextPoint()
                 or (("%g to %g"):format(math.floor(guess.perLow * 10 + 0.5) / 10, math.floor(guess.perHigh * 10 + 0.5) / 10)))
     end
     panel.nextPoint.tooltip = ("Catches to the next point of Fishing: about %s.\n%s\n%d caught at this skill so far. "
-        .. "Only the trained skill counts; gear, lures and food don't change it. It's chance, so a point can come sooner or later."):format(
+        .. "Only the trained skill counts; gear, lures and food don't change it. It's a guess: a point can come a catch sooner or later."):format(
         range, per, guess.sofar)
 end
 
