@@ -4,6 +4,16 @@ Newest state first. Read this before working on the addon.
 
 ## RESUME HERE
 
+**2026-12-31, the guess against the owner's ledger (nothing built).** 39 whole points, skill 57 to 95. From 80 on the
+panel's first guess was 1 every time and 9 of 16 points took 2: the average reaches 25 skill back, into the easy
+levels. The owner found it "useless" there, then at 100+ "seems to work" (4 points watched; not in the saved data yet).
+Likely why: the average passes 1.5 around 98 to 100, so it says 2, and most points there take 2. The same lag should
+show again where 2 turns into 3 (my estimate: about 120 to 145).
+**The points don't look random:** 80 to 95 took 2 1 2 1 2 1 2 1 2 1 2 1 2 2 1 2. A rule with a carried remainder fits
+all 39: each catch adds 1 / (1 + (skill - 62) * 0.021), a point at each whole, the rest carried over (starting at 0.1).
+Fitted on 57 to 85 only, four settings tied, and got 0 to 4 of the next 10 wrong. One character. Idea offered: replace the
+average with this rule. Left for now; compare again once there are points past 96.
+
 **2026-12-31, 1.2.49: the guess is back, as it was in 1.2.46 (text, tooltip, `Skill.NextPoint`, its tests). Dev copy
 installed; NOT on CurseForge (next upload `--since 1.2.46`).** The owner: "I don't remember if the skill gain prediction
 ever worked, can we put the text and logic back in?" Checked against the owner's ledger: 23 whole points, skill 57 to
